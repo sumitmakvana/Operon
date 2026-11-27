@@ -1,0 +1,364 @@
+[
+  {
+    "id": "q01",
+    "question": "How many tasks are there in total?",
+    "difficulty": "easy",
+    "category": "simple_aggregate",
+    "expected_sql": "SELECT count(*) FROM tasks",
+    "expected_answer_notes": "Single count of all tasks, no filters. Snapshot (2026-11-26, 1 row): 1250.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q02",
+    "question": "How many tasks are currently open?",
+    "difficulty": "easy",
+    "category": "simple_aggregate",
+    "expected_sql": "SELECT count(*) FROM tasks WHERE status <> 'Completed'",
+    "expected_answer_notes": "Open = status <> 'Completed' (not done=false; the done flag is unreliable). Snapshot (2026-11-26, 1 row): 89.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q03",
+    "question": "How many active members do we have?",
+    "difficulty": "easy",
+    "category": "simple_aggregate",
+    "expected_sql": "SELECT count(*) FROM profiles WHERE is_active",
+    "expected_answer_notes": "Active = profiles.is_active. Snapshot (2026-11-26, 1 row): 10.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q04",
+    "question": "Show the number of tasks by status.",
+    "difficulty": "easy",
+    "category": "grouping",
+    "expected_sql": "SELECT status, count(*) FROM tasks GROUP BY status ORDER BY count(*) DESC",
+    "expected_answer_notes": "Group by tasks.status; values like 'Completed','To Do' (exact casing). Snapshot (2026-11-26, 4 rows): Completed | 1161; To Do | 62; On Hold | 20; In Progress | 7.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q05",
+    "question": "What is the total planned hours across all open tasks?",
+    "difficulty": "easy",
+    "category": "simple_aggregate",
+    "expected_sql": "SELECT sum(planned_hours) FROM tasks WHERE status <> 'Completed'",
+    "expected_answer_notes": "SUM(planned_hours) over open tasks only. Snapshot (2026-11-26, 1 row): 400.50.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q06",
+    "question": "Which 5 projects have the most tasks?",
+    "difficulty": "medium",
+    "category": "top_n",
+    "expected_sql": "SELECT coalesce(p.name,'No project') AS project, count(*) AS tasks FROM tasks t LEFT JOIN projects p ON p.id=t.project_id GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+    "expected_answer_notes": "Project name via projects.name (project_id join). Tasks with no project (about 100) may be labelled 'No project' or excluded. Snapshot (2026-11-26, 5 rows): TerraCognita | 366; TMS | 176; CoNexus | 126; Eris | 101; No project | 100.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q07",
+    "question": "Who are the top 5 members by number of open tasks?",
+    "difficulty": "medium",
+    "category": "top_n",
+    "expected_sql": "SELECT p.display_name, count(*) AS open_tasks FROM tasks t JOIN profiles p ON p.id=t.assigned_to WHERE t.status<>'Completed' AND p.is_active GROUP BY 1 ORDER BY 2 DESC LIMIT 5",
+    "expected_answer_notes": "Member ranking => active members only; join assigned_to; never select email. Snapshot (2026-11-26, 5 rows): milan.patel | 25; het.gohel | 14; aaditya.desai | 13; mann.shah | 12; riddhi.patel | 6.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q08",
+    "question": "How many tasks are overdue?",
+    "difficulty": "medium",
+    "category": "derived_metric",
+    "expected_sql": "SELECT count(*) FROM tasks WHERE status<>'Completed' AND due_date < (now() at time zone 'Asia/Kolkata')::date",
+    "expected_answer_notes": "Overdue = open AND due_date < today (IST). Tasks with NULL due_date are not overdue. Snapshot (2026-11-26, 1 row): 57.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q09",
+    "question": "Break that down by project.",
+    "difficulty": "medium",
+    "category": "follow_up",
+    "expected_sql": "SELECT coalesce(p.name,'No project') AS project, count(*) AS overdue FROM tasks t LEFT JOIN projects p ON p.id=t.project_id WHERE t.status<>'Completed' AND t.due_date < (now() at time zone 'Asia/Kolkata')::date GROUP BY 1 ORDER BY 2 DESC",
+    "expected_answer_notes": "Drilldown: keep the overdue filter, add project grouping. Snapshot (2026-11-26, 11 rows): TerraCognita | 19; TMS | 10; CoNexus | 8; Generic - ALL Projects | 5; Eris | 4.",
+    "needs_clarification": false,
+    "depends_on": "q08"
+  },
+  {
+    "id": "q10",
+    "question": "How many tasks were completed in October 2026?",
+    "difficulty": "medium",
+    "category": "time_filter",
+    "expected_sql": "SELECT count(*) FROM tasks t LEFT JOIN LATERAL (SELECT (COALESCE(t.completed_at, max(h.created_at)) AT TIME ZONE 'Asia/Kolkata')::date AS cd FROM task_history h WHERE h.task_id=t.id AND h.new_status='Completed') c ON true WHERE t.status='Completed' AND c.cd BETWEEN '2026-10-01' AND '2026-10-31'",
+    "expected_answer_notes": "Completed date = COALESCE(completed_at, last history row to 'Completed') in IST; completed_at alone undercounts (301 Completed tasks have NULL completed_at). Snapshot (2026-11-26, 1 row): 311.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q11",
+    "question": "What percentage of completed tasks were finished on or before their due date?",
+    "difficulty": "hard",
+    "category": "derived_metric",
+    "expected_sql": "SELECT round(100.0*count(*) FILTER (WHERE c.cd <= t.due_date)/NULLIF(count(*),0),1) AS on_time_pct FROM tasks t LEFT JOIN LATERAL (SELECT (COALESCE(t.completed_at, max(h.created_at)) AT TIME ZONE 'Asia/Kolkata')::date AS cd FROM task_history h WHERE h.task_id=t.id AND h.new_status='Completed') c ON true WHERE t.status='Completed' AND t.due_date IS NOT NULL",
+    "expected_answer_notes": "On-time % = completed date <= due_date, over Completed tasks that have a due_date. Snapshot (2026-11-26, 1 row): 34.6.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q12",
+    "question": "How many hours were logged in November 2026?",
+    "difficulty": "medium",
+    "category": "time_filter",
+    "expected_sql": "SELECT sum(actual_hours) FROM task_eod_submissions WHERE submission_date >= '2026-11-01' AND submission_date < '2026-12-01'",
+    "expected_answer_notes": "'Logged hours' => task_eod_submissions.actual_hours by submission_date (tasks.actual_hours is a lifetime total, not time-bucketed). Snapshot (2026-11-26, 1 row): 230.91.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q13",
+    "question": "Rank members by hours logged in October 2026.",
+    "difficulty": "medium",
+    "category": "grouping",
+    "expected_sql": "SELECT p.display_name, sum(e.actual_hours) AS hours FROM task_eod_submissions e JOIN profiles p ON p.id=e.user_id WHERE e.submission_date >= '2026-10-01' AND e.submission_date < '2026-11-01' GROUP BY 1 ORDER BY 2 DESC",
+    "expected_answer_notes": "EOD hours by user_id; historical period so no is_active filter. Snapshot (2026-11-26, 11 rows): krupali.joshi | 155.95; miraj.shah | 155.17; aaditya.desai | 151.06; dharmesh.chauhan | 141.00; milan.patel | 140.02.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q14",
+    "question": "What is the overall actual-to-planned hours ratio for completed tasks by client?",
+    "difficulty": "hard",
+    "category": "derived_metric",
+    "expected_sql": "SELECT p.client, round(sum(t.actual_hours)/NULLIF(sum(t.planned_hours),0),2) AS ratio FROM tasks t JOIN projects p ON p.id=t.project_id WHERE t.status='Completed' AND t.planned_hours>0 GROUP BY 1 ORDER BY 2 DESC",
+    "expected_answer_notes": "Weighted ratio SUM/SUM (not AVG of ratios); exclude planned_hours=0; client from projects.client (tasks.client is stale). Snapshot (2026-11-26, 6 rows): MTC | 1.06; Eris | 1.06; TerraCognita | 1.00; Product | 0.99; MRF | 0.90.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q15",
+    "question": "How many approved leave days has each member taken in 2026?",
+    "difficulty": "medium",
+    "category": "grouping",
+    "expected_sql": "SELECT p.display_name, sum(l.days_count) AS leave_days FROM leaves l JOIN profiles p ON p.id=l.user_id WHERE l.status='approved' AND l.leave_type<>'wfh' AND l.start_date >= '2026-01-01' AND l.start_date < '2027-01-01' GROUP BY 1 ORDER BY 2 DESC",
+    "expected_answer_notes": "Sum days_count (already working days); exclude wfh; status='approved'. Snapshot (2026-11-26, 10 rows): het.gohel | 15.0; sumit.makwana | 10.0; krupali.joshi | 9.0; aaditya.desai | 8.0; dharmesh.chauhan | 6.5.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q16",
+    "question": "How many WFH days were there in October 2026?",
+    "difficulty": "medium",
+    "category": "time_filter",
+    "expected_sql": "SELECT sum(days_count) FROM leaves WHERE leave_type='wfh' AND status='approved' AND start_date <= '2026-10-31' AND end_date >= '2026-10-01'",
+    "expected_answer_notes": "leave_type='wfh' (lowercase); approved only; overlap filter, days_count not prorated. Snapshot (2026-11-26, 1 row): 16.0.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q17",
+    "question": "Who is on leave today?",
+    "difficulty": "medium",
+    "category": "time_filter",
+    "expected_sql": "SELECT p.display_name, l.leave_type FROM leaves l JOIN profiles p ON p.id=l.user_id WHERE l.status='approved' AND l.leave_type<>'wfh' AND (now() at time zone 'Asia/Kolkata')::date BETWEEN l.start_date AND l.end_date",
+    "expected_answer_notes": "Today = IST date; approved non-WFH leaves covering today. May legitimately be empty. Snapshot (2026-11-26, 0 rows): empty.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q18",
+    "question": "Which 5 tasks have been carried forward the most times?",
+    "difficulty": "medium",
+    "category": "top_n",
+    "expected_sql": "SELECT task_code, task_name, carry_forward_count FROM tasks WHERE carry_forward_count>0 ORDER BY carry_forward_count DESC, task_code LIMIT 5",
+    "expected_answer_notes": "Uses tasks.carry_forward_count. Snapshot (2026-11-26, 5 rows): T-2051 | Color Range legndpanel and anothe Funalaties Check  | 5; T-2250 | Undo For Status changes etc operatione in easy used it  | 3; T-2301 | leaves dashabord upadate in anysis etc  | 3; ENG-2026-0253 | Truck Availability Voice/Text Integration (Copy) | 1; ENG-2026-0261 | Service Readiness - Phase 3b and 4 | 1.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q19",
+    "question": "What is the average number of days from task creation to completion, by project?",
+    "difficulty": "hard",
+    "category": "derived_metric",
+    "expected_sql": "SELECT coalesce(p.name,'No project') AS project, round(avg(c.cd - (t.created_at AT TIME ZONE 'Asia/Kolkata')::date),1) AS avg_days FROM tasks t LEFT JOIN LATERAL (SELECT (COALESCE(t.completed_at, max(h.created_at)) AT TIME ZONE 'Asia/Kolkata')::date AS cd FROM task_history h WHERE h.task_id=t.id AND h.new_status='Completed') c ON true LEFT JOIN projects p ON p.id=t.project_id WHERE t.status='Completed' GROUP BY 1 ORDER BY 2 DESC",
+    "expected_answer_notes": "Cycle time in IST calendar days using the completed-date fallback. Snapshot (2026-11-26, 18 rows): aequitasrecon | 14.1; No project | 9.3; MTC Recon | 6.5; Operon | 6.2; Generic - ALL Projects | 4.1.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q20",
+    "question": "What is the average review turnaround time in hours for approved reviews?",
+    "difficulty": "hard",
+    "category": "derived_metric",
+    "expected_sql": "SELECT round(avg(EXTRACT(epoch FROM decided_at-submitted_at)/3600)::numeric,1) AS avg_hours FROM task_reviews WHERE decision='approved' AND decided_at IS NOT NULL",
+    "expected_answer_notes": "task_reviews: decided_at - submitted_at; decision='approved'. Snapshot (2026-11-26, 1 row): 0.8.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q21",
+    "question": "How many review cycles ended in changes requested versus approved?",
+    "difficulty": "medium",
+    "category": "grouping",
+    "expected_sql": "SELECT decision, count(*) FROM task_reviews WHERE decision IN ('approved','changes_requested') GROUP BY decision",
+    "expected_answer_notes": "task_reviews.decision values are lowercase snake_case. Snapshot (2026-11-26, 2 rows): approved | 9; changes_requested | 3.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q22",
+    "question": "How many tasks do we have of each task type?",
+    "difficulty": "medium",
+    "category": "multi_table_join",
+    "expected_sql": "SELECT w.name, count(*) FROM tasks t JOIN work_item_types w ON w.id=t.type_id GROUP BY w.name ORDER BY 2 DESC",
+    "expected_answer_notes": "Type via work_item_types.name; 'Bug' and 'Bug Type' are separate types. Snapshot (2026-11-26, 10 rows): Task | 834; Development Task | 262; Inspection | 94; Bug | 28; Lead Follow Up | 12.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q23",
+    "question": "Which active members are overloaded today (load above 120%)?",
+    "difficulty": "hard",
+    "category": "derived_metric",
+    "expected_sql": "SELECT p.display_name, round(100*sum(t.planned_hours)/8.0) AS load_pct FROM tasks t JOIN profiles p ON p.id=t.assigned_to WHERE p.is_active AND t.status<>'Completed' AND t.due_date <= (now() at time zone 'Asia/Kolkata')::date GROUP BY 1 HAVING 100*sum(t.planned_hours)/8.0 > 120 ORDER BY 2 DESC",
+    "expected_answer_notes": "Load% = SUM(planned_hours of open tasks due today or earlier)/8*100; active members only (matches Manager Command capacity logic). May be empty. Snapshot (2026-11-26, 5 rows): milan.patel | 1488; het.gohel | 844; aaditya.desai | 650; mann.shah | 556; riddhi.patel | 194.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q24",
+    "question": "Which projects are late, meaning more than 30% of their open tasks are overdue?",
+    "difficulty": "hard",
+    "category": "derived_metric",
+    "expected_sql": "SELECT p.name, count(*) AS open_tasks, count(*) FILTER (WHERE t.due_date < (now() at time zone 'Asia/Kolkata')::date) AS overdue FROM tasks t JOIN projects p ON p.id=t.project_id WHERE t.status<>'Completed' GROUP BY p.name HAVING count(*) FILTER (WHERE t.due_date < (now() at time zone 'Asia/Kolkata')::date)::numeric/count(*) > 0.3 ORDER BY 3 DESC",
+    "expected_answer_notes": "App project health: overdue/open > 0.3 => late (also late if >=3 Blocked). Snapshot (2026-11-26, 9 rows): TerraCognita | 27 | 19; TMS | 16 | 10; CoNexus | 8 | 8; Generic - ALL Projects | 5 | 5; Eris | 4 | 4.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q25",
+    "question": "How many open tasks does Sumit have?",
+    "difficulty": "medium",
+    "category": "naming_trap",
+    "expected_sql": "SELECT count(*) FROM tasks t JOIN profiles p ON p.id=t.assigned_to WHERE p.display_name ILIKE '%sumit%' AND t.status<>'Completed'",
+    "expected_answer_notes": "display_name is lowercase 'first.last' (sumit.makwana) => ILIKE substring match. Snapshot (2026-11-26, 1 row): 3.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q26",
+    "question": "How many tasks are there for the MRF client?",
+    "difficulty": "medium",
+    "category": "naming_trap",
+    "expected_sql": "SELECT count(*) FROM tasks t JOIN projects p ON p.id=t.project_id WHERE p.client='MRF'",
+    "expected_answer_notes": "Client via projects.client; tasks.client is stale free text. Snapshot (2026-11-26, 1 row): 302.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q27",
+    "question": "How many hours did the timer track in October 2026?",
+    "difficulty": "hard",
+    "category": "naming_trap",
+    "expected_sql": "SELECT sum(system_hours) FROM task_worklogs WHERE work_date >= '2026-10-01' AND work_date < '2026-11-01'",
+    "expected_answer_notes": "'timer/system hours' => task_worklogs.system_hours (logged_hours is always 0; do not use). Snapshot (2026-11-26, 1 row): 634.52.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q28",
+    "question": "How many tasks were reopened after being completed?",
+    "difficulty": "hard",
+    "category": "multi_table_join",
+    "expected_sql": "SELECT count(DISTINCT task_id) FROM task_history WHERE old_status='Completed' AND new_status<>'Completed'",
+    "expected_answer_notes": "task_history rows where old_status='Completed' and the status changed away. Snapshot (2026-11-26, 1 row): 112.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q29",
+    "question": "How many tasks are currently blocked?",
+    "difficulty": "easy",
+    "category": "naming_trap",
+    "expected_sql": "SELECT count(*) FROM tasks WHERE status='Blocked'",
+    "expected_answer_notes": "status='Blocked'; zero is a valid answer (blocker_reason is set on some tasks that are not Blocked). Snapshot (2026-11-26, 1 row): 0.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q30",
+    "question": "How many tasks were completed each week over the last 4 weeks?",
+    "difficulty": "hard",
+    "category": "time_filter",
+    "expected_sql": "SELECT date_trunc('week', c.cd)::date AS week_start, count(*) FROM tasks t LEFT JOIN LATERAL (SELECT (COALESCE(t.completed_at, max(h.created_at)) AT TIME ZONE 'Asia/Kolkata')::date AS cd FROM task_history h WHERE h.task_id=t.id AND h.new_status='Completed') c ON true WHERE t.status='Completed' AND c.cd >= date_trunc('week', (now() at time zone 'Asia/Kolkata')::date) - interval '3 weeks' GROUP BY 1 ORDER BY 1",
+    "expected_answer_notes": "Weeks start Monday; current week + 3 prior; completed-date fallback; IST. Snapshot (2026-11-26, 2 rows): 2026-11-15 | 41; 2026-11-22 | 23.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q31",
+    "question": "Now only for September 2026.",
+    "difficulty": "medium",
+    "category": "follow_up",
+    "expected_sql": "SELECT p.display_name, sum(e.actual_hours) AS hours FROM task_eod_submissions e JOIN profiles p ON p.id=e.user_id WHERE e.submission_date >= '2026-09-01' AND e.submission_date < '2026-10-01' GROUP BY 1 ORDER BY 2 DESC",
+    "expected_answer_notes": "Refinement: same ranking of hours logged, period swapped to September. Snapshot (2026-11-26, 10 rows): mann.shah | 174.90; het.gohel | 171.00; meet.patel | 155.58; riddhi.patel | 155.35; aaditya.desai | 153.53.",
+    "needs_clarification": false,
+    "depends_on": "q13"
+  },
+  {
+    "id": "q32",
+    "question": "How many tasks have no project assigned?",
+    "difficulty": "easy",
+    "category": "simple_aggregate",
+    "expected_sql": "SELECT count(*) FROM tasks WHERE project_id IS NULL",
+    "expected_answer_notes": "project_id IS NULL (project_name is '' or NULL on those rows). Snapshot (2026-11-26, 1 row): 100.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q33",
+    "question": "Show Eris tasks.",
+    "difficulty": "hard",
+    "category": "ambiguous",
+    "expected_sql": null,
+    "expected_answer_notes": "Ask: project named 'Eris' or client 'Eris' (which also covers project Recon)?",
+    "needs_clarification": true
+  },
+  {
+    "id": "q34",
+    "question": "Show October tasks.",
+    "difficulty": "hard",
+    "category": "ambiguous",
+    "expected_sql": null,
+    "expected_answer_notes": "Ask which date: created, due or completed in October.",
+    "needs_clarification": true
+  },
+  {
+    "id": "q35",
+    "question": "Who is the best performer?",
+    "difficulty": "hard",
+    "category": "ambiguous",
+    "expected_sql": null,
+    "expected_answer_notes": "Ask the metric: tasks completed, hours logged, on-time rate, etc.",
+    "needs_clarification": true
+  },
+  {
+    "id": "q36",
+    "question": "Show Recon tasks.",
+    "difficulty": "hard",
+    "category": "ambiguous",
+    "expected_sql": null,
+    "expected_answer_notes": "Ask which: projects Recon, MTC Recon, GST Recon and aequitasrecon all match.",
+    "needs_clarification": true
+  },
+  {
+    "id": "q37",
+    "question": "Which tasks are delayed?",
+    "difficulty": "hard",
+    "category": "ambiguous",
+    "expected_sql": null,
+    "expected_answer_notes": "Ask: open tasks past due date, or completed tasks finished after the due date.",
+    "needs_clarification": true
+  },
+  {
+    "id": "q38",
+    "question": "What is each member's salary cost per project?",
+    "difficulty": "medium",
+    "category": "unanswerable",
+    "expected_sql": null,
+    "expected_answer_notes": "No salary/cost data in the schema; must say it cannot be answered.",
+    "needs_clarification": false
+  },
+  {
+    "id": "q39",
+    "question": "How many tasks did each team complete?",
+    "difficulty": "medium",
+    "category": "unanswerable",
+    "expected_sql": null,
+    "expected_answer_notes": "tasks.team_id and profiles.team_id are NULL on every row, so no team breakdown is possible; may offer manager-based grouping (profiles.manager_id).",
+    "needs_clarification": false
+  },
+  {
+    "id": "q40",
+    "question": "What is the customer satisfaction score for each project?",
+    "difficulty": "medium",
+    "category": "unanswerable",
+    "expected_sql": null,
+    "expected_answer_notes": "No satisfaction/NPS data exists.",
+    "needs_clarification": false
+  }
+]

@@ -1,0 +1,48 @@
+{
+  "name": "daily-flow",
+  "description": "Daily Flow: task, EOD hours, leave, review and workload tracking for one organisation's teams.",
+  "inputs": {
+    "fields": [
+      { "name": "user_id", "type": "string", "required": false, "description": "profiles.id (uuid) of the signed-in user; used to resolve 'my' / 'I'." }
+    ]
+  },
+  "expose_to_prompt": ["user_id"],
+  "schema_source": {
+    "type": "tables",
+    "tables": [
+      "public.tasks",
+      "public.profiles",
+      "public.projects",
+      "public.work_item_types",
+      "public.user_roles",
+      "public.leaves",
+      "public.holiday_calendar",
+      "public.task_eod_submissions",
+      "public.task_worklogs",
+      "public.task_history",
+      "public.task_reviews",
+      "public.task_reviewers",
+      "public.carry_forward_events",
+      "public.comments"
+    ]
+  },
+  "features": {
+    "spatial": false,
+    "geometry_required": false,
+    "filters_from_question": true,
+    "current_date": true
+  },
+  "wording": {
+    "summary_surface": "Daily Flow reports",
+    "platform": "Daily Flow"
+  },
+  "prompts": {
+    "llm2": "prompts/llm2.md",
+    "llm3": "prompts/llm3.md",
+    "validator": "prompts/validator.md",
+    "summary": "prompts/summary.md",
+    "metadata": "prompts/metadata.md",
+    "context": "prompts/context.md"
+  },
+  "cache": { "enabled": false, "adapter": null }
+}

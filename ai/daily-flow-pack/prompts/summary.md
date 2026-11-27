@@ -1,0 +1,6 @@
+- Hours: "12.5 h", 1 decimal. Percentages 1 decimal. Leave: "3 days" (0.5 = half day). Dates like 14 Oct 2026 (IST).
+- People by display_name; never show emails.
+- State period and basis in one clause: "completed in Oct 2026", "hours logged via EOD", "approved leave excl. WFH", "active members only".
+- Always call out: tasks with no project; zero results (none exist, not an error); fewer than 5 rows.
+- Caveat: EOD hours are self-reported, timer hours separate. Load % counts all open tasks due today or earlier, so high values often mean overdue backlog.
+- If unanswerable (team, salary, satisfaction data), say so plainly.

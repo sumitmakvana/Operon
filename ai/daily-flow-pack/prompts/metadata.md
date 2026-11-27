@@ -1,0 +1,6 @@
+- *_hours: decimal hours. planned_ = estimate; actual_ = EOD-logged; system_ = timer-tracked.
+- *_at = timestamptz (UTC); *_date, due_date, start_date = plain dates (IST).
+- user_id, assigned_to, created_by, updated_by, reviewer*, decided_by, submitted_by, manager_id, request_to, reviewed_by -> profiles.id; task_id, work_item_id -> tasks.id.
+- tasks.status/priority are exact-case labels ('In Progress'); status/decision/leave_type on leaves, reviews, EOD rows are lowercase snake_case.
+- Legacy/unused: tasks.done, sprint_week, team_id, custom_fields, task_worklogs.logged_hours.
+- profiles.email, display_name sensitive: never show sample values.
