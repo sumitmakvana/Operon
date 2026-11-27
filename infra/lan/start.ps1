@@ -1,5 +1,5 @@
 <#
-.SYNOPSIS  Start the DailyFlow LAN stack (project dailyflow-lan) and print the URL for other devices.
+.SYNOPSIS  Start the Operon LAN stack (project operon-lan) and print the URL for other devices.
 .PARAMETER OpenFirewall  Also create the Windows Firewall rule (needs an elevated PowerShell).
 .PARAMETER NoBuild       Skip image builds (reuse existing images).
 #>
@@ -39,7 +39,7 @@ $build = @(if (-not $NoBuild) { '--build' })
 Invoke-Compose up -d --wait @build postgres
 $marker = "select to_regclass('keycloak.realm') is not null"
 if ((Invoke-PgScalar $marker) -ne 't') {
-    Write-Host 'First run: restoring the seed dump into the dailyflow-lan volume (a minute or so)...' -ForegroundColor Yellow
+    Write-Host 'First run: restoring the seed dump into the operon-lan volume (a minute or so)...' -ForegroundColor Yellow
     # Non-fatal warnings (existing extensions/schemas) are expected; success is verified below.
     $prev = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
     # The dump is a PG17 archive; the server is PG16, so restore with a throwaway PG17 client on the stack network.
@@ -89,7 +89,7 @@ if ($OpenFirewall) {
     elseif (-not (Test-FirewallRule)) {
         New-NetFirewallRule -DisplayName $FirewallRuleName -Direction Inbound -Action Allow -Protocol TCP `
             -LocalPort $cfg.APP_PORT, $cfg.API_PORT, $cfg.AUTH_PORT -Profile Private | Out-Null
-        Write-Host 'Firewall rule "DailyFlow LAN" created (Private networks, TCP).' -ForegroundColor Green
+        Write-Host 'Firewall rule "Operon LAN" created (Private networks, TCP).' -ForegroundColor Green
     }
 }
 if (-not (Test-FirewallRule)) {
@@ -97,7 +97,7 @@ if (-not (Test-FirewallRule)) {
 }
 
 Write-Host ''
-Write-Host 'DailyFlow is up. Open from any device on this Wi-Fi:' -ForegroundColor Green
+Write-Host 'Operon is up. Open from any device on this Wi-Fi:' -ForegroundColor Green
 Write-Host "  $app" -ForegroundColor Green
 Write-Host '  (use the IP URL on this PC too, not localhost)'
 Write-Host "Keycloak admin: $auth/admin"

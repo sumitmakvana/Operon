@@ -1,9 +1,9 @@
-# DailyFlow LAN stack
+# Operon LAN stack
 
-Run DailyFlow on one Windows PC and open it from other laptops/phones on the same Wi-Fi at
+Run Operon on one Windows PC and open it from other laptops/phones on the same Wi-Fi at
 `http://<PC-LAN-IP>:17050`.
 
-Fully standalone: own Compose project (`dailyflow-lan`), own volume (`dailyflow-lan_pgdata_lan`),
+Fully standalone: own Compose project (`operon-lan`), own volume (`operon-lan_pgdata_lan`),
 own ports. It does **not** touch `infra/docker-compose.yml` (prod), `infra/docker-compose.local.yml`
 (local, ports 7050-7052) or their data, and can run side by side with the local stack.
 
@@ -29,7 +29,7 @@ own ports. It does **not** touch `infra/docker-compose.yml` (prod), `infra/docke
 
 ## Start (exact steps)
 ```powershell
-cd "C:\Users\sumit\Downloads\Daily Flow Postgres\infra\lan"
+cd "C:\Users\sumit\Downloads\Operon\infra\lan"
 
 # first time, in an *Administrator* PowerShell: also creates the firewall rule
 .\start.ps1 -OpenFirewall
@@ -43,7 +43,7 @@ validate the compose config → start Postgres → restore the seed dump once in
 build/start everything → add the LAN origins to the Keycloak client (direct SQL, no admin password needed) → print the URL.
 
 The first run builds the app image (several minutes). Open the printed URL, e.g.
-`http://192.168.1.20:17050`, on any device and sign in with your existing DailyFlow users.
+`http://192.168.1.20:17050`, on any device and sign in with your existing Operon users.
 On the host PC use the IP URL too, not `localhost` (the app hard-codes `localhost` → local stack's Keycloak).
 
 ## Configuration (`.env.lan`, git-ignored)
@@ -60,7 +60,7 @@ Copy of `.env.lan.example`. Key settings:
 ## Windows Firewall
 `.\start.ps1 -OpenFirewall` (Administrator) does this; manually:
 ```powershell
-New-NetFirewallRule -DisplayName "DailyFlow LAN" -Direction Inbound -Action Allow -Protocol TCP `
+New-NetFirewallRule -DisplayName "Operon LAN" -Direction Inbound -Action Allow -Protocol TCP `
   -LocalPort 17050,17051,17052 -Profile Private
 ```
 Wi-Fi must be a **Private** network (Settings → Network & internet → Wi-Fi → network properties →
@@ -70,7 +70,7 @@ Private). Do not open 5432. Remove later: `.\stop.ps1 -RemoveFirewall` (Administ
 ```powershell
 .\status.ps1                 # containers, URL checks via the LAN IP, listeners, postgres not exposed, firewall
 .\stop.ps1                   # stop + remove containers, KEEP data
-.\stop.ps1 -Purge            # also delete the dailyflow-lan database volume (asks for YES)
+.\stop.ps1 -Purge            # also delete the operon-lan database volume (asks for YES)
 ```
 
 ## Verify from another device

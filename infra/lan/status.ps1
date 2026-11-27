@@ -1,5 +1,5 @@
 <#
-.SYNOPSIS  Show state, URLs, reachability and exposure of the DailyFlow LAN stack.
+.SYNOPSIS  Show state, URLs, reachability and exposure of the Operon LAN stack.
 #>
 . "$PSScriptRoot\lan-common.ps1"
 
@@ -32,8 +32,8 @@ foreach ($p in $cfg.APP_PORT, $cfg.API_PORT, $cfg.AUTH_PORT) {
     $l = @(Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue)
     Write-Host ('  port {0,-6} {1}' -f $p, $(if ($l) { 'listening on ' + (($l.LocalAddress | Sort-Object -Unique) -join ', ') } else { 'NOT listening' }))
 }
-$pg = docker port "$Project-postgres-1" 2>$null
+$pg = docker port "$Project-db-postgres" 2>$null
 Write-Host ('  postgres   {0}' -f $(if ($pg) { "EXPOSED: $pg" } else { 'not published (internal only)' }))
 
 Write-Host ''
-Write-Host ("Firewall rule 'DailyFlow LAN': {0}" -f $(if (Test-FirewallRule) { 'present' } else { 'MISSING - run start.ps1 -OpenFirewall as Administrator' }))
+Write-Host ("Firewall rule 'Operon LAN': {0}" -f $(if (Test-FirewallRule) { 'present' } else { 'MISSING - run start.ps1 -OpenFirewall as Administrator' }))

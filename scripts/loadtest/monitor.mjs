@@ -32,13 +32,13 @@ while (Date.now() < END && !fs.existsSync(path.join(OUT, "STOP"))) {
   try {
     for (const line of execFileSync("docker", ["stats", "--no-stream", "--format", "{{json .}}"], { encoding: "utf8" }).trim().split("\n")) {
       const s = JSON.parse(line);
-      if (!s.Name.startsWith("dailyflow-local")) continue;
+      if (!s.Name.startsWith("operon-local")) continue;
       const [mu, ml] = pair(s.MemUsage), [rx, tx] = pair(s.NetIO), [br, bw] = pair(s.BlockIO);
-      dock.write([t, s.Name.replace("dailyflow-local-", "").replace(/-1$/, ""), parseFloat(s.CPUPerc), (mu / 1e6).toFixed(1), (ml / 1e6).toFixed(0), Math.round(rx), Math.round(tx), Math.round(br), Math.round(bw), s.PIDs].join(",") + "\n");
+      dock.write([t, s.Name.replace("operon-local-", "").replace(/^.*-/, ""), parseFloat(s.CPUPerc), (mu / 1e6).toFixed(1), (ml / 1e6).toFixed(0), Math.round(rx), Math.round(tx), Math.round(br), Math.round(bw), s.PIDs].join(",") + "\n");
     }
   } catch (e) { fs.appendFileSync(path.join(OUT, "monitor-errors.log"), `${t} docker ${e.message.slice(0, 200)}\n`); }
   try {
-    const r = execFileSync("docker", ["exec", "dailyflow-local-postgres-1", "psql", "-U", "postgres", "-d", "dailyflow_test", "-At", "-F", ",", "-c", Q], { encoding: "utf8" }).trim();
+    const r = execFileSync("docker", ["exec", "operon-local-db-postgres", "psql", "-U", "postgres", "-d", process.env.PGDB || "dailyflow_test", "-At", "-F", ",", "-c", Q], { encoding: "utf8" }).trim();
     pg.write(`${t},${r}\n`);
   } catch (e) { fs.appendFileSync(path.join(OUT, "monitor-errors.log"), `${t} pg ${e.message.slice(0, 200)}\n`); }
   await new Promise((r) => setTimeout(r, Math.max(0, INTERVAL - (Date.now() - t))));

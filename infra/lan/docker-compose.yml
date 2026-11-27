@@ -1,4 +1,4 @@
-# DailyFlow LAN stack - run the app on one Windows PC, open it from other devices on the same
+# Operon LAN stack - run the app on one Windows PC, open it from other devices on the same
 # Wi-Fi at http://<LAN_IP>:<APP_PORT>. Standalone: own project name, volume and ports, so it never
 # touches infra/docker-compose.yml (prod) or infra/docker-compose.local.yml (local).
 # Run via start.ps1 (it detects LAN_IP, restores the DB once and configures Keycloak).
@@ -8,10 +8,11 @@
 #
 # NOTE: the browser derives the Keycloak URL by replacing "7050" with "7052" in the app's host
 # (src/integrations/backend/auth.ts), so APP_PORT must contain 7050 and AUTH_PORT the same with 7052.
-name: dailyflow-lan
+name: operon-lan
 
 services:
   postgres:
+    container_name: operon-lan-db-postgres
     build:
       context: .
       dockerfile: postgres.Dockerfile
@@ -37,6 +38,7 @@ services:
       retries: 10
 
   postgrest:
+    container_name: operon-lan-api-postgrest
     image: postgrest/postgrest:v12.2.0
     restart: unless-stopped
     depends_on:
@@ -55,6 +57,7 @@ services:
       - "3000"
 
   keycloak:
+    container_name: operon-lan-auth-keycloak
     image: quay.io/keycloak/keycloak:24.0.5
     restart: unless-stopped
     command: start-dev --import-realm
@@ -88,6 +91,7 @@ services:
       postgres: { condition: service_healthy }
 
   app:
+    container_name: operon-lan-app
     build:
       context: ../..
       dockerfile: Dockerfile
@@ -128,6 +132,7 @@ services:
         condition: service_healthy
 
   caddy:
+    container_name: operon-lan-proxy-caddy
     image: caddy:2
     restart: unless-stopped
     ports:

@@ -2,10 +2,11 @@
 # Same services/structure as production; only host paths, ports, restart policy
 # and Caddyfile differ so nothing touches /data/docker_volumes or prod services.
 # Run via infra/local/dc.sh (uses infra/.env.local-test with dummy credentials).
-name: dailyflow-local
+name: operon-local
 
 services:
   postgres:
+    container_name: operon-local-db-postgres
     build:
       context: .
       dockerfile: postgres.Dockerfile
@@ -42,6 +43,7 @@ services:
       retries: 10
 
   postgrest:
+    container_name: operon-local-api-postgrest
     image: postgrest/postgrest:v12.2.0
     restart: "no"
     depends_on:
@@ -57,6 +59,7 @@ services:
       - "3000"
 
   keycloak:
+    container_name: operon-local-auth-keycloak
     image: quay.io/keycloak/keycloak:24.0.5
     restart: "no"
     command: start-dev --import-realm
@@ -87,6 +90,7 @@ services:
 
 
   app:
+    container_name: operon-local-app
     build:
       context: ..
       dockerfile: Dockerfile
@@ -124,6 +128,7 @@ services:
         condition: service_healthy
 
   caddy:
+    container_name: operon-local-proxy-caddy
     image: caddy:2
     restart: "no"
     ports:

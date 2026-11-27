@@ -112,7 +112,7 @@ const cacheHit = pgl ? (pgl.blks_hit - pgf.blks_hit) / Math.max(1, pgl.blks_hit 
 // ---- health checks
 let restarts = "n/a";
 try {
-  restarts = execFileSync("docker", ["ps", "-a", "--filter", "name=dailyflow-local", "--format", "{{.Names}}|{{.Status}}"], { encoding: "utf8" }).trim().split("\n").map((l) => l.replace("dailyflow-local-", "")).join("; ");
+  restarts = execFileSync("docker", ["ps", "-a", "--filter", "name=operon-local", "--format", "{{.Names}}|{{.Status}}"], { encoding: "utf8" }).trim().split("\n").map((l) => l.replace("operon-local-", "").replace(/^.*-/, "")).join("; ");
 } catch {}
 const sessionsOk = (meta.sessionResults ?? []).filter((r) => r.status === "fulfilled").length;
 const pageErrors = events.filter((e) => e.msg === "pageerror").length;
@@ -152,7 +152,7 @@ ${table(["Check", "Result", "Detail"], checks.map((c) => [c[0], c[1] ? "PASS" : 
 - Users: 5 managers (\`ltmgr1-5\`) + 5 members (\`ltmem1-5\`), each a real Edge browser session (Playwright), logged in via Keycloak and kept active. Staggered start (0–20 s).
 - Behaviour per user: loop of {navigate to a role-appropriate page via the sidebar, scroll, read 15–75 s}, 10% chance of a full page reload per loop. Managers rotate over command, dashboard, planning, eod-tasks, team-capacity, workload, reviews, tasks, executive, time-tracking, notifications, manager, calendar. Members rotate over my-day, today, tasks, calendar, notifications, eod, leaves, notebook.
 - Background: ${n(activity.length)} simulated "other-user" changes (task status flips + notifications inserted straight into the DB every 60–180 s) to exercise realtime fan-out${activityFail ? ` (${activityFail} failed)` : ""}.
-- Target: local Docker stack \`dailyflow-local\` (app, caddy, postgrest, keycloak, postgres 5 containers) on one Windows host; Docker VM limit ${f1((docker[0]?.mem_limit_mb ?? 0) / 1024)} GB RAM.
+- Target: local Docker stack \`operon-local\` (app, caddy, postgrest, keycloak, postgres 5 containers) on one Windows host; Docker VM limit ${f1((docker[0]?.mem_limit_mb ?? 0) / 1024)} GB RAM.
 - Sampling: \`docker stats\` + Postgres \`pg_stat_*\` every 10 s (${n(pg.length)} samples).
 
 ## 1. Requests and traffic

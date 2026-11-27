@@ -2,7 +2,7 @@
 $ErrorActionPreference = 'Stop'
 $script:LanDir = $PSScriptRoot
 $script:EnvFile = Join-Path $LanDir '.env.lan'
-$script:Project = 'dailyflow-lan'
+$script:Project = 'operon-lan'
 
 function Read-EnvFile([string]$Path) {
     $map = @{}
@@ -91,5 +91,5 @@ function Set-LanProcessEnv($cfg) {
     $env:APP_PORT = $cfg.APP_PORT; $env:API_PORT = $cfg.API_PORT; $env:AUTH_PORT = $cfg.AUTH_PORT
 }
 
-$script:FirewallRuleName = 'DailyFlow LAN'
+$script:FirewallRuleName = 'Operon LAN'
 function Test-FirewallRule { [bool](Get-NetFirewallRule -DisplayName $FirewallRuleName -ErrorAction SilentlyContinue) }

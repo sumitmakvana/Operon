@@ -89,6 +89,6 @@ for (const u of users) {
   await fetch("http://localhost:7051/rest/v1/rpc/ensure_user_profile", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${t.access_token}`, apikey: process.env.LT_ANON_KEY || "" }, body: JSON.stringify({ user_id: sub, user_email: u.email, user_name: u.n }) }).then((r) => console.log("ensure_user_profile", u.n, r.status));
   sql.push(`update public.user_roles set role='${u.role}' where user_id='${sub}';`);
 }
-execFileSync("docker", ["exec", "-i", "dailyflow-local-postgres-1", "psql", "-U", "postgres", "-d", "dailyflow_test", "-v", "ON_ERROR_STOP=1"], { input: sql.join("\n"), stdio: ["pipe", "inherit", "inherit"] });
+execFileSync("docker", ["exec", "-i", "operon-local-db-postgres", "psql", "-U", "postgres", "-d", process.env.DB_NAME || "dailyflow_test", "-v", "ON_ERROR_STOP=1"], { input: sql.join("\n"), stdio: ["pipe", "inherit", "inherit"] });
 fs.writeFileSync(OUT, JSON.stringify(users.map(({ n, role, email, id }) => ({ n, role, email, id })), null, 2));
 console.log("wrote", OUT);

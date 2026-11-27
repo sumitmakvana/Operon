@@ -10,7 +10,7 @@ import fs from "node:fs";
 const END = Date.now() + Number(process.env.DURATION_MIN || 480) * 60_000;
 const OUT = process.env.OUT || "scripts/loadtest/out/run";
 const users = JSON.parse(fs.readFileSync("scripts/loadtest/users.local.json", "utf8"));
-const psql = (sql) => execFileSync("docker", ["exec", "-i", "dailyflow-local-postgres-1", "psql", "-U", "postgres", "-d", "dailyflow_test", "-v", "ON_ERROR_STOP=1", "-At"], { input: sql, encoding: "utf8" });
+const psql = (sql) => execFileSync("docker", ["exec", "-i", "operon-local-db-postgres", "psql", "-U", "postgres", "-d", "dailyflow_test", "-v", "ON_ERROR_STOP=1", "-At"], { input: sql, encoding: "utf8" });
 const log = fs.createWriteStream(`${OUT}/activity.jsonl`, { flags: "a" });
 const rand = (a, b) => a + Math.random() * (b - a);
 let n = 0;
