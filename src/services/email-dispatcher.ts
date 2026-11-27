@@ -152,6 +152,22 @@ export async function sendEodEmail(
     return { success: false, error: "No recipient emails specified" };
   }
 
+  // Never email blocked addresses (e.g. demo/placeholder accounts) listed in EMAIL_BLOCKLIST.
+  const blocked = (process.env.EMAIL_BLOCKLIST ?? "")
+    .split(/[,;\s]+/)
+    .map((e) => e.trim().toLowerCase())
+    .filter(Boolean);
+  if (blocked.length > 0) {
+    const kept = options.to.filter((e) => !blocked.includes(e.trim().toLowerCase()));
+    if (kept.length !== options.to.length) {
+      console.log(`[EmailDispatcher] Skipping blocklisted recipient(s) (EMAIL_BLOCKLIST)`);
+    }
+    options = { ...options, to: kept };
+    if (options.to.length === 0) {
+      return { success: true, messageId: `suppressed-blocklisted-recipient-${Date.now()}` };
+    }
+  }
+
   // Never email deactivated members (members who left the company).
   options = { ...options, to: await withoutInactiveRecipients(options.to) };
   if (options.to.length === 0) {
