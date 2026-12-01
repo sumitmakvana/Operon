@@ -12,6 +12,7 @@ import {
 
 import { checkIsWorkingDayServer, getUsersOnLeaveTodayServer } from "@/lib/workday-checker.server";
 import type { DigestMode } from "@/lib/digests/mode";
+import { opsLog, opsTimer } from "@/lib/ops-log.server";
 
 /**
  * End-of-day digest cron (e.g., 18:30 local).
@@ -24,6 +25,8 @@ export async function runEveningDigest(
   const force = mode === "force";
 
   const today = getTodayDateStr();
+  const digestElapsed = opsTimer();
+  opsLog("INFO", "DIGEST", "EVENING_START", { mode, date: today });
 
   // Get current time in Indian Standard Time (IST) formatted as HH:MM
   const currentLocalTime = new Date().toLocaleTimeString("en-US", {
@@ -400,5 +403,6 @@ export async function runEveningDigest(
     }
   }
 
+  opsLog(failed > 0 ? "WARN" : "INFO", "DIGEST", "EVENING_SUMMARY", { mode, date: today, usersNotified: sentUsers, managersNotified: sentManagers, failed, ms: digestElapsed() });
   return Response.json({ ok: true, sentUsers, sentManagers, failed });
 }

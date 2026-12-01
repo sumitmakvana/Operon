@@ -6,6 +6,7 @@ import type { Task } from "@/lib/types";
 
 import { checkIsWorkingDayServer, getUsersOnLeaveTodayServer } from "@/lib/workday-checker.server";
 import type { DigestMode } from "@/lib/digests/mode";
+import { opsLog, opsTimer } from "@/lib/ops-log.server";
 
 /**
  * Start-of-day digest cron (e.g., 08:30 local).
@@ -14,6 +15,8 @@ import type { DigestMode } from "@/lib/digests/mode";
  */
 export async function runMorningDigest(mode: DigestMode): Promise<Response> {
   const today = new Date().toISOString().slice(0, 10);
+  const digestElapsed = opsTimer();
+  opsLog("INFO", "DIGEST", "MORNING_START", { mode, date: today });
 
   // Get current time in Indian Standard Time (IST) formatted as HH:MM
   const currentLocalTime = new Date().toLocaleTimeString("en-US", {
@@ -183,5 +186,6 @@ export async function runMorningDigest(mode: DigestMode): Promise<Response> {
     }
   }
 
+  opsLog(failed > 0 ? "WARN" : "INFO", "DIGEST", "MORNING_SUMMARY", { mode, date: today, usersNotified: sentUsers, managersNotified: sentManagers, failed, ms: digestElapsed() });
   return Response.json({ ok: true, sentUsers, sentManagers, failed });
 }

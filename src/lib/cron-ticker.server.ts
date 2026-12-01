@@ -8,6 +8,7 @@ import { pushOverdueTasks } from "@/lib/task-push.server";
 import { promoteDueTentativeLeaves } from "@/services/leaves.server";
 import { runMorningDigest } from "@/lib/digests/morning-digest.server";
 import { runEveningDigest } from "@/lib/digests/evening-digest.server";
+import { opsLog, opsLogHeader, opsTimer } from "@/lib/ops-log.server";
 
 /**
  * The ONLY scheduler for the digests (the former pg_cron jobs that curled the hooks every minute are unscheduled by
@@ -35,6 +36,7 @@ const globalCronState = globalThis as unknown as {
   __lastPromoteDate?: string;
   __lastPromoteAt?: number;
   __promoting?: boolean;
+  __lastSkipLogDate?: string;
 };
 
 if (!globalCronState.__cronFiredKeys) {
@@ -49,6 +51,8 @@ export function startBackgroundCronTicker() {
   }
 
   console.log("[CronTicker] Starting automated background EOD cron ticker (60s loop)...");
+  opsLogHeader();
+  opsLog("INFO", "TIMER", "TICKER_STARTED", { intervalMs: 60000, dueWindowMin: DUE_WINDOW_MIN, tz: "Asia/Kolkata" });
 
   globalCronState.__cronTickerInterval = setInterval(async () => {
     try {
@@ -72,9 +76,12 @@ export function startBackgroundCronTicker() {
         globalCronState.__promoting = true;
         globalCronState.__lastPromoteAt = now;
         try {
+          const tPromote = opsTimer();
           await promoteDueTentativeLeaves(todayStr, { throwOnError: true });
           globalCronState.__lastPromoteDate = todayStr;
+          opsLog("INFO", "TIMER", "LEAVE_PROMOTE_OK", { date: todayStr, ms: tPromote() });
         } catch (err) {
+          opsLog("ERROR", "TIMER", "LEAVE_PROMOTE_FAIL", { date: todayStr, retryInMs: PROMOTE_RETRY_MS, error: (err as Error).message });
           console.error("[CronTicker] Tentative leave promotion failed, will retry:", (err as Error).message);
         } finally {
           globalCronState.__promoting = false;
@@ -106,7 +113,9 @@ export function startBackgroundCronTicker() {
             eveningTime: settings?.evening_digest_time ?? "18:00", // Dynamic from UI
           };
           globalCronState.__tickerSettings = tick;
+          opsLog("INFO", "TIMER", "SETTINGS_LOADED", { date: todayStr, workingDay: tick.isWorkingDay, morning: tick.morningTime, evening: tick.eveningTime, afterEdit: stale });
         } catch (err) {
+          opsLog("ERROR", "TIMER", "SETTINGS_FAIL", { date: todayStr, usingLastGood: !!cachedToday, error: (err as Error).message });
           // Not cached, so the next tick retries. Keep today's last good values if there are any (and keep the
           // stale mark, so the edit is still picked up); otherwise skip this minute rather than guess (a job stays
           // due for DUE_WINDOW_MIN minutes, so one failed minute does not lose it).
@@ -121,6 +130,10 @@ export function startBackgroundCronTicker() {
       }
       if (!tick.isWorkingDay) {
         // Skip automated digests and notifications on non-working days & holidays
+        if (globalCronState.__lastSkipLogDate !== todayStr) {
+          globalCronState.__lastSkipLogDate = todayStr;
+          opsLog("INFO", "TIMER", "SKIP_NON_WORKDAY", { date: todayStr });
+        }
         return;
       }
 
@@ -151,18 +164,26 @@ export function startBackgroundCronTicker() {
           `[CronTicker] Morning Digest due (${currentLocalTime}, configured ${tick.morningTime})! Triggering Morning Digest & Leave Alerts...`,
         );
 
+        opsLog("INFO", "TIMER", "MORNING_DUE", { now: currentLocalTime, configured: tick.morningTime, fireKey: morningFireKey });
+        const tMorning = opsTimer();
         try {
           await runMorningDigest("scheduled");
+          opsLog("INFO", "TIMER", "MORNING_DONE", { ms: tMorning() });
         } catch (err) {
+          opsLog("ERROR", "TIMER", "MORNING_FAIL", { ms: tMorning(), error: (err as Error).message });
           console.error("[CronTicker] Error running morning digest:", err);
         }
 
         // Advance alerts for leaves/WFH starting tomorrow (morning only, once per event)
         await sleep(GAP_BEFORE_LEAVE_ALERTS_MS);
+        const tLeave = opsTimer();
         await dispatchAdvanceLeaveAlerts();
+        opsLog("INFO", "TIMER", "LEAVE_ALERTS_DONE", { ms: tLeave() });
 
         // Push alerts for tasks that just became overdue (no-op unless FCM is configured)
+        const tOverdue = opsTimer();
         await pushOverdueTasks(todayStr);
+        opsLog("INFO", "PUSH", "OVERDUE_DONE", { date: todayStr, ms: tOverdue() });
       }
 
       // -------------------------------------------------------------
@@ -175,9 +196,13 @@ export function startBackgroundCronTicker() {
           `[CronTicker] Evening Digest due (${currentLocalTime}, configured ${tick.eveningTime})! Triggering Member EOD & Manager Report...`,
         );
 
+        opsLog("INFO", "TIMER", "EVENING_DUE", { now: currentLocalTime, configured: tick.eveningTime, fireKey: eveningFireKey });
+        const tEvening = opsTimer();
         try {
           await runEveningDigest("scheduled");
+          opsLog("INFO", "TIMER", "EVENING_DONE", { ms: tEvening() });
         } catch (err) {
+          opsLog("ERROR", "TIMER", "EVENING_FAIL", { ms: tEvening(), error: (err as Error).message });
           console.error("[CronTicker] Error running evening digest:", err);
         }
 
@@ -200,6 +225,7 @@ async function dispatchAdvanceLeaveAlerts() {
     );
     const tomorrowStr = tomorrowRes.rows[0]?.tomorrow;
     if (!tomorrowStr) return;
+    let alertsQueued = 0;
 
     // Query active/approved leaves spanning tomorrow
     const leavesRes = await pool.query<{
@@ -228,7 +254,10 @@ async function dispatchAdvanceLeaveAlerts() {
       [tomorrowStr]
     );
 
-    if (!leavesRes.rows || leavesRes.rows.length === 0) return;
+    if (!leavesRes.rows || leavesRes.rows.length === 0) {
+      opsLog("INFO", "NOTIFY", "LEAVE_ALERTS", { forDate: tomorrowStr, leaves: 0 });
+      return;
+    }
 
     // Find all managers / admins
     const managersRes = await pool.query<{ user_id: string }>(
@@ -256,9 +285,12 @@ async function dispatchAdvanceLeaveAlerts() {
            ON CONFLICT (dedupe_key) DO NOTHING`,
           [mId, notifType, title, body, `LEAVE_ADVANCE_${leave.id}_${mId}`]
         );
+        alertsQueued++;
       }
     }
+    opsLog("INFO", "NOTIFY", "LEAVE_ALERTS", { forDate: tomorrowStr, leaves: leavesRes.rows.length, insertsAttempted: alertsQueued });
   } catch (err) {
+    opsLog("WARN", "NOTIFY", "LEAVE_ALERTS_FAIL", { error: (err as Error).message });
     console.warn("[CronTicker] Advance leave alert dispatch warning:", (err as Error).message);
   }
 }

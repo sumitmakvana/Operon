@@ -4,6 +4,7 @@ import { EntityEventBatcher } from "@/lib/entity-events.server";
 import { isReadOnlyMode } from "@/lib/read-only-mode.server";
 import { scheduleUnreadPush } from "@/lib/notification-unread.server";
 import { sendEodEmail } from "@/services/email-dispatcher";
+import { opsLog } from "@/lib/ops-log.server";
 import { sendPushToUser, isPushConfigured } from "@/lib/fcm.server";
 import { pushTaskAssigned } from "@/lib/task-push.server";
 import { markTickerSettingsStale } from "@/lib/ticker-settings-cache.server";
@@ -278,6 +279,7 @@ function enqueueNotificationPayload(payload: NotificationPayload) {
   // for notifications that production itself is already handling.
   if (isReadOnlyMode()) return;
 
+  opsLog("INFO", "NOTIFY", "RECEIVED", { type: payload.type, notificationId: payload.id, userId: payload.user_id, taskId: payload.task_id, batched: payload.type === "task_assigned" && !!payload.task_id });
   void sendPushForPayload(payload);
   if (payload.type === "task_assigned" && payload.task_id) {
     const existing = userTaskAssignmentBatches.get(payload.user_id);
@@ -347,18 +349,22 @@ async function flushUserAssignmentBatch(userId: string) {
       assigneeName,
     );
 
-    await sendEodEmail({
+    opsLog("INFO", "NOTIFY", "BATCH_FLUSH", { userId, tasks: tasks.length, to: user.email });
+    const batchResult = await sendEodEmail({
       to: [user.email.trim().toLowerCase()],
       subject: `🔔 Operon: ${tasks.length} new tasks assigned to you`,
       html,
     });
+    opsLog(batchResult?.success === false ? "ERROR" : "INFO", "NOTIFY", "EMAIL_RESULT", { type: "task_assigned_batch", to: user.email, success: batchResult?.success, messageId: batchResult?.messageId, error: batchResult?.error });
   } catch (err) {
+    opsLog("ERROR", "NOTIFY", "BATCH_FAIL", { userId, error: (err as Error).message });
     console.error("[NotificationListener] Error processing batch email:", err);
   }
 }
 
 async function processSingleNotificationPayload(payload: NotificationPayload) {
   if (isDuplicateEvent(payload.user_id, payload.task_id, payload.title)) {
+    opsLog("INFO", "NOTIFY", "EMAIL_SKIPPED", { reason: "duplicate_event", type: payload.type, userId: payload.user_id, title: payload.title });
     return;
   }
 
@@ -370,7 +376,10 @@ async function processSingleNotificationPayload(payload: NotificationPayload) {
     [payload.user_id],
   );
   const user = userRes.rows[0];
-  if (!user || !user.email) return;
+  if (!user || !user.email) {
+    opsLog("WARN", "NOTIFY", "EMAIL_SKIPPED", { reason: "no_email_on_profile", type: payload.type, userId: payload.user_id });
+    return;
+  }
 
   const prefsRes = await pool.query(
     "SELECT * FROM public.notification_prefs WHERE user_id = $1",
@@ -394,8 +403,14 @@ async function processSingleNotificationPayload(payload: NotificationPayload) {
     return;
   }
 
-  if (payload.type === "task_assigned" && prefs.notify_assignment === false) return;
-  if (payload.type === "task_blocked" && prefs.notify_blocker_resolved === false) return;
+  if (payload.type === "task_assigned" && prefs.notify_assignment === false) {
+    opsLog("INFO", "NOTIFY", "EMAIL_SKIPPED", { reason: "pref_notify_assignment_off", type: payload.type, userId: payload.user_id });
+    return;
+  }
+  if (payload.type === "task_blocked" && prefs.notify_blocker_resolved === false) {
+    opsLog("INFO", "NOTIFY", "EMAIL_SKIPPED", { reason: "pref_notify_blocker_off", type: payload.type, userId: payload.user_id });
+    return;
+  }
   if ((payload.type === "sod_digest" || payload.type === "eod_digest") && prefs.digest_enabled === false) return;
 
   const todayStr = new Date().toISOString().slice(0, 10);
@@ -490,10 +505,12 @@ async function processSingleNotificationPayload(payload: NotificationPayload) {
     console.log(`[NotificationListener] 📋 Dispatched GENERAL/TASK email to ${user.email} (Subject: ${subject})`);
   }
 
-  await sendEodEmail({
+  opsLog("INFO", "NOTIFY", "EMAIL_DISPATCH", { type: payload.type, notificationId: payload.id, userId: payload.user_id, to: user.email, subject });
+  const sendResult = await sendEodEmail({
     to: [user.email.trim().toLowerCase()],
     subject,
     html,
   });
+  opsLog(sendResult?.success === false ? "ERROR" : "INFO", "NOTIFY", "EMAIL_RESULT", { type: payload.type, notificationId: payload.id, to: user.email, success: sendResult?.success, messageId: sendResult?.messageId, error: sendResult?.error });
 }
 

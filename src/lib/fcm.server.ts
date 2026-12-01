@@ -8,6 +8,7 @@
  */
 import { readFileSync } from "node:fs";
 import { getPool } from "@/integrations/postgres/client.server";
+import { opsLog } from "@/lib/ops-log.server";
 
 interface ServiceAccount {
   project_id: string;
@@ -101,6 +102,7 @@ export interface PushMessage {
 export async function sendPushToUser(userId: string, msg: PushMessage): Promise<void> {
   const sa = loadAccount();
   if (!sa) {
+    opsLog("INFO", "PUSH", "SKIPPED", { reason: "fcm_not_configured", userId });
     console.log("[push-diag] step6 push skipped: FCM_SERVICE_ACCOUNT_JSON/FILE not configured");
     return;
   }
@@ -115,6 +117,7 @@ export async function sendPushToUser(userId: string, msg: PushMessage): Promise<
       [userId],
     );
     if (rows.length === 0) {
+      opsLog("INFO", "PUSH", "SKIPPED", { reason: "no_device_tokens", userId });
       console.log("[push-diag] step6 no device tokens for user=", userId);
       return;
     }
@@ -152,16 +155,22 @@ export async function sendPushToUser(userId: string, msg: PushMessage): Promise<
             }),
           },
         );
-        if (res.ok) return;
+        if (res.ok) {
+          opsLog("INFO", "PUSH", "SENT", { userId, title: msg.title, token: `...${token.slice(-6)}`, http: res.status });
+          return;
+        }
         const text = await res.text();
         if (/UNREGISTERED|INVALID_ARGUMENT/.test(text)) {
+          opsLog("WARN", "PUSH", "TOKEN_REMOVED", { userId, token: `...${token.slice(-6)}`, http: res.status });
           await pool.query("DELETE FROM public.device_tokens WHERE token = $1", [token]);
         } else {
+          opsLog("ERROR", "PUSH", "FAILED", { userId, token: `...${token.slice(-6)}`, http: res.status, error: text.slice(0, 200) });
           console.error("[FCM] send failed:", res.status, text);
         }
       }),
     );
   } catch (e) {
+    opsLog("ERROR", "PUSH", "FAILED", { userId, error: (e as Error).message });
     console.error("[FCM] push error:", (e as Error).message);
   }
 }

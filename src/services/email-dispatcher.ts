@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { opsLog, opsTimer } from "@/lib/ops-log.server";
 
 interface SendEmailOptions {
   to: string[];
@@ -104,14 +105,17 @@ async function sendViaMicrosoftGraph(
     });
 
     if (res.status === 202 || res.status === 200) {
+      opsLog("INFO", "EMAIL", "PROVIDER_OK", { provider: "msgraph", http: res.status, to: options.to });
       console.log(`[EmailDispatcher] Sent via Microsoft Graph API to ${options.to.join(", ")}`);
       return { success: true, messageId: `msgraph-${Date.now()}` };
     }
 
     const errText = await res.text();
+    opsLog("ERROR", "EMAIL", "PROVIDER_FAIL", { provider: "msgraph", http: res.status, to: options.to, error: errText.slice(0, 200) });
     console.error(`[EmailDispatcher] Microsoft Graph API Error (${res.status}):`, errText);
     return { success: false, error: `Microsoft Graph API Error (${res.status}): ${errText}` };
   } catch (err) {
+    opsLog("ERROR", "EMAIL", "PROVIDER_FAIL", { provider: "msgraph", to: options.to, error: (err as Error).message });
     console.error("[EmailDispatcher] Microsoft Graph Delivery Error:", err);
     return { success: false, error: (err as Error).message };
   }
@@ -148,7 +152,10 @@ async function withoutInactiveRecipients(to: string[]): Promise<string[]> {
 export async function sendEodEmail(
   options: SendEmailOptions,
 ): Promise<{ success: boolean; messageId?: string; error?: string }> {
+  const elapsed = opsTimer();
+  opsLog("INFO", "EMAIL", "REQUEST", { to: options.to, subject: options.subject, attachments: options.attachments?.length ?? 0 });
   if (!options.to || options.to.length === 0) {
+    opsLog("WARN", "EMAIL", "REJECTED", { reason: "no_recipients", subject: options.subject });
     return { success: false, error: "No recipient emails specified" };
   }
 
@@ -161,6 +168,7 @@ export async function sendEodEmail(
     const kept = options.to.filter((e) => !blocked.includes(e.trim().toLowerCase()));
     if (kept.length !== options.to.length) {
       console.log(`[EmailDispatcher] Skipping blocklisted recipient(s) (EMAIL_BLOCKLIST)`);
+      opsLog("INFO", "EMAIL", "SUPPRESSED", { reason: "blocklist", removed: options.to.length - kept.length, remaining: kept.length });
     }
     options = { ...options, to: kept };
     if (options.to.length === 0) {
@@ -171,6 +179,7 @@ export async function sendEodEmail(
   // Never email deactivated members (members who left the company).
   options = { ...options, to: await withoutInactiveRecipients(options.to) };
   if (options.to.length === 0) {
+    opsLog("INFO", "EMAIL", "SUPPRESSED", { reason: "all_recipients_inactive", subject: options.subject });
     return { success: true, messageId: `suppressed-inactive-recipient-${Date.now()}` };
   }
 
@@ -193,6 +202,7 @@ export async function sendEodEmail(
     for (const email of normalizedRecipients) {
       const lockKey = `${digestType}_${email}_${todayStr}`;
       if (dailyDigestLockMap.get(lockKey)) {
+        opsLog("WARN", "EMAIL", "SUPPRESSED", { reason: "daily_digest_duplicate", type: digestType, to: email, date: todayStr });
         console.warn(`[EmailDispatcher] Suppressing duplicate daily ${digestType} email to ${email} for ${todayStr}`);
         return { success: true, messageId: `suppressed-daily-digest-duplicate-${now}` };
       }
@@ -204,6 +214,7 @@ export async function sendEodEmail(
     globalSentTimestamps.shift();
   }
   if (globalSentTimestamps.length >= 25) {
+    opsLog("ERROR", "EMAIL", "RATE_LIMITED", { scope: "global", limit: "25/min", subject });
     console.error(
       `[EmailDispatcher] CRITICAL SAFETY TRIGGERED: Global email burst rate limit (25 emails/min) exceeded! Suppressing email to prevent mass spam storm.`,
     );
@@ -217,6 +228,7 @@ export async function sendEodEmail(
   for (const email of normalizedRecipients) {
     const lastSent = recipientLastSentMap.get(email);
     if (lastSent && now - lastSent < 10000) {
+      opsLog("WARN", "EMAIL", "RATE_LIMITED", { scope: "recipient", to: email, sinceLastMs: now - lastSent, limit: "10s" });
       console.warn(`[EmailDispatcher] Per-recipient rate limit active for ${email} (<10s). Suppressing duplicate email.`);
       return { success: true, messageId: `suppressed-recipient-ratelimit-${now}` };
     }
@@ -226,6 +238,7 @@ export async function sendEodEmail(
   const dedupeKey = `${normalizedRecipients.join(",")}_${subject}`;
   const lastSentTime = globalEmailDedupeCache.get(dedupeKey);
   if (lastSentTime && now - lastSentTime < 60000) {
+    opsLog("INFO", "EMAIL", "SUPPRESSED", { reason: "duplicate_60s", to, subject });
     console.log(`[EmailDispatcher] Suppressing duplicate email send within 60s: ${dedupeKey}`);
     return { success: true, messageId: `suppressed-duplicate-${now}` };
   }
@@ -259,6 +272,7 @@ export async function sendEodEmail(
       msSenderEmail,
     );
     if (result.success) recordSuccessMarkers();
+    opsLog(result.success ? "INFO" : "ERROR", "EMAIL", result.success ? "SENT" : "FAILED", { provider: "msgraph", to, subject, messageId: result.messageId, ms: elapsed(), error: result.error });
     return result;
   }
 
@@ -292,8 +306,10 @@ export async function sendEodEmail(
         `[EmailDispatcher] Sent via SMTP to ${to.join(", ")}. MessageId: ${info.messageId}`,
       );
       recordSuccessMarkers();
+      opsLog("INFO", "EMAIL", "SENT", { provider: "smtp", to, subject, messageId: info.messageId, ms: elapsed() });
       return { success: true, messageId: info.messageId };
     } catch (err) {
+      opsLog("ERROR", "EMAIL", "FAILED", { provider: "smtp", to, subject, ms: elapsed(), error: (err as Error).message });
       console.error("SMTP Delivery Error:", err);
       return { success: false, error: `SMTP Error: ${(err as Error).message}` };
     }
@@ -326,6 +342,7 @@ export async function sendEodEmail(
 
       if (!response.ok) {
         const errText = await response.text();
+        opsLog("ERROR", "EMAIL", "FAILED", { provider: "resend", http: response.status, to, subject, ms: elapsed(), error: errText.slice(0, 200) });
         console.error("Resend API Email Delivery Error:", errText);
         return { success: false, error: `Resend API Error: ${errText}` };
       }
@@ -335,13 +352,16 @@ export async function sendEodEmail(
         `[EmailDispatcher] Sent via Resend to ${to.join(", ")}. MessageId: ${resData.id}`,
       );
       recordSuccessMarkers();
+      opsLog("INFO", "EMAIL", "SENT", { provider: "resend", to, subject, messageId: resData.id, ms: elapsed() });
       return { success: true, messageId: resData.id };
     } catch (err) {
+      opsLog("ERROR", "EMAIL", "FAILED", { provider: "resend", to, subject, ms: elapsed(), error: (err as Error).message });
       console.error("Failed to send email via Resend:", err);
       return { success: false, error: (err as Error).message };
     }
   }
 
+  opsLog("ERROR", "EMAIL", "FAILED", { reason: "no_provider_configured", to, subject });
   return {
     success: false,
     error: "No email provider (Microsoft Graph API, SMTP, or RESEND_API_KEY) configured in .env file.",
