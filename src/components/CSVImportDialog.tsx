@@ -30,6 +30,8 @@ const DB_FIELDS = [
   { key: "project_name", label: "Project Name", required: false, keywords: ["project", "proj"] },
   { key: "status", label: "Status", required: false, keywords: ["status", "done", "state"] },
   { key: "remarks", label: "Remarks", required: false, keywords: ["remarks", "comment", "note"] },
+  // start_date must come BEFORE due_date so a "Start Date" column is claimed here, not by the generic "date" keyword.
+  { key: "start_date", label: "Start Date", required: false, keywords: ["start date", "start", "begin"] },
   { key: "due_date", label: "Due Date / Date", required: false, keywords: ["due", "date"] },
   { key: "task_code", label: "Task Code", required: false, keywords: ["code", "id", "ticket"] },
   { key: "priority", label: "Priority", required: false, keywords: ["priority", "level"] },
@@ -593,6 +595,8 @@ export function CSVImportDialog({
           status,
           assigned_to,
           reviewer,
+          // undefined => tasks service applies its default start date
+          start_date: parseCSVDate(getValue("start_date")) ?? undefined,
           due_date: parseCSVDate(getValue("due_date")),
           planned_hours: getValue("planned_hours") ? Number(getValue("planned_hours")) : 0,
           remarks: getValue("remarks") || null,
@@ -1042,13 +1046,14 @@ export function CSVImportDialog({
                           <th className="text-left px-2 py-2 font-semibold w-[12%] sticky top-0 bg-muted/95 backdrop-blur-sm">Client</th>
                           <th className="text-left px-2 py-2 font-semibold w-[13%] sticky top-0 bg-muted/95 backdrop-blur-sm">Project</th>
                           <th className="text-left px-2 py-2 font-semibold w-[10%] sticky top-0 bg-muted/95 backdrop-blur-sm">Status</th>
+                          <th className="text-left px-2 py-2 font-semibold w-[10%] sticky top-0 bg-muted/95 backdrop-blur-sm">Start Date</th>
                           <th className="text-left px-2 py-2 font-semibold w-[10%] sticky top-0 bg-muted/95 backdrop-blur-sm">Due Date</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border bg-card">
                         {paginatedTasks.length === 0 ? (
                           <tr>
-                            <td colSpan={7} className="text-center py-8 text-muted-foreground font-medium bg-muted/5">
+                            <td colSpan={8} className="text-center py-8 text-muted-foreground font-medium bg-muted/5">
                               No tasks found to import.
                             </td>
                           </tr>
@@ -1105,6 +1110,9 @@ export function CSVImportDialog({
                                   }`}>
                                     {task.status}
                                   </span>
+                                </td>
+                                <td className="px-2 py-2 text-muted-foreground">
+                                  {task.start_date || "default"}
                                 </td>
                                 <td className="px-2 py-2 text-muted-foreground">
                                   {task.due_date || "—"}
