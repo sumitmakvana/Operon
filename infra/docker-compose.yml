@@ -22,7 +22,7 @@ services:
       - ./sql:/sql:ro
       - ./sql/00-auth-stub.sql:/docker-entrypoint-initdb.d/00-auth-stub.sql:ro
     ports:
-      - "7055:5432"
+      - "127.0.0.1:7055:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
