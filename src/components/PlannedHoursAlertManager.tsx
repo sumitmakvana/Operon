@@ -71,7 +71,10 @@ async function showOsNotification(info: RunningTaskAlertInfo, body: string) {
       { action: "mark-done", title: "Mark Done" },
       { action: "extend", title: `Extend +${EXTEND_LABEL}` },
       { action: "pause-now", title: "Pause Now" },
-    ].slice(0, Math.max(2, Number(Notification.maxActions ?? 2))),
+    ].slice(
+      0,
+      Math.max(2, Number((Notification as unknown as { maxActions?: number }).maxActions ?? 2)),
+    ),
   };
   try {
     const reg = await navigator.serviceWorker?.ready.catch(() => null);
