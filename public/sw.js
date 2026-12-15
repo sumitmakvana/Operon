@@ -153,7 +153,7 @@ self.addEventListener('notificationclick', (event) => {
   // runs the same code path as the in-app toast). With no window open, open the app with the action
   // in the URL; the app performs it once signed in.
   const data = event.notification.data || {};
-  if (data.kind === 'planned-alert' && (event.action === 'mark-done' || event.action === 'pause-now')) {
+  if (data.kind === 'planned-alert' && (event.action === 'mark-done' || event.action === 'pause-now' || event.action === 'extend')) {
     event.waitUntil(
       self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
         const wins = clientList.filter((c) => c.url.startsWith(self.location.origin));

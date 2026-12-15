@@ -65,10 +65,13 @@ async function showOsNotification(info: RunningTaskAlertInfo, body: string) {
     tag: notifTag(info.id), // same tag => one notification even with several tabs open
     requireInteraction: true,
     data: { kind: "planned-alert", taskId: info.id, url: `/tasks?taskId=${info.id}` },
+    // Chrome on Windows/macOS shows at most 2 buttons (Notification.maxActions). With room for three
+    // all are shown; with two, Pause Now is dropped, because an unanswered alert auto-pauses anyway.
     actions: [
       { action: "mark-done", title: "Mark Done" },
+      { action: "extend", title: `Extend +${EXTEND_LABEL}` },
       { action: "pause-now", title: "Pause Now" },
-    ],
+    ].slice(0, Math.max(2, Number(Notification.maxActions ?? 2))),
   };
   try {
     const reg = await navigator.serviceWorker?.ready.catch(() => null);
@@ -352,7 +355,7 @@ export function PlannedHoursAlertManager() {
       if (
         d?.type === "planned-alert-action" &&
         d.taskId &&
-        (d.action === "mark-done" || d.action === "pause-now")
+        (d.action === "mark-done" || d.action === "pause-now" || d.action === "extend")
       ) {
         void runAction(d.action, d.taskId);
       }
@@ -362,7 +365,7 @@ export function PlannedHoursAlertManager() {
     const params = new URLSearchParams(window.location.search);
     const action = params.get("plannedAlertAction");
     const taskId = params.get("plannedAlertTask");
-    if (taskId && (action === "mark-done" || action === "pause-now")) {
+    if (taskId && (action === "mark-done" || action === "pause-now" || action === "extend")) {
       params.delete("plannedAlertAction");
       params.delete("plannedAlertTask");
       const qs = params.toString();
