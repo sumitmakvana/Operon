@@ -184,10 +184,8 @@ function TeamCapacityPage() {
   const [projectFilter, setProjectFilter] = useState("all");
   const [statusFilter, setStatusFilter] = useState("all");
   const [availabilityFilter, setAvailabilityFilter] = useState("all");
-  // Phones default to the card view; the wide table needs horizontal scrolling there.
-  const [viewMode, setViewMode] = useState<"table" | "card" | "grid">(() =>
-    typeof window !== "undefined" && window.innerWidth < 768 ? "card" : "table"
-  );
+  // Card view is the default on every screen size.
+  const [viewMode, setViewMode] = useState<"table" | "card" | "grid">("card");
   const [selectedAssignMemberId, setSelectedAssignMemberId] = useState<string | null>(null);
   const [selectedPresetProjectName, setSelectedPresetProjectName] = useState<string | null>(null);
   const [showActiveOnly, setShowActiveOnly] = useState<boolean>(true);
