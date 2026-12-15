@@ -10,6 +10,7 @@
  */
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useRealtimeTasks } from "@/hooks/use-realtime-tasks";
 import {
@@ -209,7 +210,16 @@ export function PlannedHoursAlertManager() {
       // Custom toast: three buttons (sonner's built-in toast only has two).
       toast.custom(
         (id) => (
-          <div className="w-[356px] max-w-full rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg">
+          <div className="relative w-[356px] max-w-full rounded-lg border border-border bg-popover p-3 pr-8 text-popover-foreground shadow-lg">
+            <button
+              type="button"
+              aria-label="Close"
+              title="Close (the timer still auto-pauses on time)"
+              className="absolute right-2 top-2 rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+              onClick={() => toast.dismiss(id)}
+            >
+              <X className="h-4 w-4" />
+            </button>
             <p className="text-sm">{body}</p>
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               <button
