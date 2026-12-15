@@ -30,7 +30,11 @@ import type { Task } from "@/lib/types";
 const MAX_TIMEOUT_MS = 2_147_000_000;
 const SEEN_KEY = "operon_planned_alert_seen";
 
-type AlertAction = "mark-done" | "pause-now";
+type AlertAction = "mark-done" | "pause-now" | "extend";
+
+/** "Extend" snooze: adds this much to the plan and re-arms the alert. */
+const EXTEND_HOURS = 0.5;
+const EXTEND_LABEL = "30m";
 
 const fmtHours = (h: number) => `${Number(h.toFixed(2))}h`;
 const toastId = (taskId: string) => `planned-alert-${taskId}`;
@@ -140,6 +144,22 @@ export function PlannedHoursAlertManager() {
           }
           return;
         }
+        if (action === "extend") {
+          if (!t.started_at || t.status !== "In Progress") {
+            toast.info("The timer is already paused. Resume it to keep working.");
+            return;
+          }
+          // Extend from whatever is larger: the plan or the time already worked, so a late click
+          // never lands below the worked time and re-alerts at once. Changing planned_hours
+          // clears the pending alert (DB trigger); the next alert fires when the new plan is reached.
+          const elapsed = Math.min(8, (Date.now() - Date.parse(t.started_at)) / 3_600_000);
+          const worked = Number(t.system_hours ?? 0) + Math.max(0, elapsed);
+          const base = Math.max(Number(t.planned_hours ?? 0), worked);
+          const next = Math.round((base + EXTEND_HOURS) * 100) / 100;
+          await tasksService.update(t, { planned_hours: next }, userId);
+          toast.success(`Planned time extended to ${fmtHours(next)}`);
+          return;
+        }
         // mark-done
         if (t.status === "Completed") {
           toast.info("This task is already completed.");
@@ -180,12 +200,47 @@ export function PlannedHoursAlertManager() {
       const planned = fmtHours(Number(info.planned_hours ?? 0));
       const body = `Your planned ${planned} for '${name}' is complete. Mark as Done, or it will auto-pause in ${mins === 1 ? "1 minute" : `${mins} minutes`}.`;
 
-      toast(body, {
-        id: toastId(info.id),
-        duration: remainingMs,
-        action: { label: "Mark Done", onClick: () => void runAction("mark-done", info.id) },
-        cancel: { label: "Pause Now", onClick: () => void runAction("pause-now", info.id) },
-      });
+      // Custom toast: three buttons (sonner's built-in toast only has two).
+      toast.custom(
+        (id) => (
+          <div className="w-[356px] max-w-full rounded-lg border border-border bg-popover p-3 text-popover-foreground shadow-lg">
+            <p className="text-sm">{body}</p>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              <button
+                type="button"
+                className="rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground hover:opacity-90"
+                onClick={() => {
+                  toast.dismiss(id);
+                  void runAction("mark-done", info.id);
+                }}
+              >
+                Mark Done
+              </button>
+              <button
+                type="button"
+                className="rounded-md border border-border bg-muted px-2.5 py-1 text-xs font-medium hover:bg-accent"
+                onClick={() => {
+                  toast.dismiss(id);
+                  void runAction("extend", info.id);
+                }}
+              >
+                Extend +{EXTEND_LABEL}
+              </button>
+              <button
+                type="button"
+                className="rounded-md border border-border bg-muted px-2.5 py-1 text-xs font-medium hover:bg-accent"
+                onClick={() => {
+                  toast.dismiss(id);
+                  void runAction("pause-now", info.id);
+                }}
+              >
+                Pause Now
+              </button>
+            </div>
+          </div>
+        ),
+        { id: toastId(info.id), duration: remainingMs },
+      );
 
       // Sound + OS notification once per alert across all open tabs (first tab to see it wins).
       try {
