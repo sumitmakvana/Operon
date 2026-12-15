@@ -2,6 +2,7 @@ import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, Fragment } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { CapacityGrid, type CapacityGridColumn } from "@/components/grid/CapacityGrid";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -172,6 +173,9 @@ function MemberProjectsBadge({
   );
 }
 
+// Temporary: set to true to show the Capacity bar column again.
+const SHOW_CAPACITY_BAR = false;
+
 function TeamCapacityPage() {
   const { user, isManager } = useAuth();
   const queryClient = useQueryClient();
@@ -181,7 +185,7 @@ function TeamCapacityPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [availabilityFilter, setAvailabilityFilter] = useState("all");
   // Phones default to the card view; the wide table needs horizontal scrolling there.
-  const [viewMode, setViewMode] = useState<"table" | "card">(() =>
+  const [viewMode, setViewMode] = useState<"table" | "card" | "grid">(() =>
     typeof window !== "undefined" && window.innerWidth < 768 ? "card" : "table"
   );
   const [selectedAssignMemberId, setSelectedAssignMemberId] = useState<string | null>(null);
@@ -919,6 +923,377 @@ function TeamCapacityPage() {
     setAvailabilityFilter("all");
   };
 
+  const lowQueueMode = availabilityFilter === "low_queue" || statusFilter === "low_queue";
+  const gridColumns: CapacityGridColumn<(typeof paginatedMembers)[number]>[] = [
+    { key: "member", header: "Member", flex: 2.4, minWidth: 220, pinned: "left", sortValue: (r) => r.profile.display_name.toLowerCase(), render: (r) => <div className="w-full cursor-pointer" onClick={() => setInspectMemberId(r.profile.id)}>{renderMemberCell(r)}</div> },
+    { key: "current", header: "Current Work", flex: 2.6, minWidth: 260, sortValue: (r) => r.activeTasks.length, render: (r) => renderCurrentCell(r) },
+    { key: "upcoming", header: "Upcoming Work", flex: 1.2, minWidth: 130, sortValue: (r) => r.upcomingTasks.length, render: (r) => renderUpcomingCell(r) },
+    { key: "capacity", header: "Capacity", flex: 1.3, minWidth: 150, hidden: !SHOW_CAPACITY_BAR, sortValue: (r) => r.capacityPct, render: (r) => renderCapacityCell(r), cellClass: () => (lowQueueMode ? "bg-emerald-500/10" : undefined) },
+    { key: "done", header: "Done & History", flex: 1.5, minWidth: 190, sortValue: (r) => Number(r.completedTodayHours || 0), render: (r) => renderDoneCell(r) },
+    { key: "projects", header: "Projects", flex: 1, minWidth: 120, render: (r) => renderProjectsCell(r) },
+  ];
+
+  const renderMemberCell = (item: (typeof paginatedMembers)[number]) => {
+    const p = item.profile;
+    void p;
+    return (
+      <>
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <Avatar className="h-8 w-8 border border-border shrink-0">
+                              {p.avatar_url ? (
+                                <AvatarImage src={p.avatar_url} alt={p.display_name} />
+                              ) : (
+                                <AvatarFallback className="bg-muted text-foreground text-[10px] font-bold">
+                                  {p.display_name.slice(0, 2).toUpperCase()}
+                                </AvatarFallback>
+                              )}
+                            </Avatar>
+                            <div className="min-w-0 space-y-0.5 flex-1">
+                              <div className="font-semibold text-foreground flex flex-wrap items-center gap-1.5 min-w-0">
+                                <span className="truncate font-bold text-foreground text-xs hover:text-primary transition-colors" title={p.display_name}>
+                                  {p.display_name}
+                                </span>
+                                {item.isOnLeave ? (
+                                  <Badge variant="outline" className="bg-muted/40 text-amber-300/90 border-border/60 text-[9px] font-medium px-1.5 py-0 h-4 shrink-0 flex items-center gap-1">
+                                    <Palmtree className="h-3 w-3 text-amber-400/80" /> ON LEAVE
+                                  </Badge>
+                                ) : item.isWfh ? (
+                                  <Badge variant="outline" className="bg-sky-500/15 text-sky-400 border-sky-500/30 text-[9px] font-medium px-1.5 py-0 h-4 shrink-0 flex items-center gap-1">
+                                    🏠 WFH
+                                  </Badge>
+                                ) : item.isLowQueue ? (
+                                  <Badge variant="outline" className="bg-muted/40 text-emerald-300/90 border-border/60 text-[9px] font-medium px-1.5 py-0 h-4 shrink-0 flex items-center gap-1">
+                                    <Gauge className="h-3 w-3 text-emerald-400/80" /> &lt;16h Queue
+                                  </Badge>
+                                ) : null}
+                                {item.projectsBreakdown && item.projectsBreakdown.length > 1 && (
+                                  <MemberProjectsBadge projectsBreakdown={item.projectsBreakdown} />
+                                )}
+                              </div>
+                              <div className="text-[10px] text-muted-foreground truncate">{item.title}</div>
+                            </div>
+                          </div>
+      </>
+    );
+  };
+
+  const renderCurrentCell = (item: (typeof paginatedMembers)[number]) => {
+    const p = item.profile;
+    void p;
+    return (
+      <>
+                          {statusFilter === "completed" ? (
+                            <div className="space-y-1.5 p-2 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-xs">
+                              <div className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider flex items-center justify-between">
+                                <span className="flex items-center gap-1">
+                                  <CheckCircle2 className="h-3 w-3 text-emerald-400" /> Completed Today ({item.completedTodayTasks.length}):
+                                </span>
+                                <span className="font-mono text-[10px] text-emerald-400 font-bold">{item.completedTodayHours}h</span>
+                              </div>
+                              {item.completedTodayTasks.length > 0 ? (
+                                <div className="space-y-1 pt-0.5">
+                                  {item.completedTodayTasks.map((ct) => (
+                                    <div
+                                      key={ct.id}
+                                      onClick={() => setInspectTaskItem({ task: ct, profile: p })}
+                                      className="p-1.5 rounded bg-card hover:bg-accent border border-emerald-500/20 cursor-pointer transition-colors flex items-center justify-between gap-2 text-xs group/ct"
+                                    >
+                                      <span className="truncate text-foreground font-medium group-hover/ct:text-emerald-400 transition-colors" title={ct.task_name}>
+                                        ✓ {ct.task_name}
+                                      </span>
+                                      <span className="font-mono text-[10px] text-emerald-400 shrink-0 font-semibold">
+                                        {ct.actual_hours || ct.planned_hours || 0}h
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="text-[11px] text-muted-foreground/70 italic block">No tasks completed today</span>
+                              )}
+                            </div>
+                          ) : statusFilter === "to_do" ? (
+                            <div className="space-y-1.5 p-2 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs">
+                              <div className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider flex items-center justify-between">
+                                <span className="flex items-center gap-1">
+                                  <Clock className="h-3 w-3 text-amber-400" /> Queued To Do ({item.upcomingTasks.length}):
+                                </span>
+                                <span className="font-mono text-[10px] text-amber-400 font-bold">{item.plannedHours}h</span>
+                              </div>
+                              {item.upcomingTasks.length > 0 ? (
+                                <div className="space-y-1 pt-0.5 max-h-36 overflow-y-auto">
+                                  {item.upcomingTasks.map((td) => (
+                                    <div
+                                      key={td.id}
+                                      onClick={() => setInspectTaskItem({ task: td, profile: p })}
+                                      className="p-1.5 rounded bg-card hover:bg-accent border border-amber-500/20 cursor-pointer transition-colors flex items-center justify-between gap-2 text-xs group/td"
+                                    >
+                                      <span className="truncate text-foreground font-medium group-hover/td:text-amber-400 transition-colors" title={td.task_name}>
+                                        • {td.task_name}
+                                      </span>
+                                      <span className="font-mono text-[10px] text-amber-400 shrink-0 font-semibold">
+                                        {td.planned_hours || 0}h
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="text-[11px] text-muted-foreground/70 italic block">No queued tasks</span>
+                              )}
+                            </div>
+                          ) : statusFilter === "overdue" ? (
+                            <div className="space-y-1.5 p-2 rounded-md bg-rose-500/10 border border-rose-500/30 text-xs">
+                              <div className="text-[10px] font-semibold text-rose-400 uppercase tracking-wider flex items-center justify-between">
+                                <span className="flex items-center gap-1">
+                                  <AlertOctagon className="h-3 w-3 text-rose-400" /> Overdue Tasks ({item.overdueTasks.length}):
+                                </span>
+                              </div>
+                              {item.overdueTasks.length > 0 ? (
+                                <div className="space-y-1 pt-0.5 max-h-36 overflow-y-auto">
+                                  {item.overdueTasks.map((od) => (
+                                    <div
+                                      key={od.id}
+                                      onClick={() => setInspectTaskItem({ task: od, profile: p })}
+                                      className="p-1.5 rounded bg-card hover:bg-accent border border-rose-500/20 cursor-pointer transition-colors flex items-center justify-between gap-2 text-xs group/od"
+                                    >
+                                      <span className="truncate text-foreground font-medium group-hover/od:text-rose-400 transition-colors" title={od.task_name}>
+                                        ⚠️ {od.task_name}
+                                      </span>
+                                      <span className="font-mono text-[10px] text-rose-400 shrink-0 font-semibold">
+                                        {formatToDateStr(od.due_date)}
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <span className="text-[11px] text-muted-foreground/70 italic block">No overdue tasks</span>
+                              )}
+                            </div>
+                          ) : statusFilter === "low_queue" || availabilityFilter === "low_queue" ? (
+                            <div className="space-y-1.5 p-2 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-xs">
+                              <div className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider flex items-center justify-between">
+                                <span className="flex items-center gap-1">
+                                  <Gauge className="h-3 w-3 text-emerald-400" /> High Capacity (&lt;16h Queue):
+                                </span>
+                                <span className="font-mono text-[10px] text-emerald-400 font-bold">{item.queuedHours}h backlog</span>
+                              </div>
+                              <div className="text-[11px] text-emerald-300 font-medium flex items-center justify-between gap-1 pt-0.5">
+                                <span>Ready for new task assignment</span>
+                                <button
+                                  type="button"
+                                  onClick={() => handleAssignTask(p.id)}
+                                  className="text-[10px] font-bold text-emerald-400 hover:underline shrink-0"
+                                >
+                                  + Assign Work
+                                </button>
+                              </div>
+                            </div>
+                          ) : item.isOnLeave ? (
+                            <div className="p-2 rounded-lg bg-muted/30 border border-border/50 text-xs space-y-0.5">
+                              <div className="font-semibold text-muted-foreground flex items-center gap-1 text-[11px]">
+                                <Palmtree className="h-3 w-3 text-amber-400/80" /> On Leave ({(item.activeLeave?.leave_type || "PLANNED").replace(/^on leave\s*/i, "").replace(/^\(|\)$/g, "").toUpperCase()})
+                              </div>
+                              <div className="text-[10px] text-muted-foreground/80 italic truncate">
+                                Timer & active tasks paused
+                              </div>
+                            </div>
+                          ) : item.activeTasks.length > 0 ? (
+                            <div className="space-y-1.5">
+                              {item.activeTasks.slice(0, 2).map((t) => {
+                                const displayName = t.task_name?.trim() || (t.task_code ? `Task #${t.task_code}` : "Untitled Task");
+                                const isTimerRunning = !!t.started_at;
+                                return (
+                                  <div
+                                    key={t.id}
+                                    onClick={() => setActiveTaskModalItem({ task: t, member: p })}
+                                    className="p-1.5 rounded-md bg-muted/40 hover:bg-accent/50 border border-border/50 cursor-pointer transition-colors group/item min-w-0 space-y-1"
+                                  >
+                                    <div className="min-w-0 flex items-center justify-between gap-1.5">
+                                      <div className="min-w-0 flex items-center gap-1.5">
+                                        {isTimerRunning ? (
+                                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" title="Timer is actively running" />
+                                        ) : (
+                                          <span className="h-1.5 w-1.5 rounded-full bg-amber-400/80 shrink-0" title="Timer is paused" />
+                                        )}
+                                        <span
+                                          className="truncate text-foreground font-semibold group-hover/item:text-primary transition-colors text-[11px]"
+                                          title={displayName}
+                                        >
+                                          {displayName}
+                                        </span>
+                                      </div>
+                                      {isTimerRunning ? (
+                                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0 font-medium flex items-center gap-1">
+                                          <Zap className="h-2.5 w-2.5 fill-emerald-400 text-emerald-400 animate-pulse" /> Active
+                                        </span>
+                                      ) : (
+                                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400/90 border border-amber-500/20 shrink-0 font-medium flex items-center gap-1">
+                                          <Pause className="h-2.5 w-2.5 text-amber-400" /> Paused
+                                        </span>
+                                      )}
+                                    </div>
+                                    <TaskHoursBadges task={t} variant="badges" className="shrink-0 text-[10px] max-w-full" />
+                                  </div>
+                                );
+                              })}
+                              {item.activeTasks.length > 2 && (
+                                <button
+                                  type="button"
+                                  onClick={() => setInspectMemberId(p.id)}
+                                  className="text-[10px] font-semibold text-primary hover:text-primary/80 hover:underline cursor-pointer flex items-center gap-1 mt-0.5 transition-colors pl-1"
+                                >
+                                  +{item.activeTasks.length - 2} more active
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground/50 italic text-[11px]">No active work</span>
+                          )}
+      </>
+    );
+  };
+
+  const renderUpcomingCell = (item: (typeof paginatedMembers)[number]) => {
+    const p = item.profile;
+    void p;
+    return (
+      <>
+                          {item.upcomingTasks.length > 0 ? (
+                            <div
+                              onClick={() => setUpcomingTasksModalItem({ member: p, tasks: item.upcomingTasks })}
+                              className="p-1.5 rounded-md bg-muted/30 hover:bg-accent/40 border border-border/40 cursor-pointer transition-colors flex items-center justify-between text-xs"
+                            >
+                              <span className="font-medium text-foreground">
+                                {item.upcomingTasks.length} queued
+                              </span>
+                              <span className="font-mono text-[10px] text-muted-foreground ml-1 shrink-0">
+                                {Math.round(item.upcomingTasks.reduce((s, t) => s + Number(t.planned_hours || 0), 0) * 10) / 10}h
+                              </span>
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground/50 italic text-[11px]">Queue clear</span>
+                          )}
+      </>
+    );
+  };
+
+  const renderCapacityCell = (item: (typeof paginatedMembers)[number]) => {
+    const p = item.profile;
+    void p;
+    return (
+      <>
+                          <div className="space-y-1">
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span className="font-mono text-foreground font-semibold">
+                                {Math.round(Number(item.plannedHours || 0) * 10) / 10}h / 8h
+                              </span>
+                              <span
+                                className={cn(
+                                  "font-mono text-[10px] font-semibold",
+                                  item.isOnLeave
+                                    ? "text-amber-400 font-bold"
+                                    : (availabilityFilter === "low_queue" || statusFilter === "low_queue" || item.capacityStatus === "free")
+                                    ? "text-emerald-400 font-bold"
+                                    : item.capacityStatus === "overloaded"
+                                    ? "text-rose-400/90"
+                                    : item.capacityStatus === "partially"
+                                    ? "text-amber-400/90"
+                                    : "text-blue-400/90"
+                                )}
+                              >
+                                {item.isOnLeave ? "LEAVE" : `${item.capacityPct}%`}
+                              </span>
+                            </div>
+                            <div className="w-full bg-muted/60 rounded-full h-1 overflow-hidden">
+                              <div
+                                className={cn(
+                                  "h-full rounded-full transition-all duration-300",
+                                  item.isOnLeave
+                                    ? "bg-amber-500"
+                                    : (availabilityFilter === "low_queue" || statusFilter === "low_queue" || item.capacityStatus === "free")
+                                    ? "bg-emerald-500"
+                                    : item.capacityStatus === "overloaded"
+                                    ? "bg-rose-500/80"
+                                    : item.capacityStatus === "partially"
+                                    ? "bg-amber-500/80"
+                                    : "bg-blue-500/80"
+                                )}
+                                style={{ width: item.isOnLeave ? "100%" : `${Math.min(100, item.capacityPct)}%` }}
+                              />
+                            </div>
+                            {(availabilityFilter === "low_queue" || statusFilter === "low_queue") && (
+                              <div className="text-[10px] font-bold text-emerald-400 flex items-center gap-1 pt-0.5">
+                                <Gauge className="h-2.5 w-2.5 text-emerald-400 shrink-0" /> Low Backlog ({item.queuedHours}h)
+                              </div>
+                            )}
+                          </div>
+      </>
+    );
+  };
+
+  const renderDoneCell = (item: (typeof paginatedMembers)[number]) => {
+    const p = item.profile;
+    void p;
+    return (
+      <>
+                          <div
+                            onClick={() => {
+                              setCompletedTodayModalItem({
+                                member: p,
+                                tasks: item.completedTodayTasks,
+                                totalHours: Math.round(Number(item.completedTodayHours || 0) * 10) / 10,
+                              });
+                            }}
+                            className="group/donecell min-w-0 p-2 rounded-xl bg-card hover:bg-accent/40 border border-border/70 hover:border-emerald-500/40 cursor-pointer transition-all flex items-center justify-between gap-3 shadow-2xs"
+                            title="Click to view completed tasks & full history"
+                          >
+                            <div className="min-w-0 space-y-0.5">
+                              <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
+                                <span className="font-mono text-[12px]">
+                                  {Math.round(Number(item.completedTodayHours || 0) * 10) / 10} hrs
+                                </span>
+                              </div>
+                              <div className="text-[10px] text-muted-foreground group-hover/donecell:text-foreground transition-colors font-medium">
+                                {item.completedTodayTasks.length === 1
+                                  ? "1 task completed"
+                                  : `${item.completedTodayTasks.length} tasks completed`}
+                              </div>
+                            </div>
+
+                            <div className="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/60 hover:bg-muted text-[11px] font-medium text-foreground border border-border/80 group-hover/donecell:border-emerald-500/30 transition-colors select-none">
+                              <HistoryIcon className="h-3.5 w-3.5 text-blue-400 shrink-0" />
+                              <span>{item.historyList.length > 0 ? `${item.historyList.length}d History` : "History"}</span>
+                            </div>
+                          </div>
+      </>
+    );
+  };
+
+  const renderProjectsCell = (item: (typeof paginatedMembers)[number]) => {
+    const p = item.profile;
+    void p;
+    return (
+      <>
+                          <div className="flex flex-wrap items-center gap-1">
+                            {item.skills.slice(0, 2).map((sk, idx) => (
+                              <Badge
+                                key={idx}
+                                variant="secondary"
+                                className="text-[9px] px-1.5 py-0.2 bg-muted/50 text-muted-foreground border border-border/50 truncate max-w-[100px]"
+                              >
+                                {sk}
+                              </Badge>
+                            ))}
+                            {item.skills.length > 2 && (
+                              <span className="text-[9px] text-muted-foreground font-mono self-center shrink-0">
+                                +{item.skills.length - 2}
+                              </span>
+                            )}
+                          </div>
+      </>
+    );
+  };
+
   return (
     <div className="min-h-screen bg-background text-foreground p-3.5 pb-24 sm:p-5 md:pb-5 space-y-4 font-sans overflow-x-hidden">
       {/* Top Page Header */}
@@ -1241,6 +1616,19 @@ function TeamCapacityPage() {
               >
                 <Grid className="h-3.5 w-3.5" /> Cards
               </Button>
+              <Button
+                size="sm"
+                variant={viewMode === "grid" ? "secondary" : "ghost"}
+                onClick={() => setViewMode("grid")}
+                className={cn(
+                  "h-6 text-xs px-2.5 gap-1.5 font-medium rounded-xs transition-colors",
+                  viewMode === "grid"
+                    ? "bg-accent text-foreground font-semibold border border-border/80 shadow-2xs"
+                    : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <Table className="h-3.5 w-3.5" /> Grid
+              </Button>
             </div>
           </div>
         </div>
@@ -1398,15 +1786,18 @@ function TeamCapacityPage() {
       )}
 
       {/* MAIN TABLE VIEW */}
-      {viewMode === "table" && statusFilter !== "in_review" && (
+      {(viewMode === "table" || viewMode === "grid") && statusFilter !== "in_review" && (
         <div className="bg-card border border-border/70 rounded-xl overflow-x-auto shadow-2xs">
+          {viewMode === "grid" ? (
+            <CapacityGrid rows={paginatedMembers} columns={gridColumns} />
+          ) : (
           <table className="w-full min-w-[900px] text-left text-xs border-collapse table-fixed">
             <thead>
               <tr className="border-b border-border/80 bg-muted/30 text-muted-foreground text-[10px] font-bold uppercase tracking-wider h-10">
                 <th className="py-3 px-3 align-middle w-[24%]">Member</th>
                 <th className="py-3 px-3 align-middle w-[26%]">Current Work</th>
                 <th className="py-3 px-3 align-middle w-[12%]">Upcoming Work</th>
-                <th className="py-3 px-3 align-middle w-[13%]">Capacity</th>
+                {SHOW_CAPACITY_BAR && <th className="py-3 px-3 align-middle w-[13%]">Capacity</th>}
                 <th className="py-3 px-3 align-middle w-[15%]">Done & History</th>
                 <th className="py-3 px-3 align-middle w-[10%]">Projects</th>
               </tr>
@@ -1431,333 +1822,32 @@ function TeamCapacityPage() {
                           className="py-3 px-2.5 align-middle cursor-pointer"
                           onClick={() => setInspectMemberId(p.id)}
                         >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <Avatar className="h-8 w-8 border border-border shrink-0">
-                              {p.avatar_url ? (
-                                <AvatarImage src={p.avatar_url} alt={p.display_name} />
-                              ) : (
-                                <AvatarFallback className="bg-muted text-foreground text-[10px] font-bold">
-                                  {p.display_name.slice(0, 2).toUpperCase()}
-                                </AvatarFallback>
-                              )}
-                            </Avatar>
-                            <div className="min-w-0 space-y-0.5 flex-1">
-                              <div className="font-semibold text-foreground flex flex-wrap items-center gap-1.5 min-w-0">
-                                <span className="truncate font-bold text-foreground text-xs hover:text-primary transition-colors" title={p.display_name}>
-                                  {p.display_name}
-                                </span>
-                                {item.isOnLeave ? (
-                                  <Badge variant="outline" className="bg-muted/40 text-amber-300/90 border-border/60 text-[9px] font-medium px-1.5 py-0 h-4 shrink-0 flex items-center gap-1">
-                                    <Palmtree className="h-3 w-3 text-amber-400/80" /> ON LEAVE
-                                  </Badge>
-                                ) : item.isWfh ? (
-                                  <Badge variant="outline" className="bg-sky-500/15 text-sky-400 border-sky-500/30 text-[9px] font-medium px-1.5 py-0 h-4 shrink-0 flex items-center gap-1">
-                                    🏠 WFH
-                                  </Badge>
-                                ) : item.isLowQueue ? (
-                                  <Badge variant="outline" className="bg-muted/40 text-emerald-300/90 border-border/60 text-[9px] font-medium px-1.5 py-0 h-4 shrink-0 flex items-center gap-1">
-                                    <Gauge className="h-3 w-3 text-emerald-400/80" /> &lt;16h Queue
-                                  </Badge>
-                                ) : null}
-                                {item.projectsBreakdown && item.projectsBreakdown.length > 1 && (
-                                  <MemberProjectsBadge projectsBreakdown={item.projectsBreakdown} />
-                                )}
-                              </div>
-                              <div className="text-[10px] text-muted-foreground truncate">{item.title}</div>
-                            </div>
-                          </div>
+                          {renderMemberCell(item)}
                         </td>
 
                         {/* 2. Current Work / Filtered Tasks */}
                         <td className="py-3 px-3 align-middle">
-                          {statusFilter === "completed" ? (
-                            <div className="space-y-1.5 p-2 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-xs">
-                              <div className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider flex items-center justify-between">
-                                <span className="flex items-center gap-1">
-                                  <CheckCircle2 className="h-3 w-3 text-emerald-400" /> Completed Today ({item.completedTodayTasks.length}):
-                                </span>
-                                <span className="font-mono text-[10px] text-emerald-400 font-bold">{item.completedTodayHours}h</span>
-                              </div>
-                              {item.completedTodayTasks.length > 0 ? (
-                                <div className="space-y-1 pt-0.5">
-                                  {item.completedTodayTasks.map((ct) => (
-                                    <div
-                                      key={ct.id}
-                                      onClick={() => setInspectTaskItem({ task: ct, profile: p })}
-                                      className="p-1.5 rounded bg-card hover:bg-accent border border-emerald-500/20 cursor-pointer transition-colors flex items-center justify-between gap-2 text-xs group/ct"
-                                    >
-                                      <span className="truncate text-foreground font-medium group-hover/ct:text-emerald-400 transition-colors" title={ct.task_name}>
-                                        ✓ {ct.task_name}
-                                      </span>
-                                      <span className="font-mono text-[10px] text-emerald-400 shrink-0 font-semibold">
-                                        {ct.actual_hours || ct.planned_hours || 0}h
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              ) : (
-                                <span className="text-[11px] text-muted-foreground/70 italic block">No tasks completed today</span>
-                              )}
-                            </div>
-                          ) : statusFilter === "to_do" ? (
-                            <div className="space-y-1.5 p-2 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs">
-                              <div className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider flex items-center justify-between">
-                                <span className="flex items-center gap-1">
-                                  <Clock className="h-3 w-3 text-amber-400" /> Queued To Do ({item.upcomingTasks.length}):
-                                </span>
-                                <span className="font-mono text-[10px] text-amber-400 font-bold">{item.plannedHours}h</span>
-                              </div>
-                              {item.upcomingTasks.length > 0 ? (
-                                <div className="space-y-1 pt-0.5 max-h-36 overflow-y-auto">
-                                  {item.upcomingTasks.map((td) => (
-                                    <div
-                                      key={td.id}
-                                      onClick={() => setInspectTaskItem({ task: td, profile: p })}
-                                      className="p-1.5 rounded bg-card hover:bg-accent border border-amber-500/20 cursor-pointer transition-colors flex items-center justify-between gap-2 text-xs group/td"
-                                    >
-                                      <span className="truncate text-foreground font-medium group-hover/td:text-amber-400 transition-colors" title={td.task_name}>
-                                        • {td.task_name}
-                                      </span>
-                                      <span className="font-mono text-[10px] text-amber-400 shrink-0 font-semibold">
-                                        {td.planned_hours || 0}h
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              ) : (
-                                <span className="text-[11px] text-muted-foreground/70 italic block">No queued tasks</span>
-                              )}
-                            </div>
-                          ) : statusFilter === "overdue" ? (
-                            <div className="space-y-1.5 p-2 rounded-md bg-rose-500/10 border border-rose-500/30 text-xs">
-                              <div className="text-[10px] font-semibold text-rose-400 uppercase tracking-wider flex items-center justify-between">
-                                <span className="flex items-center gap-1">
-                                  <AlertOctagon className="h-3 w-3 text-rose-400" /> Overdue Tasks ({item.overdueTasks.length}):
-                                </span>
-                              </div>
-                              {item.overdueTasks.length > 0 ? (
-                                <div className="space-y-1 pt-0.5 max-h-36 overflow-y-auto">
-                                  {item.overdueTasks.map((od) => (
-                                    <div
-                                      key={od.id}
-                                      onClick={() => setInspectTaskItem({ task: od, profile: p })}
-                                      className="p-1.5 rounded bg-card hover:bg-accent border border-rose-500/20 cursor-pointer transition-colors flex items-center justify-between gap-2 text-xs group/od"
-                                    >
-                                      <span className="truncate text-foreground font-medium group-hover/od:text-rose-400 transition-colors" title={od.task_name}>
-                                        ⚠️ {od.task_name}
-                                      </span>
-                                      <span className="font-mono text-[10px] text-rose-400 shrink-0 font-semibold">
-                                        {formatToDateStr(od.due_date)}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              ) : (
-                                <span className="text-[11px] text-muted-foreground/70 italic block">No overdue tasks</span>
-                              )}
-                            </div>
-                          ) : statusFilter === "low_queue" || availabilityFilter === "low_queue" ? (
-                            <div className="space-y-1.5 p-2 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-xs">
-                              <div className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider flex items-center justify-between">
-                                <span className="flex items-center gap-1">
-                                  <Gauge className="h-3 w-3 text-emerald-400" /> High Capacity (&lt;16h Queue):
-                                </span>
-                                <span className="font-mono text-[10px] text-emerald-400 font-bold">{item.queuedHours}h backlog</span>
-                              </div>
-                              <div className="text-[11px] text-emerald-300 font-medium flex items-center justify-between gap-1 pt-0.5">
-                                <span>Ready for new task assignment</span>
-                                <button
-                                  type="button"
-                                  onClick={() => handleAssignTask(p.id)}
-                                  className="text-[10px] font-bold text-emerald-400 hover:underline shrink-0"
-                                >
-                                  + Assign Work
-                                </button>
-                              </div>
-                            </div>
-                          ) : item.isOnLeave ? (
-                            <div className="p-2 rounded-lg bg-muted/30 border border-border/50 text-xs space-y-0.5">
-                              <div className="font-semibold text-muted-foreground flex items-center gap-1 text-[11px]">
-                                <Palmtree className="h-3 w-3 text-amber-400/80" /> On Leave ({(item.activeLeave?.leave_type || "PLANNED").replace(/^on leave\s*/i, "").replace(/^\(|\)$/g, "").toUpperCase()})
-                              </div>
-                              <div className="text-[10px] text-muted-foreground/80 italic truncate">
-                                Timer & active tasks paused
-                              </div>
-                            </div>
-                          ) : item.activeTasks.length > 0 ? (
-                            <div className="space-y-1.5">
-                              {item.activeTasks.slice(0, 2).map((t) => {
-                                const displayName = t.task_name?.trim() || (t.task_code ? `Task #${t.task_code}` : "Untitled Task");
-                                const isTimerRunning = !!t.started_at;
-                                return (
-                                  <div
-                                    key={t.id}
-                                    onClick={() => setActiveTaskModalItem({ task: t, member: p })}
-                                    className="p-1.5 rounded-md bg-muted/40 hover:bg-accent/50 border border-border/50 cursor-pointer transition-colors group/item min-w-0 space-y-1"
-                                  >
-                                    <div className="min-w-0 flex items-center justify-between gap-1.5">
-                                      <div className="min-w-0 flex items-center gap-1.5">
-                                        {isTimerRunning ? (
-                                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" title="Timer is actively running" />
-                                        ) : (
-                                          <span className="h-1.5 w-1.5 rounded-full bg-amber-400/80 shrink-0" title="Timer is paused" />
-                                        )}
-                                        <span
-                                          className="truncate text-foreground font-semibold group-hover/item:text-primary transition-colors text-[11px]"
-                                          title={displayName}
-                                        >
-                                          {displayName}
-                                        </span>
-                                      </div>
-                                      {isTimerRunning ? (
-                                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0 font-medium flex items-center gap-1">
-                                          <Zap className="h-2.5 w-2.5 fill-emerald-400 text-emerald-400 animate-pulse" /> Active
-                                        </span>
-                                      ) : (
-                                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400/90 border border-amber-500/20 shrink-0 font-medium flex items-center gap-1">
-                                          <Pause className="h-2.5 w-2.5 text-amber-400" /> Paused
-                                        </span>
-                                      )}
-                                    </div>
-                                    <TaskHoursBadges task={t} variant="badges" className="shrink-0 text-[10px] max-w-full" />
-                                  </div>
-                                );
-                              })}
-                              {item.activeTasks.length > 2 && (
-                                <button
-                                  type="button"
-                                  onClick={() => setInspectMemberId(p.id)}
-                                  className="text-[10px] font-semibold text-primary hover:text-primary/80 hover:underline cursor-pointer flex items-center gap-1 mt-0.5 transition-colors pl-1"
-                                >
-                                  +{item.activeTasks.length - 2} more active
-                                </button>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-muted-foreground/50 italic text-[11px]">No active work</span>
-                          )}
+                          {renderCurrentCell(item)}
                         </td>
 
                         {/* 3. Upcoming Work */}
                         <td className="py-3 px-3 align-middle">
-                          {item.upcomingTasks.length > 0 ? (
-                            <div
-                              onClick={() => setUpcomingTasksModalItem({ member: p, tasks: item.upcomingTasks })}
-                              className="p-1.5 rounded-md bg-muted/30 hover:bg-accent/40 border border-border/40 cursor-pointer transition-colors flex items-center justify-between text-xs"
-                            >
-                              <span className="font-medium text-foreground">
-                                {item.upcomingTasks.length} queued
-                              </span>
-                              <span className="font-mono text-[10px] text-muted-foreground ml-1 shrink-0">
-                                {Math.round(item.upcomingTasks.reduce((s, t) => s + Number(t.planned_hours || 0), 0) * 10) / 10}h
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="text-muted-foreground/50 italic text-[11px]">Queue clear</span>
-                          )}
+                          {renderUpcomingCell(item)}
                         </td>
 
-                        {/* 4. Capacity */}
-                        <td className={cn("py-3 px-3 align-middle transition-colors", (availabilityFilter === "low_queue" || statusFilter === "low_queue") && "bg-emerald-500/10 border border-emerald-500/30 rounded-lg")}>
-                          <div className="space-y-1">
-                            <div className="flex items-center justify-between text-[11px]">
-                              <span className="font-mono text-foreground font-semibold">
-                                {Math.round(Number(item.plannedHours || 0) * 10) / 10}h / 8h
-                              </span>
-                              <span
-                                className={cn(
-                                  "font-mono text-[10px] font-semibold",
-                                  item.isOnLeave
-                                    ? "text-amber-400 font-bold"
-                                    : (availabilityFilter === "low_queue" || statusFilter === "low_queue" || item.capacityStatus === "free")
-                                    ? "text-emerald-400 font-bold"
-                                    : item.capacityStatus === "overloaded"
-                                    ? "text-rose-400/90"
-                                    : item.capacityStatus === "partially"
-                                    ? "text-amber-400/90"
-                                    : "text-blue-400/90"
-                                )}
-                              >
-                                {item.isOnLeave ? "LEAVE" : `${item.capacityPct}%`}
-                              </span>
-                            </div>
-                            <div className="w-full bg-muted/60 rounded-full h-1 overflow-hidden">
-                              <div
-                                className={cn(
-                                  "h-full rounded-full transition-all duration-300",
-                                  item.isOnLeave
-                                    ? "bg-amber-500"
-                                    : (availabilityFilter === "low_queue" || statusFilter === "low_queue" || item.capacityStatus === "free")
-                                    ? "bg-emerald-500"
-                                    : item.capacityStatus === "overloaded"
-                                    ? "bg-rose-500/80"
-                                    : item.capacityStatus === "partially"
-                                    ? "bg-amber-500/80"
-                                    : "bg-blue-500/80"
-                                )}
-                                style={{ width: item.isOnLeave ? "100%" : `${Math.min(100, item.capacityPct)}%` }}
-                              />
-                            </div>
-                            {(availabilityFilter === "low_queue" || statusFilter === "low_queue") && (
-                              <div className="text-[10px] font-bold text-emerald-400 flex items-center gap-1 pt-0.5">
-                                <Gauge className="h-2.5 w-2.5 text-emerald-400 shrink-0" /> Low Backlog ({item.queuedHours}h)
-                              </div>
-                            )}
-                          </div>
-                        </td>
+                        {/* 4. Capacity (temporarily hidden via SHOW_CAPACITY_BAR) */}
+                        {SHOW_CAPACITY_BAR && <td className={cn("py-3 px-3 align-middle transition-colors", (availabilityFilter === "low_queue" || statusFilter === "low_queue") && "bg-emerald-500/10 border border-emerald-500/30 rounded-lg")}>
+                          {renderCapacityCell(item)}
+                        </td>}
 
                         {/* 5. Done & History (Combined Single Modal Trigger) */}
                         <td className="py-3 px-3 align-middle">
-                          <div
-                            onClick={() => {
-                              setCompletedTodayModalItem({
-                                member: p,
-                                tasks: item.completedTodayTasks,
-                                totalHours: Math.round(Number(item.completedTodayHours || 0) * 10) / 10,
-                              });
-                            }}
-                            className="group/donecell min-w-0 p-2 rounded-xl bg-card hover:bg-accent/40 border border-border/70 hover:border-emerald-500/40 cursor-pointer transition-all flex items-center justify-between gap-3 shadow-2xs"
-                            title="Click to view completed tasks & full history"
-                          >
-                            <div className="min-w-0 space-y-0.5">
-                              <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                                <span className="font-mono text-[12px]">
-                                  {Math.round(Number(item.completedTodayHours || 0) * 10) / 10} hrs
-                                </span>
-                              </div>
-                              <div className="text-[10px] text-muted-foreground group-hover/donecell:text-foreground transition-colors font-medium">
-                                {item.completedTodayTasks.length === 1
-                                  ? "1 task completed"
-                                  : `${item.completedTodayTasks.length} tasks completed`}
-                              </div>
-                            </div>
-
-                            <div className="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/60 hover:bg-muted text-[11px] font-medium text-foreground border border-border/80 group-hover/donecell:border-emerald-500/30 transition-colors select-none">
-                              <HistoryIcon className="h-3.5 w-3.5 text-blue-400 shrink-0" />
-                              <span>{item.historyList.length > 0 ? `${item.historyList.length}d History` : "History"}</span>
-                            </div>
-                          </div>
+                          {renderDoneCell(item)}
                         </td>
 
                         {/* 6. Projects */}
                         <td className="py-3 px-3 align-middle">
-                          <div className="flex flex-wrap items-center gap-1">
-                            {item.skills.slice(0, 2).map((sk, idx) => (
-                              <Badge
-                                key={idx}
-                                variant="secondary"
-                                className="text-[9px] px-1.5 py-0.2 bg-muted/50 text-muted-foreground border border-border/50 truncate max-w-[100px]"
-                              >
-                                {sk}
-                              </Badge>
-                            ))}
-                            {item.skills.length > 2 && (
-                              <span className="text-[9px] text-muted-foreground font-mono self-center shrink-0">
-                                +{item.skills.length - 2}
-                              </span>
-                            )}
-                          </div>
+                          {renderProjectsCell(item)}
                         </td>
                       </tr>
                     </Fragment>
@@ -1772,6 +1862,7 @@ function TeamCapacityPage() {
               )}
             </tbody>
           </table>
+          )}
 
           {/* Pagination Controls inside Table View */}
           <div className="p-3 border-t border-border flex items-center justify-between gap-2 text-xs">
