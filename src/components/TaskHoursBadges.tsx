@@ -221,7 +221,7 @@ export function TaskHoursBadges({ task, className, onToggleTimer }: TaskHoursBad
                         : "bg-amber-500/15 text-amber-400 border border-amber-500/30"
                     )}>
                       <span className={cn("w-1.5 h-1.5 rounded-full", task.started_at ? "bg-emerald-400" : "bg-amber-400")} />
-                      {task.started_at ? "Active" : "Paused"}
+                      {task.started_at ? "Timer on" : "Timer paused"}
                     </span>
                     
                     <span className="font-mono text-sm font-bold tracking-tight text-foreground">

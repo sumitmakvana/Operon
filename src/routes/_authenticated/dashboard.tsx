@@ -140,7 +140,7 @@ function DashboardPage() {
                 <li key={t.id} className="text-sm border-b border-border/40 pb-2 last:border-0">
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-medium">{t.task_code}</span>
-                    <StatusBadge status={t.status} />
+                    <StatusBadge status={t.status} timerRunning={!!t.started_at} />
                   </div>
                   <div className="text-xs text-muted-foreground">{profiles.find((p) => p.id === t.assigned_to)?.display_name ?? "Unassigned"} · {daysSince(t.blocked_at)}d</div>
                   {t.blocker_reason && <p className="text-xs mt-1 text-status-blocked">{t.blocker_reason}</p>}

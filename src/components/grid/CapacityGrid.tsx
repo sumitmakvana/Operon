@@ -80,9 +80,9 @@ export function CapacityGrid<T>({ rows, columns, getRowKey }: Props<T>) {
             <div
               key={c.key}
               role="cell"
-              className={`px-3 py-2.5 min-w-0 flex items-start ${pinnedClass(c)} ${c.cellClass?.(row) ?? ""}`}
+              className={`px-3 py-2.5 min-w-0 overflow-hidden ${pinnedClass(c)} ${c.cellClass?.(row) ?? ""}`}
             >
-              {c.render(row)}
+              <div className="w-full min-w-0">{c.render(row)}</div>
             </div>
           ))}
         </div>

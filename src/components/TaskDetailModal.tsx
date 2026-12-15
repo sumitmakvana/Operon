@@ -514,7 +514,7 @@ export function TaskDetailModal({
                       disabled={isUpdating}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer bg-background hover:bg-accent"
                     >
-                      <StatusBadge status={task.status} reason={task.hold_reason} />
+                      <StatusBadge status={task.status} reason={task.hold_reason} timerRunning={!!task.started_at} />
                       <ChevronDown className="h-3 w-3 opacity-60 ml-1" />
                     </button>
                   </DropdownMenuTrigger>

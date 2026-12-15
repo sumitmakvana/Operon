@@ -162,7 +162,7 @@ function PlanningPage() {
                       <span className="font-mono text-muted-foreground">{t.task_code}</span>
                       <span className="font-medium truncate flex-1">{t.task_name}</span>
                       <PriorityBadge priority={t.priority} />
-                      <StatusBadge status={t.status} />
+                      <StatusBadge status={t.status} timerRunning={!!t.started_at} />
                       <CarryForwardBadge count={t.carry_forward_count ?? 0} />
                       <span className={`hidden md:inline text-muted-foreground ${isOverdue(t.due_date, t.status) ? "text-priority-high" : ""}`}>
                         {formatDate(t.due_date)}

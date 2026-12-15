@@ -1,9 +1,20 @@
 import { cn } from "@/lib/utils";
 import { statusColor } from "@/lib/colors";
 import type { TaskStatus } from "@/lib/types";
-import { Palmtree } from "lucide-react";
+import { Palmtree, Pause } from "lucide-react";
 
-export function StatusBadge({ status, reason, className }: { status: TaskStatus; reason?: string | null; className?: string }) {
+export function StatusBadge({
+  status,
+  reason,
+  className,
+  timerRunning,
+}: {
+  status: TaskStatus;
+  reason?: string | null;
+  className?: string;
+  /** Pass the task's timer state. When an In Progress task has its timer stopped, a "Timer paused" hint is shown. */
+  timerRunning?: boolean | null;
+}) {
   const isLeave =
     status === "On Hold" &&
     ((reason && reason.toLowerCase().includes("leave")) || (status as string)?.toLowerCase().includes("leave"));
@@ -40,9 +51,14 @@ export function StatusBadge({ status, reason, className }: { status: TaskStatus;
         statusColor[status],
         className,
       )}
-      title={reason ? `${status}: ${reason}` : status}
+      title={reason ? `${status}: ${reason}` : status === "In Progress" && timerRunning === false ? "In Progress - timer is paused" : status}
     >
       <span>{status}</span>
+      {status === "In Progress" && timerRunning === false && (
+        <span className="inline-flex items-center gap-0.5 font-normal text-amber-400 border-l border-amber-500/30 pl-1 ml-0.5 whitespace-nowrap">
+          <Pause className="h-2.5 w-2.5" /> Timer paused
+        </span>
+      )}
       {status === "On Hold" && reason && (
         <span className="opacity-90 font-normal border-l border-amber-500/30 pl-1 ml-0.5 max-w-[130px] truncate">
           ({reason})

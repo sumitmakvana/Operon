@@ -1120,12 +1120,12 @@ function TeamCapacityPage() {
                                         </span>
                                       </div>
                                       {isTimerRunning ? (
-                                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0 font-medium flex items-center gap-1">
-                                          <Zap className="h-2.5 w-2.5 fill-emerald-400 text-emerald-400 animate-pulse" /> Active
+                                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0 font-medium flex items-center gap-1 whitespace-nowrap" title="Task in progress, timer running">
+                                          <Zap className="h-2.5 w-2.5 fill-emerald-400 text-emerald-400 animate-pulse" /> In progress · Timer on
                                         </span>
                                       ) : (
-                                        <span className="text-[9px] font-mono px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400/90 border border-amber-500/20 shrink-0 font-medium flex items-center gap-1">
-                                          <Pause className="h-2.5 w-2.5 text-amber-400" /> Paused
+                                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400/90 border border-amber-500/20 shrink-0 font-medium flex items-center gap-1 whitespace-nowrap" title="Task is in progress but the timer is stopped">
+                                          <Pause className="h-2.5 w-2.5 text-amber-400" /> In progress · Timer paused
                                         </span>
                                       )}
                                     </div>
@@ -2238,11 +2238,11 @@ function TeamCapacityPage() {
                                       <div className="text-[10px] font-semibold flex items-center justify-between uppercase tracking-wider">
                                         {liveTask.started_at ? (
                                           <span className="text-emerald-400/90 flex items-center gap-1">
-                                            <Zap className="h-2.5 w-2.5 fill-emerald-400 text-emerald-400 animate-pulse" /> Active Task:
+                                            <Zap className="h-2.5 w-2.5 fill-emerald-400 text-emerald-400 animate-pulse" /> In progress · Timer on
                                           </span>
                                         ) : (
                                           <span className="text-amber-400/90 flex items-center gap-1">
-                                            <Pause className="h-2.5 w-2.5 text-amber-400" /> Task Paused:
+                                            <Pause className="h-2.5 w-2.5 text-amber-400" /> In progress · Timer paused
                                           </span>
                                         )}
                                       </div>
@@ -2375,7 +2375,7 @@ function TeamCapacityPage() {
             <>
               <DialogHeader className="space-y-1.5 border-b border-border pb-3">
                 <div className="flex items-center justify-between gap-2">
-                  <StatusBadge status={activeTaskModalItem.task.status as TaskStatus} reason={activeTaskModalItem.task.hold_reason} />
+                  <StatusBadge status={activeTaskModalItem.task.status as TaskStatus} reason={activeTaskModalItem.task.hold_reason} timerRunning={!!activeTaskModalItem.task.started_at} />
                   {activeTaskModalItem.task.task_code && (
                     <span className="font-mono text-xs text-muted-foreground font-semibold">
                       {activeTaskModalItem.task.task_code}

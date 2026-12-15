@@ -759,7 +759,7 @@ export function TaskCard({
                         className="cursor-pointer transition-transform active:scale-95 shrink-0"
                         title="Click to change task status"
                       >
-                        <StatusBadge status={task.status} />
+                        <StatusBadge status={task.status} timerRunning={!!task.started_at} />
                       </button>
                     </PopoverTrigger>
                     <PopoverContent align="start" className="w-48 p-1.5 bg-[#1c1d22] border border-[#2e3038] shadow-2xl rounded-xl space-y-1 z-50 text-xs">

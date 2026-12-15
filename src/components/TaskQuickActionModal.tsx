@@ -166,7 +166,7 @@ export function TaskQuickActionModal({
               <span className="font-mono text-xs text-primary font-bold">
                 {task.task_code}
               </span>
-              <StatusBadge status={task.status} reason={task.hold_reason} />
+              <StatusBadge status={task.status} reason={task.hold_reason} timerRunning={!!task.started_at} />
               <PriorityBadge priority={task.priority} />
             </div>
             <DialogTitle className="text-base font-semibold leading-snug">
