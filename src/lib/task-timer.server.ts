@@ -54,18 +54,28 @@ export function allocateAcrossDays(
  */
 export async function bankTimer(
   client: PoolClient,
-  args: { taskId: string; userId: string; startedAt: string },
+  args: {
+    taskId: string;
+    userId: string;
+    startedAt: string;
+    /** Credit the session only up to this instant (default: now). Auto-pause uses it so the idle wait is not counted. */
+    endAt?: string | Date;
+    /** Stored in task_worklogs.ended_by (default 'manual'). */
+    endedBy?: string;
+  },
 ): Promise<number> {
-  const elapsed = elapsedHours(args.startedAt);
+  const endMs = args.endAt ? new Date(args.endAt).getTime() : Date.now();
+  const endIso = args.endAt ? new Date(endMs).toISOString() : null;
+  const elapsed = elapsedHours(args.startedAt, endMs);
   if (elapsed <= 0) return 0;
 
   await client.query("SAVEPOINT bank_timer");
   try {
     const seg = await client.query<{ work_date: string; hrs: string | number }>(
       `SELECT d::date::text AS work_date,
-              EXTRACT(EPOCH FROM (LEAST(NOW(), d + INTERVAL '1 day') - GREATEST($1::timestamptz, d))) / 3600.0 AS hrs
-         FROM generate_series($1::timestamptz::date, NOW()::date, INTERVAL '1 day') AS d`,
-      [args.startedAt],
+              EXTRACT(EPOCH FROM (LEAST(COALESCE($2::timestamptz, NOW()), d + INTERVAL '1 day') - GREATEST($1::timestamptz, d))) / 3600.0 AS hrs
+         FROM generate_series($1::timestamptz::date, COALESCE($2::timestamptz, NOW())::date, INTERVAL '1 day') AS d`,
+      [args.startedAt, endIso],
     );
     let parts = allocateAcrossDays(
       seg.rows.map((r) => ({ work_date: r.work_date, hrs: Number(r.hrs) })),
@@ -77,9 +87,9 @@ export async function bankTimer(
     }
     for (const p of parts) {
       await client.query(
-        `INSERT INTO public.task_worklogs (task_id, user_id, work_date, system_hours, started_at, ended_at)
-         VALUES ($1, $2, $3, $4, $5, NOW())`,
-        [args.taskId, args.userId, p.work_date, p.hours, args.startedAt],
+        `INSERT INTO public.task_worklogs (task_id, user_id, work_date, system_hours, started_at, ended_at, ended_by)
+         VALUES ($1, $2, $3, $4, $5, COALESCE($6::timestamptz, NOW()), $7)`,
+        [args.taskId, args.userId, p.work_date, p.hours, args.startedAt, endIso, args.endedBy ?? "manual"],
       );
     }
     await client.query("RELEASE SAVEPOINT bank_timer");

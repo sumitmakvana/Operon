@@ -89,6 +89,10 @@ export interface Task {
   planned_hours: number | null;
   actual_hours: number | null;
   started_at?: string | null;
+  /** Planned hours reached while the timer ran; the alert is waiting for a response. */
+  planned_alert_at?: string | null;
+  /** The server auto-pauses the timer at this time if the alert is not answered. */
+  auto_pause_at?: string | null;
   system_hours?: number | null;
   today_system_hours?: number | null;
   worklogs?: TaskWorklog[];

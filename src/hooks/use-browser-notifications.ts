@@ -45,6 +45,46 @@ export function playNotificationChime() {
   }
 }
 
+/** Gentle sonar ping (two soft sine pings with a decaying tail). Web Audio only, no asset. */
+export function playSonarPing() {
+  try {
+    const AudioContextClass =
+      window.AudioContext ||
+      (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    if (!AudioContextClass) return;
+    const ctx = new AudioContextClass();
+    void ctx.resume?.(); // a background tab may start suspended
+    const ping = (start: number, freq: number, peak: number) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, start);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.94, start + 0.9);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(peak, start + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.0008, start + 0.9);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + 0.95);
+    };
+    const now = ctx.currentTime;
+    ping(now, 740, 0.2);
+    ping(now + 0.55, 740, 0.12);
+    setTimeout(() => ctx.close().catch(() => {}), 2000);
+  } catch {
+    // Autoplay restrictions: stay silent.
+  }
+}
+
+export function isNotifSoundEnabled(): boolean {
+  return typeof window !== "undefined" && localStorage.getItem(SOUND_PREF_KEY) !== "false";
+}
+
+export function isNotifDesktopEnabled(): boolean {
+  return typeof window !== "undefined" && localStorage.getItem(DESKTOP_PREF_KEY) !== "false";
+}
+
 /**
  * Show an in-browser/desktop alert. Reads the sound/desktop preferences from
  * localStorage at call time so a change on the settings page applies right away

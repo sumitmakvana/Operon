@@ -1,5 +1,6 @@
 import "./lib/error-capture";
 import { startBackgroundCronTicker } from "./lib/cron-ticker.server";
+import { startPlannedAlertSweeper } from "./lib/planned-alert.server";
 import { startNotificationListener } from "./lib/notification-listener.server";
 import { attachRealtime } from "./lib/realtime.server";
 import { installReadOnlyGuards, isReadOnlyMode } from "./lib/read-only-mode.server";
@@ -12,6 +13,7 @@ if (isReadOnlyMode()) {
   installReadOnlyGuards();
 } else {
   startBackgroundCronTicker();
+  startPlannedAlertSweeper();
 }
 startNotificationListener();
 // Live updates: database triggers write realtime.outbox and NOTIFY; this listener routes each

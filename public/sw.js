@@ -149,6 +149,31 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
   const targetUrl = event.notification.data?.url || '/';
 
+  // Planned-hours alert buttons: hand the action to an open app window (it holds the session and
+  // runs the same code path as the in-app toast). With no window open, open the app with the action
+  // in the URL; the app performs it once signed in.
+  const data = event.notification.data || {};
+  if (data.kind === 'planned-alert' && (event.action === 'mark-done' || event.action === 'pause-now')) {
+    event.waitUntil(
+      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+        const wins = clientList.filter((c) => c.url.startsWith(self.location.origin));
+        if (wins.length > 0) {
+          wins.forEach((c) =>
+            c.postMessage({ type: 'planned-alert-action', action: event.action, taskId: data.taskId }),
+          );
+          return;
+        }
+        if (self.clients.openWindow) {
+          return self.clients.openWindow(
+            '/my-day?plannedAlertAction=' + encodeURIComponent(event.action) +
+              '&plannedAlertTask=' + encodeURIComponent(data.taskId || ''),
+          );
+        }
+      }),
+    );
+    return;
+  }
+
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {

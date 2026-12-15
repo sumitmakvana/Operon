@@ -67,10 +67,10 @@ export const createTaskFn = createServerFn({ method: "POST" })
       if (reviewerIds && reviewerIds.length > 0) payload.reviewer = reviewerIds[0];
 
       // Clean up auto-generated/system columns and virtual fields that shouldn't be explicitly inserted
-      const keysToClean = ["id", "task_code", "created_at", "updated_at", "version", "today_system_hours", "worklogs"];
+      const keysToClean = ["id", "task_code", "created_at", "updated_at", "version", "today_system_hours", "worklogs", "planned_alert_at", "auto_pause_at"];
       for (const key of keysToClean) {
         if (key in payload) {
-          if (key === "today_system_hours" || key === "worklogs") {
+          if (key === "today_system_hours" || key === "worklogs" || key === "planned_alert_at" || key === "auto_pause_at") {
             delete payload[key];
           } else if (payload[key] === null || payload[key] === undefined || payload[key] === "") {
             delete payload[key];
@@ -197,8 +197,8 @@ export const updateTaskFn = createServerFn({ method: "POST" })
             await client.query("SAVEPOINT worklog_insert_comp");
             try {
               await client.query(
-                `INSERT INTO public.task_worklogs (task_id, user_id, work_date, system_hours, started_at, ended_at)
-                 VALUES ($1, $2, CURRENT_DATE, $3, $4, NOW())`,
+                `INSERT INTO public.task_worklogs (task_id, user_id, work_date, system_hours, started_at, ended_at, ended_by)
+                 VALUES ($1, $2, CURRENT_DATE, $3, $4, NOW(), 'completed')`,
                 [data.id, oldAssignedTo ?? context.userId, diffHrs, existingStartedAt || (patch.started_at as string)]
               );
               await client.query("RELEASE SAVEPOINT worklog_insert_comp");
@@ -241,6 +241,10 @@ export const updateTaskFn = createServerFn({ method: "POST" })
       delete patch.version;
       delete patch.today_system_hours;
       delete patch.worklogs;
+      // Alert state is owned by the server (claim / auto-pause / reset trigger); a stale copy sent
+      // back by an edit form must never overwrite it.
+      delete patch.planned_alert_at;
+      delete patch.auto_pause_at;
 
       const keys = Object.keys(patch);
       // Only updated_by left (it is always set above): nothing but the reassignment to do.

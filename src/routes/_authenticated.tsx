@@ -5,6 +5,7 @@ import { getRolesShared } from "@/hooks/use-auth";
 import { AppShell } from "@/components/AppShell";
 import { UnstartedTaskLeaveModal } from "@/components/UnstartedTaskLeaveModal";
 import { MorningResumePromptModal } from "@/components/MorningResumePromptModal";
+import { PlannedHoursAlertManager } from "@/components/PlannedHoursAlertManager";
 import { NotificationsProvider } from "@/hooks/use-notifications";
 
 /**
@@ -110,6 +111,7 @@ function AuthenticatedLayout() {
         <Outlet />
         <UnstartedTaskLeaveModal />
         <MorningResumePromptModal />
+        <PlannedHoursAlertManager />
       </AppShell>
     </NotificationsProvider>
   );
