@@ -2,7 +2,7 @@
  * One place that decides when per-user, session-level caches (roles, my profile, people list) are dropped.
  *
  * They are dropped when the identity really changes: sign-out or a different user. They are NOT dropped
- * on `TOKEN_REFRESHED` (same user, same roles; the Keycloak wrapper fires it every few minutes) or on the
+ * on `TOKEN_REFRESHED` (same user, same roles; it fires every few minutes) or on the
  * "signed in" the wrapper replays to every new subscriber. Role / profile edits call the cache's own
  * `invalidate*()` instead.
  */

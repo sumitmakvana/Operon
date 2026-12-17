@@ -5,7 +5,7 @@
  * container / 7050 on the host) under the default `/socket.io/` path. It does
  * not open a port of its own.
  *
- * Auth: the client passes its Keycloak access token in `handshake.auth.token`.
+ * Auth: the client passes its access token in `handshake.auth.token`.
  * It is verified with the same `verifyBackendJwt` used by server functions.
  * Each socket joins `user:<sub>`, the all-users room (only TRUNCATE and outage-recovery
  * signals use it; see entity-events.server.ts) and `role:manager` / `role:admin` when the user has

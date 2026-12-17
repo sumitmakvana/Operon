@@ -58,8 +58,14 @@ function AuthenticatedLayout() {
     let cancelled = false;
     (async () => {
       const { data: sess } = await auth.getSession();
+      // Already navigated away (e.g. signed out and sent to /login): nothing left to guard.
+      if (cancelled) return;
       if (!sess.session) {
-        const url = `/login?redirect=${encodeURIComponent(location.pathname + location.search)}`;
+        // The router already moved to /login while this layout was still mounted.
+        if (window.location.pathname.startsWith("/login")) return;
+        // The router's `search` is a parsed object, not a string: use the browser's own.
+        const here = window.location.pathname + window.location.search;
+        const url = `/login?redirect=${encodeURIComponent(here)}`;
         window.location.replace(url);
         return;
       }

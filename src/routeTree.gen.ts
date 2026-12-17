@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as SetPasswordRouteImport } from './routes/set-password'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as IndexRouteImport } from './routes/index'
@@ -41,6 +42,13 @@ import { Route as AuthenticatedCalendarRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedBlockersRouteImport } from './routes/_authenticated/blockers'
 import { Route as AuthenticatedAnalyticsRouteImport } from './routes/_authenticated/analytics'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as ApiAuthTokenRouteImport } from './routes/api/auth/token'
+import { Route as ApiAuthSetPasswordRouteImport } from './routes/api/auth/set-password'
+import { Route as ApiAuthLogoutRouteImport } from './routes/api/auth/logout'
+import { Route as ApiAuthLoginRouteImport } from './routes/api/auth/login'
+import { Route as ApiAuthForgotPasswordRouteImport } from './routes/api/auth/forgot-password'
+import { Route as ApiAuthChangePasswordRouteImport } from './routes/api/auth/change-password'
+import { Route as AuthenticatedSettingsPasswordRouteImport } from './routes/_authenticated/settings.password'
 import { Route as AuthenticatedSettingsOperationsRouteImport } from './routes/_authenticated/settings.operations'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
 import { Route as AuthenticatedSettingsEmailOperationsRouteImport } from './routes/_authenticated/settings.email-operations'
@@ -58,6 +66,11 @@ import { Route as ApiPublicActionsPushStartTaskRouteImport } from './routes/api/
 import { Route as ApiPublicActionsCompleteTaskRouteImport } from './routes/api/public/actions/complete-task'
 import { Route as ApiPublicActionsCarryForwardTaskRouteImport } from './routes/api/public/actions/carry-forward-task'
 
+const SetPasswordRoute = SetPasswordRouteImport.update({
+  id: '/set-password',
+  path: '/set-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -222,6 +235,42 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const ApiAuthTokenRoute = ApiAuthTokenRouteImport.update({
+  id: '/api/auth/token',
+  path: '/api/auth/token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSetPasswordRoute = ApiAuthSetPasswordRouteImport.update({
+  id: '/api/auth/set-password',
+  path: '/api/auth/set-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthLogoutRoute = ApiAuthLogoutRouteImport.update({
+  id: '/api/auth/logout',
+  path: '/api/auth/logout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthLoginRoute = ApiAuthLoginRouteImport.update({
+  id: '/api/auth/login',
+  path: '/api/auth/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthForgotPasswordRoute = ApiAuthForgotPasswordRouteImport.update({
+  id: '/api/auth/forgot-password',
+  path: '/api/auth/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthChangePasswordRoute = ApiAuthChangePasswordRouteImport.update({
+  id: '/api/auth/change-password',
+  path: '/api/auth/change-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedSettingsPasswordRoute =
+  AuthenticatedSettingsPasswordRouteImport.update({
+    id: '/settings/password',
+    path: '/settings/password',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedSettingsOperationsRoute =
   AuthenticatedSettingsOperationsRouteImport.update({
     id: '/settings/operations',
@@ -322,6 +371,7 @@ const ApiPublicActionsCarryForwardTaskRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/set-password': typeof SetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/blockers': typeof AuthenticatedBlockersRoute
@@ -355,6 +405,13 @@ export interface FileRoutesByFullPath {
   '/settings/email-operations': typeof AuthenticatedSettingsEmailOperationsRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/operations': typeof AuthenticatedSettingsOperationsRoute
+  '/settings/password': typeof AuthenticatedSettingsPasswordRoute
+  '/api/auth/change-password': typeof ApiAuthChangePasswordRoute
+  '/api/auth/forgot-password': typeof ApiAuthForgotPasswordRoute
+  '/api/auth/login': typeof ApiAuthLoginRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/set-password': typeof ApiAuthSetPasswordRoute
+  '/api/auth/token': typeof ApiAuthTokenRoute
   '/api/public/actions/carry-forward-task': typeof ApiPublicActionsCarryForwardTaskRoute
   '/api/public/actions/complete-task': typeof ApiPublicActionsCompleteTaskRoute
   '/api/public/actions/push-start-task': typeof ApiPublicActionsPushStartTaskRoute
@@ -371,6 +428,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
+  '/set-password': typeof SetPasswordRoute
   '/admin': typeof AuthenticatedAdminRoute
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/blockers': typeof AuthenticatedBlockersRoute
@@ -404,6 +462,13 @@ export interface FileRoutesByTo {
   '/settings/email-operations': typeof AuthenticatedSettingsEmailOperationsRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/operations': typeof AuthenticatedSettingsOperationsRoute
+  '/settings/password': typeof AuthenticatedSettingsPasswordRoute
+  '/api/auth/change-password': typeof ApiAuthChangePasswordRoute
+  '/api/auth/forgot-password': typeof ApiAuthForgotPasswordRoute
+  '/api/auth/login': typeof ApiAuthLoginRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/set-password': typeof ApiAuthSetPasswordRoute
+  '/api/auth/token': typeof ApiAuthTokenRoute
   '/api/public/actions/carry-forward-task': typeof ApiPublicActionsCarryForwardTaskRoute
   '/api/public/actions/complete-task': typeof ApiPublicActionsCompleteTaskRoute
   '/api/public/actions/push-start-task': typeof ApiPublicActionsPushStartTaskRoute
@@ -422,6 +487,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/login': typeof LoginRoute
+  '/set-password': typeof SetPasswordRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/blockers': typeof AuthenticatedBlockersRoute
@@ -455,6 +521,13 @@ export interface FileRoutesById {
   '/_authenticated/settings/email-operations': typeof AuthenticatedSettingsEmailOperationsRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/settings/operations': typeof AuthenticatedSettingsOperationsRoute
+  '/_authenticated/settings/password': typeof AuthenticatedSettingsPasswordRoute
+  '/api/auth/change-password': typeof ApiAuthChangePasswordRoute
+  '/api/auth/forgot-password': typeof ApiAuthForgotPasswordRoute
+  '/api/auth/login': typeof ApiAuthLoginRoute
+  '/api/auth/logout': typeof ApiAuthLogoutRoute
+  '/api/auth/set-password': typeof ApiAuthSetPasswordRoute
+  '/api/auth/token': typeof ApiAuthTokenRoute
   '/api/public/actions/carry-forward-task': typeof ApiPublicActionsCarryForwardTaskRoute
   '/api/public/actions/complete-task': typeof ApiPublicActionsCompleteTaskRoute
   '/api/public/actions/push-start-task': typeof ApiPublicActionsPushStartTaskRoute
@@ -473,6 +546,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
+    | '/set-password'
     | '/admin'
     | '/analytics'
     | '/blockers'
@@ -506,6 +580,13 @@ export interface FileRouteTypes {
     | '/settings/email-operations'
     | '/settings/notifications'
     | '/settings/operations'
+    | '/settings/password'
+    | '/api/auth/change-password'
+    | '/api/auth/forgot-password'
+    | '/api/auth/login'
+    | '/api/auth/logout'
+    | '/api/auth/set-password'
+    | '/api/auth/token'
     | '/api/public/actions/carry-forward-task'
     | '/api/public/actions/complete-task'
     | '/api/public/actions/push-start-task'
@@ -522,6 +603,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
+    | '/set-password'
     | '/admin'
     | '/analytics'
     | '/blockers'
@@ -555,6 +637,13 @@ export interface FileRouteTypes {
     | '/settings/email-operations'
     | '/settings/notifications'
     | '/settings/operations'
+    | '/settings/password'
+    | '/api/auth/change-password'
+    | '/api/auth/forgot-password'
+    | '/api/auth/login'
+    | '/api/auth/logout'
+    | '/api/auth/set-password'
+    | '/api/auth/token'
     | '/api/public/actions/carry-forward-task'
     | '/api/public/actions/complete-task'
     | '/api/public/actions/push-start-task'
@@ -572,6 +661,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/login'
+    | '/set-password'
     | '/_authenticated/admin'
     | '/_authenticated/analytics'
     | '/_authenticated/blockers'
@@ -605,6 +695,13 @@ export interface FileRouteTypes {
     | '/_authenticated/settings/email-operations'
     | '/_authenticated/settings/notifications'
     | '/_authenticated/settings/operations'
+    | '/_authenticated/settings/password'
+    | '/api/auth/change-password'
+    | '/api/auth/forgot-password'
+    | '/api/auth/login'
+    | '/api/auth/logout'
+    | '/api/auth/set-password'
+    | '/api/auth/token'
     | '/api/public/actions/carry-forward-task'
     | '/api/public/actions/complete-task'
     | '/api/public/actions/push-start-task'
@@ -623,8 +720,15 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   LoginRoute: typeof LoginRoute
+  SetPasswordRoute: typeof SetPasswordRoute
   AppStorageFileRoute: typeof AppStorageFileRoute
   AppStorageUploadRoute: typeof AppStorageUploadRoute
+  ApiAuthChangePasswordRoute: typeof ApiAuthChangePasswordRoute
+  ApiAuthForgotPasswordRoute: typeof ApiAuthForgotPasswordRoute
+  ApiAuthLoginRoute: typeof ApiAuthLoginRoute
+  ApiAuthLogoutRoute: typeof ApiAuthLogoutRoute
+  ApiAuthSetPasswordRoute: typeof ApiAuthSetPasswordRoute
+  ApiAuthTokenRoute: typeof ApiAuthTokenRoute
   ApiPublicActionsCarryForwardTaskRoute: typeof ApiPublicActionsCarryForwardTaskRoute
   ApiPublicActionsCompleteTaskRoute: typeof ApiPublicActionsCompleteTaskRoute
   ApiPublicActionsPushStartTaskRoute: typeof ApiPublicActionsPushStartTaskRoute
@@ -641,6 +745,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/set-password': {
+      id: '/set-password'
+      path: '/set-password'
+      fullPath: '/set-password'
+      preLoaderRoute: typeof SetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -865,6 +976,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/api/auth/token': {
+      id: '/api/auth/token'
+      path: '/api/auth/token'
+      fullPath: '/api/auth/token'
+      preLoaderRoute: typeof ApiAuthTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/set-password': {
+      id: '/api/auth/set-password'
+      path: '/api/auth/set-password'
+      fullPath: '/api/auth/set-password'
+      preLoaderRoute: typeof ApiAuthSetPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/logout': {
+      id: '/api/auth/logout'
+      path: '/api/auth/logout'
+      fullPath: '/api/auth/logout'
+      preLoaderRoute: typeof ApiAuthLogoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/login': {
+      id: '/api/auth/login'
+      path: '/api/auth/login'
+      fullPath: '/api/auth/login'
+      preLoaderRoute: typeof ApiAuthLoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/forgot-password': {
+      id: '/api/auth/forgot-password'
+      path: '/api/auth/forgot-password'
+      fullPath: '/api/auth/forgot-password'
+      preLoaderRoute: typeof ApiAuthForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/change-password': {
+      id: '/api/auth/change-password'
+      path: '/api/auth/change-password'
+      fullPath: '/api/auth/change-password'
+      preLoaderRoute: typeof ApiAuthChangePasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/settings/password': {
+      id: '/_authenticated/settings/password'
+      path: '/settings/password'
+      fullPath: '/settings/password'
+      preLoaderRoute: typeof AuthenticatedSettingsPasswordRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/settings/operations': {
       id: '/_authenticated/settings/operations'
       path: '/settings/operations'
@@ -1025,6 +1185,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSettingsEmailOperationsRoute: typeof AuthenticatedSettingsEmailOperationsRoute
   AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedSettingsOperationsRoute: typeof AuthenticatedSettingsOperationsRoute
+  AuthenticatedSettingsPasswordRoute: typeof AuthenticatedSettingsPasswordRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -1060,6 +1221,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedSettingsNotificationsRoute:
     AuthenticatedSettingsNotificationsRoute,
   AuthenticatedSettingsOperationsRoute: AuthenticatedSettingsOperationsRoute,
+  AuthenticatedSettingsPasswordRoute: AuthenticatedSettingsPasswordRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
@@ -1070,8 +1232,15 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   LoginRoute: LoginRoute,
+  SetPasswordRoute: SetPasswordRoute,
   AppStorageFileRoute: AppStorageFileRoute,
   AppStorageUploadRoute: AppStorageUploadRoute,
+  ApiAuthChangePasswordRoute: ApiAuthChangePasswordRoute,
+  ApiAuthForgotPasswordRoute: ApiAuthForgotPasswordRoute,
+  ApiAuthLoginRoute: ApiAuthLoginRoute,
+  ApiAuthLogoutRoute: ApiAuthLogoutRoute,
+  ApiAuthSetPasswordRoute: ApiAuthSetPasswordRoute,
+  ApiAuthTokenRoute: ApiAuthTokenRoute,
   ApiPublicActionsCarryForwardTaskRoute: ApiPublicActionsCarryForwardTaskRoute,
   ApiPublicActionsCompleteTaskRoute: ApiPublicActionsCompleteTaskRoute,
   ApiPublicActionsPushStartTaskRoute: ApiPublicActionsPushStartTaskRoute,

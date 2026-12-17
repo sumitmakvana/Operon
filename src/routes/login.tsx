@@ -1,19 +1,20 @@
-import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { auth } from "@/integrations/backend/auth";
 import { getMyRoles } from "@/services/auth.functions";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card } from "@/components/ui/card";
-import { toast } from "sonner";
-import { Loader2, Mail, Lock, ArrowRight, Eye, EyeOff } from "lucide-react";
-import noesisLogo from "@/components/ui/noesis_analytics_logo.svg";
+import {
+  AuthFormError,
+  AuthScreen,
+  authField,
+  authLink,
+  PasswordInput,
+  primaryPill,
+} from "@/components/auth/AuthScreen";
 
 const loginSearchSchema = z.object({
   redirect: z.string().optional(),
-  mode: z.enum(["signin", "signup"]).optional(),
 });
 
 export const Route = createFileRoute("/login")({
@@ -22,7 +23,8 @@ export const Route = createFileRoute("/login")({
 });
 
 async function resolveLanding(fallback?: string): Promise<string> {
-  if (fallback && fallback.startsWith("/") && !fallback.startsWith("//") && fallback !== "/login") {
+  // Only a path on this site. Browsers treat "\" like "/", so "/\evil.com" would leave it too.
+  if (fallback && /^\/(?![/\\])/.test(fallback) && !/^\/login(?![\w-])/.test(fallback)) {
     return fallback;
   }
   try {
@@ -35,183 +37,141 @@ async function resolveLanding(fallback?: string): Promise<string> {
 }
 
 function LoginPage() {
-  const navigate = useNavigate();
-  const { redirect, mode } = Route.useSearch();
+  const { redirect } = Route.useSearch();
+  const [view, setView] = useState<"login" | "forgot" | "sent">("login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [redirectingToSignUp, setRedirectingToSignUp] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handleSignUpRedirect = async () => {
-    setRedirectingToSignUp(true);
-    try {
-      await auth.signUp({});
-    } catch (e: any) {
-      toast.error(e.message || "Failed to redirect to registration.");
-      setRedirectingToSignUp(false);
-    }
-  };
-
+  // Already signed in: skip the form.
   useEffect(() => {
     let active = true;
     auth.getSession().then(async ({ data }) => {
-      if (!active) return;
-      if (data.session) {
-        const to = await resolveLanding(redirect);
-        window.location.replace(to);
-      } else if (mode === "signup") {
-        handleSignUpRedirect();
-      }
+      if (!active || !data.session) return;
+      const to = await resolveLanding(redirect);
+      if (active) window.location.replace(to);
     });
     return () => {
       active = false;
     };
-  }, [redirect, mode]);
+  }, [redirect]);
 
-  const submit = async (e: React.FormEvent) => {
+  const show = (next: typeof view) => {
+    setError(null);
+    setPassword("");
+    setView(next);
+  };
+
+  const logIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError(null);
+    const { error } = await auth.signInWithPassword({ email, password });
+    if (error) {
+      setError(error.message);
+      setLoading(false);
+      return;
+    }
+    // Keep the button busy until the new page replaces this one.
+    window.location.replace(await resolveLanding(redirect));
+  };
+
+  const requestReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
     try {
-      const { error } = await auth.signInWithPassword({ email, password });
-      if (error) throw error;
-      const to = await resolveLanding(redirect);
-      window.location.replace(to);
-    } catch (e: any) {
-      toast.error(e.message || "Failed to sign in. Please check your credentials.");
+      await auth.requestPasswordReset(email);
+      show("sent");
+    } catch (err) {
+      setError((err as Error).message);
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="min-h-screen relative flex items-center justify-center bg-background p-4 overflow-hidden">
-      {/* Background glowing effects */}
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,var(--primary)/0.04,transparent_65%)] pointer-events-none" />
-      <div 
-        className="absolute inset-0 pointer-events-none opacity-[0.02]" 
-        style={{
-          backgroundImage: `radial-gradient(var(--foreground) 1px, transparent 1px)`,
-          backgroundSize: '24px 24px'
-        }}
-      />
-      
-      <Card className="w-full max-w-sm p-8 bg-card/60 backdrop-blur-lg border border-border/80 shadow-2xl relative z-10">
-        <div className="flex flex-col items-center mb-8">
-          <div className="relative mb-3">
-            <div className="absolute -inset-1 rounded-full bg-primary/20 blur-md opacity-75 transition duration-1000" />
-            <img src={noesisLogo} alt="Noesis Analytics" className="h-12 w-auto relative" />
-          </div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground">Welcome Back</h2>
-          <p className="text-xs text-muted-foreground mt-1">Daily execution for operational teams</p>
+  const emailInput = (
+    <input
+      id="email"
+      type="email"
+      required
+      autoFocus
+      value={email}
+      onChange={(e) => setEmail(e.target.value)}
+      autoComplete="username"
+      placeholder="Enter your email address…"
+      aria-label="Email address"
+      className={authField}
+    />
+  );
+  const spin = <Loader2 className="h-4 w-4 animate-spin" aria-label="Please wait" />;
+  const backToLogin = (
+    <button type="button" onClick={() => show("login")} className={authLink + " mt-2"}>
+      <ArrowLeft className="h-4 w-4" />
+      Back to login
+    </button>
+  );
+
+  if (view === "sent") {
+    return (
+      <AuthScreen title="Check your email">
+        <div className="w-full flex flex-col gap-4 text-center">
+          <p className="text-[15px] leading-relaxed text-[#8A8F98]">
+            If <span className="text-[#F7F8F8] break-all">{email.trim()}</span> has an Operon
+            account, we sent a link to reset the password. It expires in 1 hour.
+          </p>
+          <p className="text-sm text-[#8A8F98]">
+            Nothing there? Check your spam folder, or ask your administrator.
+          </p>
+          {backToLogin}
         </div>
+      </AuthScreen>
+    );
+  }
 
-        {redirectingToSignUp ? (
-          <div className="flex flex-col items-center justify-center py-10 space-y-4 animate-in fade-in zoom-in duration-200">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <div className="space-y-1 text-center">
-              <p className="text-sm font-medium text-foreground">Redirecting to registration...</p>
-              <p className="text-xs text-muted-foreground">Opening secure sign-up on Keycloak</p>
-            </div>
-          </div>
-        ) : (
-          <>
-            <form onSubmit={submit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Email Address
-                </Label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-muted-foreground/75">
-                    <Mail className="h-4 w-4" />
-                  </span>
-                  <Input
-                    id="email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                    className="pl-10 bg-background/50 border-border/80 focus:border-primary/80 focus:ring-1 focus:ring-primary/80 transition-all duration-200"
-                  />
-                </div>
-              </div>
+  if (view === "forgot") {
+    return (
+      <AuthScreen title="Reset your password">
+        <form onSubmit={requestReset} className="w-full flex flex-col gap-4">
+          <p className="text-center text-[15px] text-[#8A8F98]">
+            Enter your email and we’ll send you a link to choose a new password.
+          </p>
+          {emailInput}
+          <AuthFormError message={error} />
+          <button type="submit" disabled={loading} className={primaryPill}>
+            {loading ? spin : "Send reset link"}
+          </button>
+          {backToLogin}
+        </form>
+      </AuthScreen>
+    );
+  }
 
-              <div className="space-y-2">
-                <Label htmlFor="password" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-                  Password
-                </Label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-muted-foreground/75">
-                    <Lock className="h-4 w-4" />
-                  </span>
-                  <Input
-                    id="password"
-                    type={showPassword ? "text" : "password"}
-                    required
-                    minLength={6}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    autoComplete="current-password"
-                    placeholder="••••••••"
-                    className="pl-10 pr-10 bg-background/50 border-border/80 focus:border-primary/80 focus:ring-1 focus:ring-primary/80 transition-all duration-200"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted-foreground/70 hover:text-foreground transition-colors cursor-pointer"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <Button
-                type="submit"
-                className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-2 rounded-md shadow-lg shadow-primary/20 transition-all duration-200 flex items-center justify-center gap-2 group cursor-pointer"
-                disabled={loading}
-              >
-                {loading ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <>
-                    Sign in
-                    <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
-                  </>
-                )}
-              </Button>
-            </form>
-
-            <div className="mt-6 flex flex-col items-center space-y-4">
-              <button
-                type="button"
-                onClick={handleSignUpRedirect}
-                className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-200 underline underline-offset-4 cursor-pointer"
-              >
-                No account? Sign up
-              </button>
-              
-              <div className="w-full flex items-center justify-center gap-2">
-                <div className="h-px bg-border flex-1" />
-                <span className="text-[10px] text-muted-foreground/60 uppercase tracking-widest font-mono">Info</span>
-                <div className="h-px bg-border flex-1" />
-              </div>
-
-              <p className="text-[11px] text-muted-foreground text-center leading-relaxed">
-                First user to sign up becomes admin.
-              </p>
-            </div>
-          </>
-        )}
-        <button type="button" onClick={() => navigate({ to: "/" })} className="hidden" />
-        <Link to="/" className="hidden" />
-      </Card>
-    </div>
+  return (
+    <AuthScreen title="Log in to Operon">
+      <form onSubmit={logIn} className="w-full flex flex-col gap-4">
+        {emailInput}
+        <PasswordInput
+          id="password"
+          required
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          autoComplete="current-password"
+          placeholder="Enter your password…"
+          aria-label="Password"
+        />
+        <AuthFormError message={error} />
+        <button type="submit" disabled={loading} className={primaryPill}>
+          {loading ? spin : "Log in"}
+        </button>
+        <button type="button" onClick={() => show("forgot")} className={authLink + " mt-2"}>
+          Forgot your password?
+        </button>
+      </form>
+      <p className="mt-10 text-center text-[15px] text-[#8A8F98]">
+        Need an account? Ask your administrator.
+      </p>
+    </AuthScreen>
   );
 }
-

@@ -5,6 +5,7 @@ import {
   AlertOctagon,
   BarChart3,
   Bell,
+  KeyRound,
   LogOut,
   Activity,
   Sun,
@@ -279,16 +280,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="flex items-center gap-2.5 select-none group shrink-0"
           >
             <img
-              src="/icon.svg"
-              alt="Operon Logo"
-              className="h-8 w-8 rounded-lg shadow-xs shrink-0 transition-transform group-hover:scale-105 object-contain"
+              src="/operon-logo-dark.svg"
+              alt="Operon"
+              className="h-11 w-auto shrink-0 transition-transform group-hover:scale-105 object-contain"
             />
-            <div className="flex items-center gap-1.5 select-none">
-              <span className="font-bold text-lg sm:text-xl tracking-tight bg-gradient-to-b from-white via-slate-100 to-slate-300 bg-clip-text text-transparent drop-shadow-xs font-sans transition-opacity group-hover:opacity-90">
-                Operon
-              </span>
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.7)] inline-block"></span>
-            </div>
           </Link>
 
           {/* Center ClickUp-Style Command Search Bar */}
@@ -392,6 +387,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     <Link to="/settings/notifications" className="cursor-pointer">
                       <Settings className="mr-2 h-4 w-4" />
                       <span>Settings</span>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/settings/password" className="cursor-pointer">
+                      <KeyRound className="mr-2 h-4 w-4" />
+                      <span>Change password</span>
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
@@ -594,17 +595,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <div className="p-4 bg-[#070B14] border-b border-[#1A2336] flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
-              <img
-                src="/icon.svg"
-                alt="Operon Logo"
-                className="h-7 w-7 rounded-md object-contain"
-              />
-              <div className="flex items-center gap-1.5 select-none">
-                <span className="font-bold text-lg tracking-tight bg-gradient-to-b from-white via-slate-100 to-slate-300 bg-clip-text text-transparent font-sans">
-                  Operon
-                </span>
-                <span className="h-1.5 w-1.5 rounded-full bg-blue-500 shadow-[0_0_8px_rgba(59,130,246,0.7)] inline-block"></span>
-              </div>
+              <img src="/operon-logo-dark.svg" alt="Operon" className="h-10 w-auto object-contain" />
             </div>
             {profile && (
               <div className="flex items-center gap-3 pt-1 border-t border-[#1A2336]">
@@ -754,6 +745,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 >
                   <Settings className="h-4 w-4" />
                   <span>Settings</span>
+                </Link>
+              </SheetClose>
+              <SheetClose asChild>
+                <Link
+                  to="/settings/password"
+                  className="flex items-center gap-3 px-3 py-2 rounded-md text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/50 transition-colors"
+                >
+                  <KeyRound className="h-4 w-4" />
+                  <span>Change password</span>
                 </Link>
               </SheetClose>
               <button

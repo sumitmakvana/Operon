@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import type { Database } from './types';
-import { auth as keycloakAuth } from '../backend/auth';
+import { auth as appAuth, freshAccessToken } from '../backend/auth';
 import { createRealtimeChannel } from '../realtime/channel';
 import { createReadOnlyFetch, isClientReadOnly } from '../../lib/read-only-fetch';
 
@@ -27,7 +27,7 @@ function createSupabaseClient() {
       autoRefreshToken: false,
     },
     global: {
-      fetch: (url, options) => {
+      fetch: async (url, options) => {
         options = options || {};
         if (!options.headers) {
           options.headers = {};
@@ -55,7 +55,7 @@ function createSupabaseClient() {
         }
 
         if (typeof window !== 'undefined') {
-          const token = window.localStorage.getItem("kc_token");
+          const token = await freshAccessToken();
           if (token) {
             if (options.headers instanceof Headers) {
               options.headers.set("Authorization", `Bearer ${token}`);
@@ -84,7 +84,7 @@ let _supabase: ReturnType<typeof createSupabaseClient> | undefined;
 export const supabase = new Proxy({} as ReturnType<typeof createSupabaseClient>, {
   get(target, prop, receiver) {
     if (prop === "auth") {
-      return keycloakAuth;
+      return appAuth;
     }
     if (prop === "channel") {
       // Real Socket.IO-backed channel; see src/integrations/realtime/channel.ts

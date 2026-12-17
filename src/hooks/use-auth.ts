@@ -14,7 +14,7 @@ import { registerSessionReset, resetSessionCaches } from "@/lib/session-cache";
  * The cache is keyed by user id, de-duplicates in-flight requests, expires after
  * ROLES_TTL_MS, and is dropped on sign-out, when the signed-in user changes, and by
  * `invalidateRoles()` after a role edit. It is NOT dropped on a token refresh (same user, same
- * roles) nor on the plain "signed in" the Keycloak wrapper replays to every new subscriber:
+ * roles) nor on the plain "signed in" the auth module replays to every new subscriber:
  * treating those as changes made every mounted component refetch. Server functions and RLS do
  * their own role checks, so a role change reaching this browser late only delays UI gating.
  *

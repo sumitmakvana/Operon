@@ -61,7 +61,7 @@ const lat = (a) => { const m = a.map((r) => r.ms); return [n(a.length), f1(avg(m
 const latRows = [["API (PostgREST) — all", ...lat(real.filter((r) => r.k === "api"))],
   ["API — GET/HEAD reads", ...lat(real.filter((r) => r.k === "api" && (r.m === "GET" || r.m === "HEAD")))],
   ["App server (pages + assets)", ...lat(real.filter((r) => r.k === "app"))],
-  ["Auth (Keycloak token refresh)", ...lat(real.filter((r) => r.k === "auth"))],
+  ["Auth (sign-in and token refresh)", ...lat(real.filter((r) => r.k === "auth"))],
   ["Socket.IO polling", ...lat(real.filter((r) => r.k === "socketio-poll"))],
   ["All HTTP (non-aborted)", ...lat(real)]];
 const endpointRows = Object.entries(groupBy(real.filter((r) => r.k === "api"), (r) => `${r.m} ${r.p.replace("/rest/v1/", "")}`)).sort((a, b) => b[1].length - a[1].length).slice(0, 12).map(([k, a]) => [k, ...lat(a)]);
@@ -149,17 +149,17 @@ ${table(["Check", "Result", "Detail"], checks.map((c) => [c[0], c[1] ? "PASS" : 
 ## Test setup
 
 - Window: ${new Date(t0).toISOString()} → ${new Date(tEnd).toISOString()} (${f1(hours)} h)
-- Users: 5 managers (\`ltmgr1-5\`) + 5 members (\`ltmem1-5\`), each a real Edge browser session (Playwright), logged in via Keycloak and kept active. Staggered start (0–20 s).
+- Users: 5 managers (\`ltmgr1-5\`) + 5 members (\`ltmem1-5\`), each a real Edge browser session (Playwright), signed in through the app login and kept active. Staggered start (0–20 s).
 - Behaviour per user: loop of {navigate to a role-appropriate page via the sidebar, scroll, read 15–75 s}, 10% chance of a full page reload per loop. Managers rotate over command, dashboard, planning, eod-tasks, team-capacity, workload, reviews, tasks, executive, time-tracking, notifications, manager, calendar. Members rotate over my-day, today, tasks, calendar, notifications, eod, leaves, notebook.
 - Background: ${n(activity.length)} simulated "other-user" changes (task status flips + notifications inserted straight into the DB every 60–180 s) to exercise realtime fan-out${activityFail ? ` (${activityFail} failed)` : ""}.
-- Target: local Docker stack \`operon-local\` (app, caddy, postgrest, keycloak, postgres 5 containers) on one Windows host; Docker VM limit ${f1((docker[0]?.mem_limit_mb ?? 0) / 1024)} GB RAM.
+- Target: local Docker stack \`operon-local\` (app, caddy, postgrest, postgres 4 containers) on one Windows host; Docker VM limit ${f1((docker[0]?.mem_limit_mb ?? 0) / 1024)} GB RAM.
 - Sampling: \`docker stats\` + Postgres \`pg_stat_*\` every 10 s (${n(pg.length)} samples).
 
 ## 1. Requests and traffic
 
 Totals: **${n(reqs.length)} HTTP requests** over ${f1(hours)} h (${f1(reqs.length / hours / 3600)} req/s average). Client-side bytes (headers + body, on the wire): **${bytes(sum(reqs, (r) => r.up))} sent, ${bytes(sum(reqs, (r) => r.down))} received**.
 
-- Inbound HTTP (client → stack, i.e. what Caddy/app/Keycloak received): **${n(reqs.filter((r) => ["api", "app", "auth", "socketio-poll", "files"].includes(r.k)).length)}** requests.
+- Inbound HTTP (client → stack, i.e. what Caddy/app received): **${n(reqs.filter((r) => ["api", "app", "auth", "socketio-poll", "files"].includes(r.k)).length)}** requests.
 - Total API requests (PostgREST): **${n(byKind.api?.length ?? 0)}** (${n(real.filter((r) => r.k === "api").length)} completed, ${n((byKind.api ?? []).filter(aborted).length)} cancelled by the browser mid-flight).
 - Outbound HTTP to third parties: **${n(reqs.filter((r) => r.k === "other").length)}** browser-side calls (e.g. public-holiday lookup); the app container has email/FCM disabled in this stack, so no server-side third-party calls were made. Server-internal hops (app → caddy → postgrest, app → keycloak) are not separately logged by these services; see "Limitations".
 - WebSocket (Socket.IO): ${n(wsOpened)} connections opened, ${n(wsFramesIn)} frames received, ${n(wsFramesOut)} sent, ${bytes(wsBytes)} payload.
@@ -215,8 +215,8 @@ ${table(["Hour", "Requests", "API req", "API avg ms", "API P95", "API P99", "Fai
 ## Limitations (read before quoting these numbers)
 
 - Request counts, sizes and latencies are measured **in the browser** (what a user's device sees, including Caddy/app time but on loopback, so network latency is ~0). A real WAN/VPN will add RTT to every figure.
-- "Outbound" server-to-server HTTP (app → Caddy → PostgREST, app → Keycloak) is not logged by these services. They are visible only as container network counters. Caddy has no access log enabled and was not reconfigured for this test.
-- Runs on a single Windows host with the dev-mode Keycloak (\`start-dev\`) and a production-data copy of Postgres. Production hardware and \`start\` mode will differ.
+- "Outbound" server-to-server HTTP (app → Caddy → PostgREST) is not logged by these services. They are visible only as container network counters. Caddy has no access log enabled and was not reconfigured for this test.
+- Runs on a single Windows host and a production-data copy of Postgres. Production hardware and \`start\` mode will differ.
 - Client-side REST writes are denied on this local stack: RLS policies such as \`tasks_insert\` call \`auth.uid()\`, which returns NULL here because PostgREST's legacy \`request.jwt.claim.sub\` GUC is not populated (\`req_uid()\` has a fallback; \`auth.uid()\` does not). The workload is therefore read-heavy plus DB-side simulated activity, not user-driven writes. Worth checking whether production behaves the same.
 - Think times (15–75 s per page) model an attentive user; heavier users (rapid filter/search, bulk edits) would generate more API traffic than shown.
 `;

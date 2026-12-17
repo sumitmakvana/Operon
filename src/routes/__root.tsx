@@ -20,7 +20,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", type: "image/svg+xml", href: "/icon.svg" },
+      { rel: "icon", type: "image/svg+xml", href: "/operon-mark.svg" },
       { rel: "manifest", href: "/manifest.json" },
       { rel: "apple-touch-icon", href: "/icon-192.png" },
     ],
@@ -99,8 +99,10 @@ function RootComponent() {
 
   useEffect(() => {
     setMounted(true);
-    const { data: { subscription } } = auth.onAuthStateChange(() => {
+    const { data: { subscription } } = auth.onAuthStateChange((event) => {
       setInitialized(true);
+      // The access token is renewed every few minutes for the same user: nothing to reload.
+      if (event === "TOKEN_REFRESHED") return;
       router.invalidate();
       queryClient.invalidateQueries();
     });

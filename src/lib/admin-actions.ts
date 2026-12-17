@@ -203,7 +203,7 @@ export const deleteUser = createServerFn({ method: "POST" })
       }
     }
 
-    // 4. If not deleted via Auth cascade (e.g. Keycloak mode or custom mock ID), delete manually
+    // 4. If not deleted via Auth cascade (the usual case here: there is no external auth service), delete manually
     if (!authDeleted) {
       if (validUuid) {
         // Delete from comments (cascades to comment_mentions)
@@ -255,6 +255,12 @@ export const deleteUser = createServerFn({ method: "POST" })
         .delete()
         .eq("id", userIdToDelete);
       if (errProfiles) throw new Error(`Failed to delete profile: ${errProfiles.message}`);
+    }
+
+    // 5. Remove the sign-in account too (cascades to credentials and sessions) so the person can no
+    // longer sign in and the email address can be used again.
+    if (validUuid) {
+      await getPool().query("DELETE FROM auth.users WHERE id = $1", [userIdToDelete]);
     }
 
     return { success: true };
@@ -377,6 +383,11 @@ export const updateUserAdminSettings = createServerFn({ method: "POST" })
       }
 
       await client.query("COMMIT");
+      // A deactivated member must not stay signed in until their access token runs out.
+      if (data.isActive === false) {
+        const { revokeUserSessions } = await import("@/lib/auth/auth-service.server");
+        await revokeUserSessions(data.targetUserId);
+      }
       return { success: true, reassignedCount };
     } catch (err) {
       await client.query("ROLLBACK");
@@ -384,4 +395,71 @@ export const updateUserAdminSettings = createServerFn({ method: "POST" })
     } finally {
       client.release();
     }
+  });
+
+async function assertAdmin(userId: string) {
+  const { getPool } = await import("@/integrations/postgres/client.server");
+  const { rowCount } = await getPool().query(
+    `SELECT 1 FROM public.user_roles WHERE user_id = $1 AND role = 'admin'`,
+    [userId],
+  );
+  if (!rowCount) throw new Error("Forbidden: admin role required");
+}
+
+/**
+ * Email a sign-in link. If the email cannot be sent, the administrator gets the link to pass on
+ * themselves (it works once and expires), so onboarding never depends on the mail server.
+ */
+async function deliverLink(link: import("@/lib/auth/auth-service.server").AccountLink) {
+  const { sendAccountLinkEmail, setPasswordLink } = await import("@/lib/auth/auth-mail.server");
+  const sent = await sendAccountLinkEmail(link);
+  return sent.success
+    ? { emailSent: true as const, link: null }
+    : { emailSent: false as const, link: setPasswordLink(link.token) };
+}
+
+export const inviteUser = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((d: unknown) =>
+    z
+      .object({
+        email: z.string().trim().email().max(254),
+        displayName: z.string().trim().min(1).max(100),
+        role: z.enum(["admin", "manager", "member"]),
+        managerId: z.string().uuid().nullable(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAdmin(context.userId);
+    const { inviteUser: create } = await import("@/lib/auth/auth-service.server");
+    const created = await create({
+      email: data.email,
+      name: data.displayName,
+      role: data.role,
+      managerId: data.managerId,
+    });
+    return { id: created.id, ...(await deliverLink(created)) };
+  });
+
+/** Send a password-setup link: an invite for someone without a password, otherwise a reset link. */
+export const sendUserLink = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((userId: string) => z.string().uuid().parse(userId))
+  .handler(async ({ data: userId, context }) => {
+    await assertAdmin(context.userId);
+    const { createLinkForUser } = await import("@/lib/auth/auth-service.server");
+    const link = await createLinkForUser(userId);
+    return { kind: link.kind, email: link.email, ...(await deliverLink(link)) };
+  });
+
+/** End every session of a user, on all their devices. */
+export const signOutUserEverywhere = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .validator((userId: string) => z.string().uuid().parse(userId))
+  .handler(async ({ data: userId, context }) => {
+    await assertAdmin(context.userId);
+    const { revokeUserSessions } = await import("@/lib/auth/auth-service.server");
+    await revokeUserSessions(userId);
+    return { success: true };
   });

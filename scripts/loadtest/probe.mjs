@@ -7,9 +7,9 @@
  */
 import { chromium } from "playwright-core";
 import fs from "node:fs";
+import { signIn, sessionCookie } from "./auth.mjs";
 
 const APP = process.env.APP_URL || "http://localhost:7050";
-const KC = "http://localhost:7052/realms/lovable/protocol/openid-connect/token";
 const IDLE = Number(process.env.IDLE_S || 8) * 1000;
 const OUT = process.env.OUT || "scripts/loadtest/out/probe.json";
 const users = JSON.parse(fs.readFileSync("scripts/loadtest/users.local.json", "utf8"));
@@ -22,17 +22,17 @@ const browser = await chromium.launch({ channel: "msedge", headless: true });
 const result = {};
 for (const role of ["manager", "member"]) {
   const u = users.find((x) => x.role === role);
-  const tok = await (await fetch(KC, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "password", client_id: "execution-os", username: u.email, password: process.env.LT_PASSWORD }) })).json();
+  const tok = await signIn(u.email, process.env.LT_PASSWORD);
   for (const route of ROUTES[role]) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-    await ctx.addInitScript(({ a, r }) => { try { localStorage.setItem("kc_token", a); localStorage.setItem("kc_refresh_token", r); } catch {} }, { a: tok.access_token, r: tok.refresh_token });
+    await ctx.addCookies([sessionCookie(tok.session)]);
     const page = await ctx.newPage();
     const rec = [];
     page.on("requestfinished", async (rq) => {
       const x = new URL(rq.url());
       if (x.pathname.startsWith("/assets") || x.pathname.endsWith(".svg")) return;
       let s = null; try { s = await rq.sizes(); } catch {}
-      rec.push({ m: rq.method(), k: x.port === "7051" ? "api" : x.port === "7052" ? "auth" : x.pathname.startsWith("/socket.io") ? "sio" : "app", p: x.pathname, q: x.search.slice(0, 300), down: (s?.responseHeadersSize ?? 0) + (s?.responseBodySize ?? 0), up: (s?.requestHeadersSize ?? 0) + (s?.requestBodySize ?? 0) });
+      rec.push({ m: rq.method(), k: x.port === "7051" ? "api" : x.pathname.startsWith("/api/auth") ? "auth" : x.pathname.startsWith("/socket.io") ? "sio" : "app", p: x.pathname, q: x.search.slice(0, 300), down: (s?.responseHeadersSize ?? 0) + (s?.responseBodySize ?? 0), up: (s?.requestHeadersSize ?? 0) + (s?.requestBodySize ?? 0) });
     });
     await page.goto(APP + route, { waitUntil: "load", timeout: 30000 }).catch(() => {});
     await sleep(IDLE);

@@ -68,20 +68,9 @@ function webPreferences() {
   };
 }
 
-/** Optional explicit Keycloak/auth URL (env AUTH_URL or "authUrl" in desktop-settings.json). */
-function getAuthOrigin() {
-  try {
-    return new URL(process.env.AUTH_URL || readSettings().authUrl).origin;
-  } catch {
-    return null;
-  }
-}
-
 /**
- * True for pages that must stay inside the app window: Operon itself and its
- * Keycloak sign-in host (same hostname on any port, a sibling subdomain such as
- * auth.<domain>, or the explicit AUTH_URL). Login redirects/callbacks therefore
- * never leave Electron.
+ * True for pages that must stay inside the app window: Operon itself (same hostname, any port).
+ * Everything else opens in the default browser.
  */
 function isInternalUrl(url) {
   let u;
@@ -93,17 +82,10 @@ function isInternalUrl(url) {
   if (u.protocol !== "http:" && u.protocol !== "https:") return false;
   const base = new URL(BASE_URL());
   if (u.origin === base.origin || u.hostname === base.hostname) return true;
-  if (u.origin === getAuthOrigin()) return true;
-  const isIp = /^[\d.]+$/.test(base.hostname) || base.hostname.includes(":");
-  const labels = base.hostname.split(".");
-  if (!isIp && labels.length >= 3) {
-    const parent = "." + labels.slice(1).join(".");
-    if (u.hostname.endsWith(parent)) return true;
-  }
   return false;
 }
 
-/** Keep navigation (incl. Keycloak login) inside Operon; send everything else to the default browser. */
+/** Keep navigation inside Operon; send everything else to the default browser. */
 function lockNavigation(win) {
   win.webContents.setWindowOpenHandler(({ url }) => {
     try {
