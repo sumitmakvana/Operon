@@ -214,13 +214,20 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
     return await withUser(context.userId, async (client) => {
       // Fetch all distinct project names in the workspace
       const allProjectsRes = await client.query<{ proj_name: string }>(
-        `SELECT DISTINCT proj_name FROM (
-           SELECT name AS proj_name FROM public.projects WHERE name IS NOT NULL AND name <> ''
-           UNION
-           SELECT project_name AS proj_name FROM public.tasks WHERE project_name IS NOT NULL AND project_name <> ''
-         ) sub WHERE proj_name <> '' ORDER BY proj_name ASC`,
+        // Names differing only by case/spacing (free-text "eris" vs project "Eris") are one project;
+        // the projects-table spelling wins.
+        `SELECT proj_name FROM (
+           SELECT DISTINCT ON (lower(btrim(proj_name))) proj_name FROM (
+             SELECT name AS proj_name, 0 AS pri FROM public.projects WHERE name IS NOT NULL AND name <> ''
+             UNION ALL
+             SELECT project_name AS proj_name, 1 AS pri FROM public.tasks WHERE project_name IS NOT NULL AND project_name <> ''
+           ) sub WHERE btrim(proj_name) <> ''
+           ORDER BY lower(btrim(proj_name)), pri, proj_name
+         ) d ORDER BY proj_name ASC`,
       );
       const availableProjects = allProjectsRes.rows.map((r) => r.proj_name);
+      const canonicalProject = new Map(availableProjects.map((n) => [n.trim().toLowerCase(), n]));
+      const canonProject = (n: string) => canonicalProject.get(n.trim().toLowerCase()) ?? n;
 
       // 1. Resolve date range
       let fromDateStr = "";
@@ -324,7 +331,7 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
       if (data.projects && data.projects.length > 0) {
         eodParams.push(data.projects);
         eodProjectWhere = ` AND (
-          t.project_name = ANY($${eodParams.length}::text[])
+          lower(btrim(t.project_name)) = ANY(ARRAY(SELECT lower(btrim(x)) FROM unnest($${eodParams.length}::text[]) x))
           OR pr.name = ANY($${eodParams.length}::text[])
           OR pr.id::text = ANY($${eodParams.length}::text[])
           OR t.project_id::text = ANY($${eodParams.length}::text[])
@@ -368,7 +375,7 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
       if (data.projects && data.projects.length > 0) {
         tasksParams.push(data.projects);
         tasksProjectWhere = ` AND (
-          t.project_name = ANY($${tasksParams.length}::text[])
+          lower(btrim(t.project_name)) = ANY(ARRAY(SELECT lower(btrim(x)) FROM unnest($${tasksParams.length}::text[]) x))
           OR pr.name = ANY($${tasksParams.length}::text[])
           OR pr.id::text = ANY($${tasksParams.length}::text[])
           OR t.project_id::text = ANY($${tasksParams.length}::text[])
@@ -466,9 +473,10 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
       eodRes.rows.forEach((r) => {
         const hrs = parseFloat(r.hours) || 0;
         const autoHrs = parseFloat(r.auto_hours || "0") || 0;
+        const proj = canonProject(r.project_name);
         if (userProjectsMap[r.user_id]) {
-          if (hrs > 0) userProjectsMap[r.user_id][r.project_name] = (userProjectsMap[r.user_id][r.project_name] || 0) + hrs;
-          if (autoHrs > 0) userAutoProjectsMap[r.user_id][r.project_name] = (userAutoProjectsMap[r.user_id][r.project_name] || 0) + autoHrs;
+          if (hrs > 0) userProjectsMap[r.user_id][proj] = (userProjectsMap[r.user_id][proj] || 0) + hrs;
+          if (autoHrs > 0) userAutoProjectsMap[r.user_id][proj] = (userAutoProjectsMap[r.user_id][proj] || 0) + autoHrs;
         }
       });
 
@@ -476,9 +484,10 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
       tasksRes.rows.forEach((r) => {
         const hrs = parseFloat(r.hours) || 0;
         const autoHrs = parseFloat(r.auto_hours || "0") || 0;
+        const proj = canonProject(r.project_name);
         if (userProjectsMap[r.user_id]) {
-          if (hrs > 0) userProjectsMap[r.user_id][r.project_name] = (userProjectsMap[r.user_id][r.project_name] || 0) + hrs;
-          if (autoHrs > 0) userAutoProjectsMap[r.user_id][r.project_name] = (userAutoProjectsMap[r.user_id][r.project_name] || 0) + autoHrs;
+          if (hrs > 0) userProjectsMap[r.user_id][proj] = (userProjectsMap[r.user_id][proj] || 0) + hrs;
+          if (autoHrs > 0) userAutoProjectsMap[r.user_id][proj] = (userAutoProjectsMap[r.user_id][proj] || 0) + autoHrs;
         }
       });
 
