@@ -213,6 +213,7 @@ function ExportsPage() {
       from: string;
       to: string;
       totalWorkingDays: number;
+      workingDaysTillToday: number;
       dailyCapacityHours: number;
       totalWorkingHours: number;
       totalMembers: number;
@@ -659,6 +660,30 @@ function ExportsPage() {
               <span className="px-1.5 py-0.5 bg-primary/10 text-primary rounded border border-primary/20">
                 Team Gross Capacity: <strong className="text-primary font-bold">{reportData.meta.totalMembers * reportData.meta.totalWorkingHours}h</strong>
               </span>
+              {(() => {
+                // Till today (MTD): expected = working days so far x daily capacity x members in the active filters.
+                const m = reportData.meta;
+                const round1 = (n: number) => Math.round(n * 10) / 10;
+                const expected = round1(m.workingDaysTillToday * m.dailyCapacityHours * m.totalMembers);
+                const logged = round1(reportData.projectSummary?.find((r) => r.isTotalRow)?.teamHours ?? 0);
+                const diff = round1(expected - logged);
+                const ahead = diff < 0;
+                return (
+                  <>
+                    <span>•</span>
+                    <span
+                      className="px-1.5 py-0.5 bg-muted/40 rounded border border-border/60"
+                      title={`${m.workingDaysTillToday} working days so far × ${m.dailyCapacityHours}h × ${m.totalMembers} member(s)`}
+                    >
+                      Till Today ({m.workingDaysTillToday}d): Expected <strong className="text-foreground">{expected}h</strong>
+                      {" · "}Logged <strong className="text-emerald-400">{logged}h</strong>
+                      {" · "}
+                      {ahead ? "Ahead" : "Remaining"}{" "}
+                      <strong className={ahead ? "text-emerald-400" : "text-amber-400"}>{ahead ? `+${Math.abs(diff)}h` : `${diff}h`}</strong>
+                    </span>
+                  </>
+                );
+              })()}
             </div>
           )}
         </div>

@@ -269,19 +269,34 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
       );
       const holidaySet = new Set(holidaysRes.rows.map((h) => h.calendar_date));
 
-      // Calculate working days
-      let workingDaysCount = 0;
-      const curDate = new Date(fromDateStr);
-      const endDate = new Date(toDateStr);
-      while (curDate <= endDate) {
-        const dayOfWeek = curDate.getDay();
-        const isoDate = curDate.toISOString().slice(0, 10);
-        if (dayOfWeek !== 0 && dayOfWeek !== 6 && !holidaySet.has(isoDate)) {
-          workingDaysCount++;
+      // Calculate working days (Mon-Fri, excluding holidays) between two YYYY-MM-DD dates, inclusive.
+      const countWorkingDays = (fromStr: string, toStr: string): number => {
+        let count = 0;
+        const curDate = new Date(fromStr);
+        const endDate = new Date(toStr);
+        while (curDate <= endDate) {
+          const dayOfWeek = curDate.getDay();
+          const isoDate = curDate.toISOString().slice(0, 10);
+          if (dayOfWeek !== 0 && dayOfWeek !== 6 && !holidaySet.has(isoDate)) {
+            count++;
+          }
+          curDate.setDate(curDate.getDate() + 1);
         }
-        curDate.setDate(curDate.getDate() + 1);
-      }
+        return count;
+      };
+      const workingDaysCount = countWorkingDays(fromDateStr, toDateStr);
       const totalWorkingHours = workingDaysCount * dailyCapacityHours;
+
+      // Working days from the start of the range up to today (IST): a past range counts in full,
+      // a range that starts in the future counts 0.
+      const todayIst = new Intl.DateTimeFormat("en-CA", {
+        timeZone: REPORT_TIME_ZONE,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date());
+      const tillDateStr = todayIst < toDateStr ? todayIst : toDateStr;
+      const workingDaysTillToday = tillDateStr < fromDateStr ? 0 : countWorkingDays(fromDateStr, tillDateStr);
 
       // 3. Query active profiles (filtered by teamId, userIds, or userId)
       const profileParams: unknown[] = [];
@@ -312,6 +327,7 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
             from: fromDateStr,
             to: toDateStr,
             totalWorkingDays: workingDaysCount,
+            workingDaysTillToday,
             dailyCapacityHours,
             totalWorkingHours,
             totalMembers: 0,
@@ -584,6 +600,7 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
           from: fromDateStr,
           to: toDateStr,
           totalWorkingDays: workingDaysCount,
+          workingDaysTillToday,
           dailyCapacityHours,
           totalWorkingHours,
           totalMembers: profiles.length,
