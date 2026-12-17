@@ -639,7 +639,7 @@ function ExportsPage() {
                   try { e.currentTarget.showPicker(); } catch {}
                 }}
                 style={{ colorScheme: "dark" }}
-                className="h-8 text-xs bg-input/40 border-border text-foreground cursor-pointer focus-visible:ring-1 focus-visible:ring-primary font-mono"
+                className="picker-dark h-8 text-xs font-medium bg-input/40 border-primary/40 text-white cursor-pointer focus-visible:ring-1 focus-visible:ring-primary font-mono"
               />
             </div>
           ) : (
@@ -654,7 +654,7 @@ function ExportsPage() {
                     try { e.currentTarget.showPicker(); } catch {}
                   }}
                   style={{ colorScheme: "dark" }}
-                  className="h-8 text-xs bg-input/40 border-border text-foreground cursor-pointer focus-visible:ring-1 focus-visible:ring-primary font-mono"
+                  className="picker-dark h-8 text-xs font-medium bg-input/40 border-primary/40 text-white cursor-pointer focus-visible:ring-1 focus-visible:ring-primary font-mono"
                 />
               </div>
               <div className="space-y-1 w-36">
@@ -667,7 +667,7 @@ function ExportsPage() {
                     try { e.currentTarget.showPicker(); } catch {}
                   }}
                   style={{ colorScheme: "dark" }}
-                  className="h-8 text-xs bg-input/40 border-border text-foreground cursor-pointer focus-visible:ring-1 focus-visible:ring-primary font-mono"
+                  className="picker-dark h-8 text-xs font-medium bg-input/40 border-primary/40 text-white cursor-pointer focus-visible:ring-1 focus-visible:ring-primary font-mono"
                 />
               </div>
             </div>
