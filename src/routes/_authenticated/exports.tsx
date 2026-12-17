@@ -226,6 +226,75 @@ function ExportsPage() {
   const [loading, setLoading] = useState(false);
   const [exportingSheets, setExportingSheets] = useState(false);
 
+  // View-only filters for the Member Capacity table. They narrow the rows already loaded; the report
+  // is not re-run, and the Total / FTE / Till Today figures and the exports are not affected.
+  const [viewMember, setViewMember] = useState("all");
+  const [viewProject, setViewProject] = useState("all");
+  const [viewRowType, setViewRowType] = useState<"all" | "project" | "leave" | "capacity">("all");
+
+  const viewMemberOptions = useMemo(() => {
+    const names = new Set<string>();
+    (reportData?.rows ?? []).forEach((r) => {
+      if (!r.isSeparatorRow && r.teamMember) names.add(r.teamMember);
+    });
+    return Array.from(names);
+  }, [reportData]);
+
+  const viewProjectOptions = useMemo(() => {
+    const names = new Set<string>();
+    (reportData?.rows ?? []).forEach((r) => {
+      if (!r.isSeparatorRow && !r.isTotalRow && r.rowType === "project") names.add(r.projectName);
+    });
+    return Array.from(names).sort((a, b) => a.localeCompare(b));
+  }, [reportData]);
+
+  // A previously picked member/project that is not in the freshly loaded report counts as "all".
+  const effViewMember = viewMemberOptions.includes(viewMember) ? viewMember : "all";
+  const effViewProject = viewProjectOptions.includes(viewProject) ? viewProject : "all";
+  const isViewFiltered = effViewMember !== "all" || effViewProject !== "all" || viewRowType !== "all";
+
+  const { visibleRows, visibleMemberCount } = useMemo(() => {
+    const allRows = reportData?.rows ?? [];
+    if (!isViewFiltered) return { visibleRows: allRows, visibleMemberCount: viewMemberOptions.length };
+
+    // Rows come grouped per member (Total row last, separator between members).
+    const groups = new Map<string, CapacityReportRow[]>();
+    allRows.forEach((r) => {
+      if (r.isSeparatorRow) return;
+      const g = groups.get(r.teamMember);
+      if (g) g.push(r);
+      else groups.set(r.teamMember, [r]);
+    });
+
+    const matchesRowType = (r: CapacityReportRow) => {
+      if (viewRowType === "project") return r.rowType === "project" || r.rowType === "unassigned";
+      if (viewRowType === "leave") return r.rowType === "leave";
+      if (viewRowType === "capacity") return r.rowType === "unused" || r.rowType === "over";
+      return true;
+    };
+
+    const out: CapacityReportRow[] = [];
+    let members = 0;
+    groups.forEach((rows, member) => {
+      if (effViewMember !== "all" && member !== effViewMember) return;
+      const kept = rows.filter(
+        (r) =>
+          !r.isTotalRow &&
+          (effViewProject === "all" || r.projectName === effViewProject) &&
+          matchesRowType(r),
+      );
+      if (!kept.length) return;
+      const total = rows.find((r) => r.isTotalRow);
+      if (out.length) {
+        out.push({ teamMember: "", projectName: "", hours: 0, totalWorkingHours: 0, pctProject: "", isSeparatorRow: true });
+      }
+      out.push(...kept);
+      if (total) out.push(total); // the member's Total stays the full-month total
+      members++;
+    });
+    return { visibleRows: out, visibleMemberCount: members };
+  }, [reportData, isViewFiltered, effViewMember, effViewProject, viewRowType, viewMemberOptions]);
+
   useEffect(() => {
     Promise.all([
       supabase.from("profiles").select("id,display_name,avatar_url,team_id").order("display_name"),
@@ -398,6 +467,9 @@ function ExportsPage() {
     setSelectedMonth(defaultMonth);
     setCustomFrom("");
     setCustomTo("");
+    setViewMember("all");
+    setViewProject("all");
+    setViewRowType("all");
     toast.success("All filters reset to default");
   };
 
@@ -686,9 +758,66 @@ function ExportsPage() {
               })()}
             </div>
           )}
+
+          {activeTab === "member" && !!reportData?.rows.length && (
+            <div className="w-full flex flex-wrap items-center gap-2 pt-1">
+              <span className="text-[11px] text-muted-foreground">View:</span>
+              <Select value={effViewMember} onValueChange={setViewMember}>
+                <SelectTrigger className="h-7 w-44 text-xs bg-input/40 border-border text-foreground">
+                  <SelectValue placeholder="All members" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All members</SelectItem>
+                  {viewMemberOptions.map((m) => (
+                    <SelectItem key={m} value={m}>{m}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={effViewProject} onValueChange={setViewProject}>
+                <SelectTrigger className="h-7 w-44 text-xs bg-input/40 border-border text-foreground">
+                  <SelectValue placeholder="All projects" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All projects</SelectItem>
+                  {viewProjectOptions.map((pn) => (
+                    <SelectItem key={pn} value={pn}>{pn}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select value={viewRowType} onValueChange={(v) => setViewRowType(v as typeof viewRowType)}>
+                <SelectTrigger className="h-7 w-44 text-xs bg-input/40 border-border text-foreground">
+                  <SelectValue placeholder="All rows" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All rows</SelectItem>
+                  <SelectItem value="project">Project work only</SelectItem>
+                  <SelectItem value="leave">Leave only</SelectItem>
+                  <SelectItem value="capacity">Unused / over capacity</SelectItem>
+                </SelectContent>
+              </Select>
+              {isViewFiltered && (
+                <>
+                  <span className="text-[11px] text-muted-foreground font-mono">
+                    Showing {visibleMemberCount} of {viewMemberOptions.length} members
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setViewMember("all");
+                      setViewProject("all");
+                      setViewRowType("all");
+                    }}
+                    className="text-[11px] text-primary hover:underline"
+                  >
+                    Reset view
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
 
-        <div className="overflow-x-auto">
+        <div className={cn("overflow-x-auto", activeTab === "member" && "max-h-[60vh] overflow-y-auto")}>
           {activeTab === "project" ? (
             <>
               <table className="w-full text-xs text-left border-collapse">
@@ -798,7 +927,7 @@ function ExportsPage() {
           ) : (
             /* TAB 1: Member Capacity Breakdown Table */
             <table className="w-full text-xs text-left border-collapse">
-              <thead>
+              <thead className="sticky top-0 z-10 bg-card shadow-[0_1px_0_0_var(--border)]">
                 <tr className="bg-muted/40 border-b border-border text-muted-foreground font-medium text-[11px] uppercase tracking-wider">
                   <th className="py-2.5 px-3 w-1/4">Team Member</th>
                   <th className="py-2.5 px-1 w-4"></th>
@@ -823,8 +952,14 @@ function ExportsPage() {
                       No team member capacity records found for the selected filters.
                     </td>
                   </tr>
+                ) : visibleRows.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-12 text-center text-xs text-muted-foreground">
+                      No rows match the current view filters.
+                    </td>
+                  </tr>
                 ) : (
-                  reportData.rows.map((row, idx) => {
+                  visibleRows.map((row, idx) => {
                     if (row.isSeparatorRow) {
                       return (
                         <tr key={`sep-${idx}`} className="bg-muted/30 h-3 border-y border-border/30">
