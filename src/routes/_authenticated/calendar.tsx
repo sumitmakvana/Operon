@@ -33,7 +33,6 @@ import {
   ListView,
   MiniCalendar,
   TodayPanel,
-  LegendPanel,
   layerOf,
   type CalEvent,
   type CalLayer,
@@ -735,7 +734,6 @@ function CalendarPage() {
             }}
           />
           <TodayPanel date={new Date()} events={eventsFor(new Date())} onOpen={() => handleDayClick(new Date())} onEventClick={handleEventClick} />
-          <LegendPanel layers={layerVisible} onToggleLayer={handleToggleLayer} />
         </div>
       </div>
 
