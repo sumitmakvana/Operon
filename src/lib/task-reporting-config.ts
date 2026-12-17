@@ -25,6 +25,7 @@ export interface ReportTaskLike {
   updated_at?: string | null;
   actual_hours?: number | string | null;
   planned_hours?: number | string | null;
+  created_at?: string | null;
 }
 
 /** IST calendar day the task was completed on (`completed_at`, else `updated_at` for legacy rows). */
@@ -33,6 +34,14 @@ export function completionDateStr(t: ReportTaskLike): string | null {
     (t.completed_at ? formatToDateStr(t.completed_at, REPORT_TIME_ZONE) : null) ||
     (t.updated_at ? formatToDateStr(t.updated_at, REPORT_TIME_ZONE) : null)
   );
+}
+
+/**
+ * Timestamp to store as `completed_at` when a user picks the day work was actually completed
+ * (backlog entry). 18:00 IST keeps the IST calendar day stable whether it is later read as UTC or IST.
+ */
+export function completedAtFromDateStr(dateStr: string): string {
+  return new Date(`${dateStr}T18:00:00+05:30`).toISOString();
 }
 
 /**
@@ -63,4 +72,46 @@ export function lateCompletion(t: ReportTaskLike): { daysLate: number } | null {
   if (!due || !done || done <= due) return null;
   const daysLate = Math.round((Date.parse(done) - Date.parse(due)) / 86_400_000);
   return daysLate > 0 ? { daysLate } : null;
+}
+
+export interface CompletionLabels {
+  /** Completed after its due date. */
+  late: { daysLate: number; label: string; title: string } | null;
+  /** Logged (created) on a later day than it was completed, i.e. a backlog entry. */
+  backlog: { loggedOn: string; label: string; title: string } | null;
+}
+
+function shortDay(dateStr: string): string {
+  const d = new Date(`${dateStr}T00:00:00Z`);
+  return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
+/**
+ * Single source of truth for the "Late" and "Backlog / Logged on" labels shown wherever completed
+ * tasks are listed or reported. Only completed tasks get labels. Render with <CompletionBadges />.
+ */
+export function completionLabels(t: ReportTaskLike): CompletionLabels {
+  if (t.status !== "Completed") return { late: null, backlog: null };
+
+  const lateInfo = lateCompletion(t);
+  const done = completionDateStr(t);
+  const created = t.created_at ? formatToDateStr(t.created_at, REPORT_TIME_ZONE) : null;
+
+  return {
+    late: lateInfo
+      ? {
+          daysLate: lateInfo.daysLate,
+          label: `Late ${lateInfo.daysLate}d`,
+          title: `Completed ${done}, due ${t.due_date ? formatToDateStr(t.due_date, REPORT_TIME_ZONE) : "-"}`,
+        }
+      : null,
+    backlog:
+      done && created && created > done
+        ? {
+            loggedOn: created,
+            label: `Backlog · Logged on ${shortDay(created)}`,
+            title: `Completed ${done}, but logged on ${created}`,
+          }
+        : null,
+  };
 }

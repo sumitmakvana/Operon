@@ -66,7 +66,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Profile, Task, Project, TaskStatus } from "@/lib/types";
 import { formatHoursMins, toLocalISO } from "@/lib/format";
 import { getTodayDateStr, formatToDateStr, isTaskCompletedToday } from "@/lib/task-date-utils";
-import { USE_DUE_DATE_AND_PLANNED_FALLBACK, completionDateStr, lateCompletion, reportBucketDate, reportHours } from "@/lib/task-reporting-config";
+import { USE_DUE_DATE_AND_PLANNED_FALLBACK, completionDateStr, reportBucketDate, reportHours } from "@/lib/task-reporting-config";
 import { countOlderCompleted, fetchOlderCompleted, fetchRecentTasks, mergeById, refreshRecentTasks, windowCutoff, type TaskWithWorklogs } from "@/lib/task-window";
 import { TaskFormDialog } from "@/components/TaskFormDialog";
 import { TaskDetailModal } from "@/components/TaskDetailModal";
@@ -83,6 +83,7 @@ import { tasksService } from "@/services/tasks";
 import { leavesService } from "@/services/leaves";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { CompletionBadges } from "@/components/CompletionBadges";
 
 export const Route = createFileRoute("/_authenticated/team-capacity")({
   beforeLoad: async () => {
@@ -2722,17 +2723,7 @@ function TeamCapacityPage() {
                                   className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
                                 >
                                   <span className="truncate" title={t.task_name}>• {t.task_name}</span>
-                                  {(() => {
-                                    const late = lateCompletion(t);
-                                    return late ? (
-                                      <span
-                                        className="shrink-0 text-[9px] font-semibold text-amber-500"
-                                        title={`Completed ${completionDateStr(t)}, due ${t.due_date}`}
-                                      >
-                                        Completed late · {late.daysLate}d
-                                      </span>
-                                    ) : null;
-                                  })()}
+                                  <CompletionBadges task={t} />
                                   <span className="font-mono text-[10px] text-muted-foreground shrink-0 ml-auto">
                                     {t.actual_hours || t.planned_hours || 0}h
                                   </span>

@@ -65,6 +65,8 @@ import { attachmentsService } from "@/services/attachments";
 import { tasksService } from "@/services/tasks";
 import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
+import { CompletionBadges } from "@/components/CompletionBadges";
+import { completionDateStr } from "@/lib/task-reporting-config";
 import { toast } from "sonner";
 import { ReviewActions } from "./review/ReviewActions";
 import { ReviewHistory, ReviewHours, ReviewTimeline } from "./review/ReviewInfo";
@@ -558,6 +560,7 @@ export function TaskDetailModal({
                     Reopen Task
                   </Button>
                 )}
+                <CompletionBadges task={task} />
               </div>
             </div>
 
@@ -669,6 +672,11 @@ export function TaskDetailModal({
                   Due: {task.due_date ? formatToDateStr(task.due_date) : "Not set"}
                   {taskOverdue && <span className="text-[9px] uppercase bg-rose-500/20 px-1 rounded">Overdue</span>}
                 </span>
+                {task.status === "Completed" && completionDateStr(task) && (
+                  <span className="px-2 py-0.5 rounded rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300">
+                    Done: {completionDateStr(task)}
+                  </span>
+                )}
               </div>
             </div>
 

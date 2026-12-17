@@ -56,6 +56,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { CompletionBadges } from "@/components/CompletionBadges";
 
 export const Route = createFileRoute("/_authenticated/exports")({
   component: ExportsPage,
@@ -1118,6 +1119,7 @@ export interface ProjectActivityTask {
   assigned_to: string | null;
   created_at: string;
   completed_at: string | null;
+  due_date?: string | null;
   assignee_name?: string;
 }
 
@@ -1159,6 +1161,7 @@ async function fetchProjectActivity(
       assigned_to,
       created_at,
       completed_at,
+      due_date,
       project_name,
       project_id
     `)
@@ -1286,6 +1289,7 @@ function ProjectDetailModal({
     assigned_to: string | null;
     created_at: string;
     completed_at: string | null;
+    due_date?: string | null;
     assignee_name?: string;
   }>>([]);
   const [projectWorklogs, setProjectWorklogs] = useState<Array<{
@@ -1909,6 +1913,7 @@ function ProjectDetailModal({
                                   >
                                     {t.task_name}
                                   </button>
+                                  <CompletionBadges task={t} className="mt-0.5" />
                                 </td>
                                 <td className="py-2 px-3 text-muted-foreground">
                                   <button
@@ -2020,6 +2025,7 @@ function ProjectDetailModal({
                             >
                               {t.task_name}
                             </button>
+                            <CompletionBadges task={t} className="mt-0.5" />
                           </td>
                           <td className="py-2 px-3 text-muted-foreground">
                             <button
@@ -2159,6 +2165,7 @@ function MemberTasksModal({
             assigned_to,
             created_at,
             completed_at,
+            due_date,
             project_name
           `)
           .order("updated_at", { ascending: false });
@@ -2319,7 +2326,10 @@ function MemberTasksModal({
                         {t.task_name}
                       </td>
                       <td className="py-2 px-3">
-                        <StatusBadge status={t.status as any} />
+                        <div className="flex flex-col items-start gap-1">
+                          <StatusBadge status={t.status as any} />
+                          <CompletionBadges task={t} />
+                        </div>
                       </td>
                       <td className="py-2 px-3 text-right font-mono font-semibold text-emerald-400">
                         {t.actual_hours ?? t.planned_hours ?? 0}h
