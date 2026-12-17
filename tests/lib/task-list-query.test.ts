@@ -124,6 +124,14 @@ describe("filters and search", () => {
     expect(run((q) => applyFilters(q, F({ dateFilter: "no_due_date" }), people, sc, w))).toEqual(['is:"due_date",null', 'is:"start_date",null']);
     expect(run((q) => applyFilters(q, F({ dateFilter: "this_week" }), people, sc, w))[0]).toContain("due_date.gte.2026-10-26,due_date.lte.2026-11-01");
   });
+  it("a calendar-picked day (on:YYYY-MM-DD) filters on that day only, and malformed values are ignored", () => {
+    const w = dateWindow(new Date("2026-10-28T10:00:00Z"));
+    expect(run((q) => applyFilters(q, F({ dateFilter: "on:2026-12-17" }), people, sc, w))).toEqual([
+      'or:"due_date.eq.2026-12-17,and(due_date.is.null,start_date.eq.2026-12-17)"',
+    ]);
+    expect(run((q) => applyFilters(q, F({ dateFilter: "on:2026-12-17,status.eq.x" }), people, sc, w))).toEqual([]);
+    expect(run((q) => applyFilters(q, F({ dateFilter: "on:" }), people, sc, w))).toEqual([]);
+  });
 });
 
 describe("sorting and pages", () => {
