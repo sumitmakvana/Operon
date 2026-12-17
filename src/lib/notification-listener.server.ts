@@ -398,7 +398,9 @@ async function processSingleNotificationPayload(payload: NotificationPayload) {
     payload.type === "sod_team_digest" ||
     payload.type === "eod_digest" ||
     payload.type === "sod_digest" ||
-    payload.type === "system"
+    payload.type === "system" ||
+    // In-app / desktop notification only (planned-hours auto-pause): never emailed.
+    payload.type === "timer_auto_paused"
   ) {
     return;
   }
