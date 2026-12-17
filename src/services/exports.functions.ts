@@ -4,6 +4,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { withUser, adminSelect } from "@/integrations/postgres/query.server";
 import { promoteDueTentativeLeaves } from "@/services/leaves.server";
 import { buildMemberRows } from "@/services/capacity-report";
+import { USE_DUE_DATE_AND_PLANNED_FALLBACK, REPORT_TIME_ZONE } from "@/lib/task-reporting-config";
 
 const KIND = [
   "task_audit",
@@ -335,7 +336,11 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
 
       // EOD hours are first collapsed to one row per (user, task) so that a task's
       // system_hours is counted once, not once per EOD submission.
-      const eodRes = await client.query<{ user_id: string; project_name: string; hours: string; auto_hours: string }>(
+      type HoursRow = { user_id: string; project_name: string; hours: string; auto_hours: string };
+      // New mode counts per task (below), so the EOD query is skipped; legacy mode is unchanged.
+      const eodRes: { rows: HoursRow[] } = USE_DUE_DATE_AND_PLANNED_FALLBACK
+        ? { rows: [] }
+        : await client.query<HoursRow>(
         `WITH eod AS (
            SELECT e.user_id, e.task_id, SUM(e.actual_hours) AS hrs
              FROM public.task_eod_submissions e
@@ -373,7 +378,33 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
         tasksProjectWhere = ` AND (t.project_id = $4::uuid OR pr.id = $4::uuid OR t.project_name = $4 OR pr.name = $4)`;
       }
 
-      const tasksRes = await client.query<{ user_id: string; project_name: string; hours: string; auto_hours: string }>(
+      // New mode: completed tasks bucketed by due_date (fallback: completion day in IST), hours =
+      // actual_hours || planned_hours || 0. This is the same rule the History modal uses.
+      const tasksRes: { rows: HoursRow[] } = USE_DUE_DATE_AND_PLANNED_FALLBACK
+        ? await client.query<HoursRow>(
+            `SELECT t.assigned_to AS user_id,
+                    COALESCE(NULLIF(t.project_name, ''), NULLIF(pr.name, ''), 'Unassigned') AS project_name,
+                    SUM(COALESCE(NULLIF(t.actual_hours, 0), NULLIF(t.planned_hours, 0), 0))::text AS hours,
+                    SUM(COALESCE(t.system_hours, 0))::text AS auto_hours
+               FROM public.tasks t
+               LEFT JOIN public.projects pr ON pr.id = t.project_id
+              WHERE t.assigned_to = ANY($3::uuid[])
+                AND t.status = 'Completed'
+                AND COALESCE(
+                      t.due_date,
+                      (t.completed_at AT TIME ZONE '${REPORT_TIME_ZONE}')::date,
+                      (t.updated_at AT TIME ZONE '${REPORT_TIME_ZONE}')::date
+                    ) >= $1
+                AND COALESCE(
+                      t.due_date,
+                      (t.completed_at AT TIME ZONE '${REPORT_TIME_ZONE}')::date,
+                      (t.updated_at AT TIME ZONE '${REPORT_TIME_ZONE}')::date
+                    ) <= $2
+                ${tasksProjectWhere}
+              GROUP BY t.assigned_to, COALESCE(NULLIF(t.project_name, ''), NULLIF(pr.name, ''), 'Unassigned')`,
+            tasksParams,
+          )
+        : await client.query<HoursRow>(
         `SELECT t.assigned_to AS user_id,
                 COALESCE(NULLIF(t.project_name, ''), NULLIF(pr.name, ''), 'Unassigned') AS project_name,
                 SUM(COALESCE(t.actual_hours, 0))::text AS hours,

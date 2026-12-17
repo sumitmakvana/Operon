@@ -66,6 +66,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Profile, Task, Project, TaskStatus } from "@/lib/types";
 import { formatHoursMins, toLocalISO } from "@/lib/format";
 import { getTodayDateStr, formatToDateStr, isTaskCompletedToday } from "@/lib/task-date-utils";
+import { USE_DUE_DATE_AND_PLANNED_FALLBACK, completionDateStr, lateCompletion, reportBucketDate, reportHours } from "@/lib/task-reporting-config";
 import { countOlderCompleted, fetchOlderCompleted, fetchRecentTasks, mergeById, refreshRecentTasks, windowCutoff, type TaskWithWorklogs } from "@/lib/task-window";
 import { TaskFormDialog } from "@/components/TaskFormDialog";
 import { TaskDetailModal } from "@/components/TaskDetailModal";
@@ -424,9 +425,12 @@ function TeamCapacityPage() {
       >();
 
       pastCompletedTasks.forEach((t) => {
+        // Legacy: grouped by completion day. New (flag on): grouped by due date, falling back to completion day.
         const compDate =
-          (t.completed_at ? formatToDateStr(t.completed_at) : null) ||
-          (t.updated_at ? formatToDateStr(t.updated_at) : null) ||
+          (USE_DUE_DATE_AND_PLANNED_FALLBACK
+            ? reportBucketDate(t)
+            : (t.completed_at ? formatToDateStr(t.completed_at) : null) ||
+              (t.updated_at ? formatToDateStr(t.updated_at) : null)) ||
           "Older";
 
         if (!historyDateMap.has(compDate)) {
@@ -465,7 +469,7 @@ function TeamCapacityPage() {
 
         const entry = historyDateMap.get(compDate)!;
         entry.tasks.push(t);
-        entry.totalHours = Math.round((entry.totalHours + Number(t.actual_hours || t.planned_hours || 0)) * 10) / 10;
+        entry.totalHours = Math.round((entry.totalHours + (USE_DUE_DATE_AND_PLANNED_FALLBACK ? reportHours(t) : Number(t.actual_hours || t.planned_hours || 0))) * 10) / 10;
       });
 
       const historyList = Array.from(historyDateMap.values()).sort((a, b) =>
@@ -2701,6 +2705,7 @@ function TeamCapacityPage() {
                           <div key={hist.dateStr} className="space-y-1 bg-muted/20 border border-border/40 p-2.5 rounded-lg">
                             <div className="flex items-center justify-between font-bold text-foreground text-xs">
                               <span>
+                                {USE_DUE_DATE_AND_PLANNED_FALLBACK ? "Due " : ""}
                                 {hist.formattedDate} {hist.relativeLabel ? `(${hist.relativeLabel})` : ""}
                               </span>
                               <span className="font-mono text-[11px] text-foreground">{hist.totalHours} hrs</span>
@@ -2717,7 +2722,18 @@ function TeamCapacityPage() {
                                   className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
                                 >
                                   <span className="truncate" title={t.task_name}>• {t.task_name}</span>
-                                  <span className="font-mono text-[10px] text-muted-foreground shrink-0">
+                                  {(() => {
+                                    const late = lateCompletion(t);
+                                    return late ? (
+                                      <span
+                                        className="shrink-0 text-[9px] font-semibold text-amber-500"
+                                        title={`Completed ${completionDateStr(t)}, due ${t.due_date}`}
+                                      >
+                                        Completed late · {late.daysLate}d
+                                      </span>
+                                    ) : null;
+                                  })()}
+                                  <span className="font-mono text-[10px] text-muted-foreground shrink-0 ml-auto">
                                     {t.actual_hours || t.planned_hours || 0}h
                                   </span>
                                 </div>
