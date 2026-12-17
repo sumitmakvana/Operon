@@ -6,6 +6,7 @@ import { selectAsUser, withUser } from "@/integrations/postgres/query.server";
 import type { Leave } from "@/lib/types";
 import { getTodayDateStr } from "@/lib/task-date-utils";
 import { plannedLeaveDateError } from "@/lib/format";
+import { leaveReasonError, normalizeLeaveReason } from "@/lib/leave-reason";
 
 import { ensureLeavesTableAdmin, autoPauseTasksForUserOnLeave, promoteDueTentativeLeaves, fetchCompanyHolidays } from "./leaves.server";
 
@@ -129,6 +130,11 @@ export const createLeaveFn = createServerFn({ method: "POST" })
       }
     }
 
+    // A reason is compulsory (also enforced here so the API cannot be used to skip the form check).
+    const reasonError = leaveReasonError(data.reason);
+    if (reasonError) throw new Error(reasonError);
+    const reason = normalizeLeaveReason(data.reason);
+
     const days = data.daysCount ?? 1.0;
     // Tentative leave is never confirmed: it is stored with status 'tentative' regardless of input
     const isTentative = data.leaveType === "tentative";
@@ -148,7 +154,7 @@ export const createLeaveFn = createServerFn({ method: "POST" })
         data.startDate,
         data.endDate,
         days,
-        data.reason || "",
+        reason,
         initialStatus,
         data.handoverNote || null,
         data.requestTo || null,
@@ -177,7 +183,7 @@ export const createLeaveFn = createServerFn({ method: "POST" })
 
       const isWfh = data.leaveType === "wfh";
       const leaveLabel = isWfh ? "WFH" : data.leaveType.toUpperCase();
-      const reasonSuffix = data.reason ? ` (${data.reason})` : "";
+      const reasonSuffix = ` (${reason})`;
 
       // If manager created leave on behalf of employee, notify the employee
       if (targetUserId !== context.userId) {
@@ -392,7 +398,9 @@ export const updateLeaveDetailsFn = createServerFn({ method: "POST" })
       updates.push(`days_count = $${params.length}`);
     }
     if (data.reason !== undefined) {
-      params.push(data.reason);
+      const reasonError = leaveReasonError(data.reason);
+      if (reasonError) throw new Error(reasonError);
+      params.push(normalizeLeaveReason(data.reason));
       updates.push(`reason = $${params.length}`);
     }
     if (data.requestTo !== undefined) {

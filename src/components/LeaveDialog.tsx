@@ -17,6 +17,7 @@ import { leavesService } from "@/services/leaves";
 import { useAuth } from "@/hooks/use-auth";
 import { toLocalISO, analyzeWorkingRange, getDayOff, earliestPlannedLeaveDate, plannedLeaveDateError } from "@/lib/format";
 import { getTodayDateStr } from "@/lib/task-date-utils";
+import { leaveReasonError, normalizeLeaveReason, MIN_LEAVE_REASON_LENGTH } from "@/lib/leave-reason";
 import { holidaysService } from "@/services/operations";
 import { supabase } from "@/integrations/supabase/client";
 import { Calendar, Palmtree, Home, Activity, Clock, UserCheck, User, Sparkles, Check, HelpCircle } from "lucide-react";
@@ -52,6 +53,7 @@ export function LeaveDialog({
   const [startDate, setStartDate] = useState<string>("");
   const [endDate, setEndDate] = useState<string>("");
   const [reason, setReason] = useState<string>("");
+  const [reasonTouched, setReasonTouched] = useState(false);
   const [handoverNote, setHandoverNote] = useState<string>("");
   const [requestTo, setRequestTo] = useState<string>("default");
   const [profiles, setProfiles] = useState<Profile[]>([]);
@@ -65,6 +67,7 @@ export function LeaveDialog({
         setStartDate(leaveToEdit.start_date);
         setEndDate(leaveToEdit.end_date);
         setReason(leaveToEdit.reason || "");
+        setReasonTouched(false);
         setHandoverNote(leaveToEdit.handover_note || "");
         setLeaveType(leaveToEdit.leave_type === "casual" ? "planned" : leaveToEdit.leave_type || "planned");
         setRequestTo(leaveToEdit.request_to || "default");
@@ -74,6 +77,7 @@ export function LeaveDialog({
         setStartDate(defaultDate);
         setEndDate(defaultDate);
         setReason("");
+        setReasonTouched(false);
         setHandoverNote("");
         setLeaveType("planned");
         setRequestTo("default");
@@ -131,6 +135,13 @@ export function LeaveDialog({
       return;
     }
 
+    const reasonErr = leaveReasonError(reason);
+    if (reasonErr) {
+      setReasonTouched(true);
+      toast.error(reasonErr);
+      return;
+    }
+
     setSubmitting(true);
     try {
       const targetUserId = isManager && selectedMemberId ? selectedMemberId : (user?.id || "");
@@ -144,7 +155,7 @@ export function LeaveDialog({
           startDate: leaveType === "half_day" ? startDate : first.start,
           endDate: leaveType === "half_day" ? startDate : last.end,
           daysCount,
-          reason: reason.trim() || undefined,
+          reason: normalizeLeaveReason(reason),
           requestTo: requestTo === "default" ? null : requestTo,
           handoverNote: handoverNote.trim() || undefined,
         });
@@ -162,7 +173,7 @@ export function LeaveDialog({
             startDate: seg.start,
             endDate: seg.end,
             daysCount: seg.days,
-            reason: reason.trim() || undefined,
+            reason: normalizeLeaveReason(reason),
             requestTo: requestTo === "default" ? null : requestTo,
             handoverNote: handoverNote.trim() || undefined,
             status: leaveType === "tentative" ? "tentative" : "approved",
@@ -405,19 +416,32 @@ export function LeaveDialog({
             </Select>
           </div>
 
-          {/* Reason (Optional) */}
+          {/* Reason (Required) */}
           <div className="space-y-1">
             <Label htmlFor="reason" className="text-[11px] font-semibold text-foreground">
-              Reason for leave <span className="text-[9px] text-muted-foreground font-normal">(Optional)</span>
+              Reason for leave <span className="text-[10px] text-red-400 font-semibold">*</span>
             </Label>
             <Textarea
               id="reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="e.g. Personal work, doctor appointment, focus day..."
+              onBlur={() => setReasonTouched(true)}
+              placeholder="e.g. Doctor appointment in the morning, will be back tomorrow"
               rows={2}
-              className="text-xs bg-background border-border resize-none py-1.5 min-h-[52px]"
+              required
+              aria-invalid={reasonTouched && !!leaveReasonError(reason)}
+              className={cn(
+                "text-xs bg-background border-border resize-none py-1.5 min-h-[52px]",
+                reasonTouched && leaveReasonError(reason) && "border-red-500/60 focus-visible:ring-red-500/30"
+              )}
             />
+            {reasonTouched && leaveReasonError(reason) ? (
+              <p className="text-[10px] text-red-400">{leaveReasonError(reason)}</p>
+            ) : (
+              <p className="text-[10px] text-muted-foreground">
+                Required. Write a complete reason (at least {MIN_LEAVE_REASON_LENGTH} characters).
+              </p>
+            )}
           </div>
 
           {/* Handover Note */}
