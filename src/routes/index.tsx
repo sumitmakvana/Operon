@@ -10,7 +10,7 @@ export const Route = createFileRoute("/")({
     if (!data.session) throw redirect({ to: "/login" });
     const roles = await getRolesShared(data.session.user.id);
     const isManager = roles.some((r) => r === "manager" || r === "admin");
-    throw redirect({ to: isManager ? "/executive" : "/my-day" });
+    throw redirect({ to: isManager ? "/team-capacity" : "/my-day" });
   },
   component: () => null,
 });
