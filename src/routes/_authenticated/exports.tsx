@@ -696,7 +696,12 @@ function ExportsPage() {
                   <tr className="bg-muted/40 border-b border-border text-muted-foreground font-medium text-[11px] uppercase tracking-wider">
                     <th className="py-2.5 px-4 w-1/3">Project</th>
                     <th className="py-2.5 px-4 text-right w-36">Team Hours</th>
-                    <th className="py-2.5 px-4 text-right w-44">Total Hours in Month</th>
+                    <th
+                      className="py-2.5 px-4 text-right w-44"
+                      title="Working hours one member has in the month. It is the same for every project, so it does not add up down the column. The Total row shows team capacity (members x per-member hours)."
+                    >
+                      Per Member Month Hours
+                    </th>
                     <th className="py-2.5 px-4 text-right w-56">
                       <div className="flex items-center justify-end gap-1.5 cursor-help" title="Resource FTE Formula = Team Hours / Total Working Hours in Month">
                         <span>No of Resources worked on (FTE)</span>
@@ -748,7 +753,18 @@ function ExportsPage() {
                             {pRow.teamHours}
                           </td>
                           <td className="py-2.5 px-4 text-right font-mono text-muted-foreground">
-                            {pRow.totalWorkingHours}
+                            {isTotal && reportData?.meta ? (
+                              <>
+                                <span className="text-foreground font-semibold">
+                                  {reportData.meta.totalMembers * pRow.totalWorkingHours}
+                                </span>
+                                <span className="block text-[10px] font-normal text-muted-foreground/70">
+                                  Team capacity ({reportData.meta.totalMembers} × {pRow.totalWorkingHours}h)
+                                </span>
+                              </>
+                            ) : (
+                              pRow.totalWorkingHours
+                            )}
                           </td>
                           <td className="py-2.5 px-4 text-right font-mono font-bold text-primary">
                             <span className={cn(
