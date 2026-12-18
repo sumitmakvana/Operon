@@ -1,6 +1,24 @@
-import { useState, type ComponentProps, type ReactNode } from "react";
+import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import noesisLogo from "@/components/ui/noesis_analytics_logo.svg";
+import { AuthBackdrop } from "./AuthBackdrop";
+
+const STEPS = ["Plan the work", "Track the time", "Clear the blockers", "Close the day"];
+
+/** Cycles through what Operon is for. Decorative: the page title already says what the screen does. */
+function Tagline() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const id = setInterval(() => setI((v) => (v + 1) % STEPS.length), 2600);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <p aria-hidden="true" className="h-5 text-[13px] tracking-[0.2em] uppercase text-[#8A8F98]">
+      <span key={i} className="auth-tagline inline-block">{STEPS[i]}</span>
+    </p>
+  );
+}
 
 const pill =
   "w-full h-12 rounded-full text-[15px] font-medium flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5E6AD2]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090A]";
@@ -13,16 +31,43 @@ export const authLink =
 /** Full-page frame shared by the signed-out screens (log in, forgot password, set password). */
 export function AuthScreen({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col bg-[#08090A] text-[#F7F8F8] antialiased">
-      <main className="flex-1 flex items-center justify-center px-5 py-12">
-        <div className="w-full max-w-[344px] flex flex-col items-center">
-          {/* These screens are dark in both themes, so they always use the mark made for dark. */}
-          <img src="/operon-mark.svg" alt="Operon" className="h-12 w-auto" />
-          <h1 className="mt-10 mb-8 text-[22px] font-medium tracking-tight text-center">{title}</h1>
-          {children}
+    <div className="relative min-h-screen flex flex-col bg-[#08090A] text-[#F7F8F8] antialiased">
+      <style>{`
+        @keyframes auth-rise { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
+        @keyframes auth-ring { 0% { transform: translate(-50%,-50%) scale(.8); opacity: .6 } 100% { transform: translate(-50%,-50%) scale(2.6); opacity: 0 } }
+        @keyframes auth-word { from { opacity: 0; transform: translateY(6px); filter: blur(3px) } to { opacity: 1; transform: none; filter: none } }
+        .auth-ring { animation: auth-ring 3.6s ease-out infinite }
+        .auth-tagline { animation: auth-word .6s ease both }
+        @keyframes auth-glow { 0%,100% { filter: drop-shadow(0 0 10px rgba(124,120,245,.35)) } 50% { filter: drop-shadow(0 0 26px rgba(124,120,245,.8)) } }
+        .auth-rise { animation: auth-rise .7s cubic-bezier(.2,.7,.2,1) both }
+        .auth-mark { animation: auth-glow 4s ease-in-out infinite }
+        @media (prefers-reduced-motion: reduce) { .auth-rise, .auth-mark, .auth-tagline { animation: none } .auth-ring { display: none } }
+      `}</style>
+      <AuthBackdrop />
+      <main className="relative flex-1 flex items-center justify-center px-5 py-12 [@media(max-height:780px)]:py-5">
+        <div className="w-full max-w-[520px]">
+          {/* These screens are dark in both themes, so they always use the logo made for dark. */}
+          <div className="auth-rise flex flex-col items-center">
+            <div className="relative flex items-center justify-center">
+              <span className="auth-ring absolute left-[11%] top-1/2 h-16 w-16 rounded-full border border-[#7C78F5]/40" />
+              <span className="auth-ring absolute left-[11%] top-1/2 h-16 w-16 rounded-full border border-[#7C78F5]/30" style={{ animationDelay: "1.8s" }} />
+              <img src="/operon-logo-dark.svg" alt="Operon" className="auth-mark relative h-[88px] w-auto [@media(max-height:780px)]:h-[60px] [@media(max-height:660px)]:h-[48px]" />
+            </div>
+            <div className="mt-5 [@media(max-height:780px)]:mt-3 [@media(max-height:660px)]:hidden"><Tagline /></div>
+            <div className="mt-5 [@media(max-height:780px)]:hidden h-px w-24 bg-gradient-to-r from-transparent via-[#7C78F5] to-transparent" />
+          </div>
+          <div
+            className="auth-rise mt-10 [@media(max-height:780px)]:mt-4 rounded-[28px] border border-white/10 bg-white/[0.04] px-6 py-9 [@media(max-height:780px)]:py-6 shadow-2xl shadow-black/40 backdrop-blur-xl sm:px-12"
+            style={{ animationDelay: ".14s" }}
+          >
+            <div className="mx-auto w-full max-w-[344px] flex flex-col items-center">
+              <h1 className="mb-7 [@media(max-height:780px)]:mb-4 [@media(max-height:660px)]:mb-3 text-[22px] font-medium tracking-tight text-center">{title}</h1>
+              {children}
+            </div>
+          </div>
         </div>
       </main>
-      <footer className="pb-8 flex items-center justify-center gap-2 text-xs text-[#8A8F98]">
+      <footer className="relative pb-8 [@media(max-height:780px)]:pb-3 flex items-center justify-center gap-2 text-xs text-[#8A8F98]">
         <span>Powered by</span>
         <img src={noesisLogo} alt="Noesis Analytics" className="h-6 w-auto" />
       </footer>
