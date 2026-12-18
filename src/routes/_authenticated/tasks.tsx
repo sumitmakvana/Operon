@@ -13,7 +13,9 @@ import {
 } from "@/components/ui/select";
 import { Plus, Search, Upload, Download, Calendar, ArrowUpDown, Copy, Filter, RotateCcw, List, ChevronLeft, ChevronRight, CheckCircle2, Clock, User, Users } from "lucide-react";
 import { TASK_PRIORITIES, TASK_STATUSES, type Profile, type Task } from "@/lib/types";
-import { getDefaultStartDate } from "@/lib/format";
+import { getDefaultStartDate, toLocalISO } from "@/lib/format";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as DayCalendar } from "@/components/ui/calendar";
 import { CSVImportDialog } from "@/components/CSVImportDialog";
 import { downloadCSV, toCSV } from "@/lib/csv";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -66,6 +68,14 @@ export const Route = createFileRoute("/_authenticated/tasks")({
 });
 
 const ALL = "__all";
+
+// A day picked in the calendar is stored in the date filter as "on:YYYY-MM-DD" (see applyFilters).
+const pickedDay = (filter: string): Date | undefined => {
+  const m = /^on:(\d{4})-(\d{2})-(\d{2})$/.exec(filter);
+  return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : undefined;
+};
+const formatPickedDay = (d: Date) =>
+  d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 
 function getTaskDayLabel(isoDate: string | null | undefined): { key: string; label: string; dateObj: Date | null } {
   if (!isoDate) {
@@ -178,6 +188,7 @@ function TasksPage() {
 
   // Date Filter state
   const [dateFilter, setDateFilter] = useState<string>(ALL);
+  const [calendarOpen, setCalendarOpen] = useState(false);
   const [sortBy, setSortBy] = useState<string>("newest");
 
   // Tab state
@@ -843,8 +854,36 @@ function TasksPage() {
               <SelectItem value="this_week">This Week</SelectItem>
               <SelectItem value="overdue">Overdue</SelectItem>
               <SelectItem value="no_due_date">No Date</SelectItem>
+              {pickedDay(dateFilter) && (
+                <SelectItem value={dateFilter}>On {formatPickedDay(pickedDay(dateFilter)!)}</SelectItem>
+              )}
             </SelectContent>
           </Select>
+          <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="mt-1.5 h-8 w-full justify-start gap-1.5 text-xs bg-[#111319] border-[#262936] text-slate-200 hover:bg-[#181a20]"
+              >
+                <Calendar className="h-3.5 w-3.5 text-[#5C8EFA]" />
+                {pickedDay(dateFilter) ? `On ${formatPickedDay(pickedDay(dateFilter)!)}` : "Choose a date…"}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent align="start" className="w-auto p-0 bg-[#181a20] border-[#262936] text-slate-200">
+              <DayCalendar
+                mode="single"
+                selected={pickedDay(dateFilter)}
+                defaultMonth={pickedDay(dateFilter)}
+                onSelect={(d) => {
+                  // Clicking the already-selected day clears the filter.
+                  setDateFilter(d ? `on:${toLocalISO(d)}` : ALL);
+                  setCalendarOpen(false);
+                }}
+              />
+            </PopoverContent>
+          </Popover>
         </div>
 
         {/* Sort By Filter */}

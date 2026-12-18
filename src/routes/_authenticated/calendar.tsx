@@ -33,7 +33,6 @@ import {
   ListView,
   MiniCalendar,
   TodayPanel,
-  LegendPanel,
   layerOf,
   type CalEvent,
   type CalLayer,
@@ -735,7 +734,6 @@ function CalendarPage() {
             }}
           />
           <TodayPanel date={new Date()} events={eventsFor(new Date())} onOpen={() => handleDayClick(new Date())} onEventClick={handleEventClick} />
-          <LegendPanel layers={layerVisible} onToggleLayer={handleToggleLayer} />
         </div>
       </div>
 
@@ -972,6 +970,12 @@ function CalendarPage() {
           open={createDialogOpen}
           onOpenChange={setCreateDialogOpen}
           initial={{
+            // Both dates = the clicked day, so a past date isn't bumped to today
+            // (the form moves due_date up to start_date when due is earlier).
+            // Same default as the Tasks page "New Task": assigned to the current user (this also
+            // lets the form pre-fill their last-used project and client).
+            assigned_to: user?.id ?? null,
+            start_date: toLocalISO(selectedDate),
             due_date: toLocalISO(selectedDate),
             priority: "Medium",
             status: "To Do",

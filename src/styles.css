@@ -313,6 +313,19 @@ input[type="date"]::-webkit-calendar-picker-indicator:hover {
   filter: invert(1) brightness(2.2) !important;
 }
 
+/* Inputs that already set `color-scheme: dark` get a white picker icon from the browser, so the invert
+   above would turn it black again. Add `picker-dark` to those inputs to keep the icon white.
+   (Must stay after the two rules above: same specificity, the later rule wins.) */
+input.picker-dark::-webkit-calendar-picker-indicator,
+input.picker-dark::-webkit-calendar-picker-indicator:hover {
+  filter: none !important;
+  opacity: 1 !important;
+  cursor: pointer !important;
+}
+input.picker-dark::-webkit-calendar-picker-indicator:hover {
+  filter: brightness(1.25) !important;
+}
+
 /* Custom sleek scrollbar styles for task lists and filter sidebars */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;

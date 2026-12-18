@@ -113,6 +113,10 @@ export function applyFilters(q: any, f: ListFilters, people: Person[], scope: Li
     case "no_due_date":
       q = q.is("due_date", null).is("start_date", null);
       break;
+    default:
+      // A specific day chosen in the calendar: "on:YYYY-MM-DD", same due/start-date rule as "Today".
+      // The strict pattern keeps anything else out of the PostgREST filter string.
+      if (/^on:\d{4}-\d{2}-\d{2}$/.test(f.dateFilter)) q = q.or(day(f.dateFilter.slice(3)));
   }
   return q;
 }

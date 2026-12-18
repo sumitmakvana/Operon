@@ -54,6 +54,8 @@ import { AttachmentsPanel } from "@/components/AttachmentsPanel";
 import { attachmentsService } from "@/services/attachments";
 import type { Attachment } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { completedAtFromDateStr, completionDateStr } from "@/lib/task-reporting-config";
+import { getTodayDateStr } from "@/lib/task-date-utils";
 import {
   User,
   Users,
@@ -639,16 +641,31 @@ export function TaskFormDialog({
     toast.success("Task cloned into new creation form. Adjust fields and click Create Task.");
   };
 
+  // Status change from the form. Completing a task stamps the completion time and, when no hours
+  // are logged yet, logs the planned hours so the task counts in hours totals and reports.
+  const applyStatus = (prev: typeof form, next: Task["status"]): typeof form => {
+    if (next === "Completed") {
+      const hasLogged = Number(prev.actual_hours) > 0;
+      return {
+        ...prev,
+        status: next,
+        done: true,
+        completed_at: prev.completed_at || new Date().toISOString(),
+        started_at: null,
+        actual_hours: hasLogged ? prev.actual_hours : Number(prev.planned_hours) || 0,
+      };
+    }
+    if (prev.status === "Completed") {
+      return { ...prev, status: next, done: false, completed_at: null };
+    }
+    return { ...prev, status: next };
+  };
+
   // Toggle Completion Status
   const toggleMarkCompleted = () => {
     const isCompleted = form.status === "Completed";
     const nextStatus = isCompleted ? "To Do" : "Completed";
-    setForm((prev) => ({
-      ...prev,
-      status: nextStatus,
-      done: !isCompleted,
-      completed_at: !isCompleted ? new Date().toISOString() : null,
-    }));
+    setForm((prev) => applyStatus(prev, nextStatus));
     toast.info(`Task marked as ${nextStatus}`);
   };
 
@@ -1433,7 +1450,7 @@ export function TaskFormDialog({
                   {/* Status */}
                   <div>
                     <Label className="text-xs text-muted-foreground">Status</Label>
-                    <Select value={form.status ?? "To Do"} onValueChange={(v) => setForm({ ...form, status: v as Task["status"] })}>
+                    <Select value={form.status ?? "To Do"} onValueChange={(v) => setForm((prev) => applyStatus(prev, v as Task["status"]))}>
                       <SelectTrigger className="h-9 text-xs bg-card border-border">
                         <SelectValue />
                       </SelectTrigger>
@@ -1573,6 +1590,42 @@ export function TaskFormDialog({
                           setForm((prev) => ({ ...prev, due_date: val }));
                         }}
                       />
+                      {form.status === "Completed" && (() => {
+                        const today = getTodayDateStr();
+                        const doneDay = completionDateStr({ completed_at: form.completed_at }) ?? "";
+                        return (
+                          <div className="mt-2">
+                            <Label className="text-xs text-muted-foreground">Actually completed on</Label>
+                            <Input
+                              type="date"
+                              max={today}
+                              className="h-9 text-xs bg-card border-border cursor-pointer"
+                              value={doneDay}
+                              onChange={(e) => {
+                                const val = e.target.value;
+                                if (!val) return;
+                                if (val > today) {
+                                  toast.error("Completion date can't be in the future.");
+                                  return;
+                                }
+                                // Backlog entry: the picked day sets both the completion day and the
+                                // due date, so reports count the work in the month it belonged to.
+                                setForm((prev) => ({
+                                  ...prev,
+                                  completed_at: completedAtFromDateStr(val),
+                                  due_date: val,
+                                  start_date: prev.start_date && prev.start_date > val ? val : prev.start_date,
+                                }));
+                              }}
+                            />
+                            {doneDay && doneDay < today && (
+                              <div className="mt-1 text-[10px] text-muted-foreground">
+                                Backlog entry: counted on {doneDay}, logged today.
+                              </div>
+                            )}
+                          </div>
+                        );
+                      })()}
                       {form.due_date && (() => {
                         const holiday = getLocalHoliday(form.due_date, apiHolidays);
                         if (holiday) {
@@ -1683,18 +1736,33 @@ export function TaskFormDialog({
                 </div>
 
                 {/* Time Tracking Progress Bar */}
-                {form.planned_hours ? (
+                {form.planned_hours || form.status === "Completed" ? (
                   <div className="space-y-1.5 bg-card border border-border p-3 rounded-xl">
                     <div className="flex items-center justify-between text-xs text-foreground">
                       <span className="font-semibold flex items-center gap-1.5"><Clock className="w-3.5 h-3.5 text-primary" /> Time Tracking</span>
                       <span className="text-[11px] text-muted-foreground font-mono">
-                        {form.actual_hours || 0}h logged / {form.planned_hours}h planned
+                        {form.actual_hours || 0}h logged / {form.planned_hours || 0}h planned
                       </span>
                     </div>
+                    {form.status === "Completed" && (
+                      <div className="flex items-center gap-2 pt-0.5">
+                        <Label className="text-xs text-muted-foreground">Hours logged</Label>
+                        <Input
+                          type="number"
+                          min={0}
+                          step={0.25}
+                          className="h-8 w-24 text-xs bg-card border-border"
+                          value={form.actual_hours ?? 0}
+                          onChange={(e) =>
+                            setForm((prev) => ({ ...prev, actual_hours: Math.max(0, Number(e.target.value) || 0) }))
+                          }
+                        />
+                      </div>
+                    )}
                     <div className="h-2.5 w-full bg-secondary rounded-full overflow-hidden flex border border-border">
                       <div
                         className="bg-gradient-to-r from-primary to-emerald-500 h-full rounded-full transition-all duration-300"
-                        style={{ width: `${Math.min(100, Math.round(((form.actual_hours || 0) / form.planned_hours) * 100))}%` }}
+                        style={{ width: `${form.planned_hours ? Math.min(100, Math.round(((form.actual_hours || 0) / form.planned_hours) * 100)) : 100}%` }}
                       />
                     </div>
                     <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-0.5">

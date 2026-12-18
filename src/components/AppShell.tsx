@@ -276,7 +276,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           
           {/* Logo Section with Official Manifest Icon SVG & Styled Operon Title */}
           <Link
-            to={isManager ? "/executive" : "/my-day"}
+            to={isManager ? "/team-capacity" : "/my-day"}
             className="flex items-center gap-2.5 select-none group shrink-0"
           >
             <img

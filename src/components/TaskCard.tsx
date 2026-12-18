@@ -83,6 +83,7 @@ import { toast } from "sonner";
 import { ReviewActions } from "./review/ReviewActions";
 import { ReviewPanel } from "./review/ReviewPanel";
 import { reviewSubmitStore } from "@/services/review-submit-store";
+import { CompletionBadges } from "@/components/CompletionBadges";
 
 export function TaskCard({
   task,
@@ -806,6 +807,7 @@ export function TaskCard({
                     </PopoverContent>
                   </Popover>
                 )}
+                {!hideStatusBadge && <CompletionBadges task={task} />}
 
                 {/* ClickUp Date Picker Popover (Image 1) */}
                 <ClickUpDatePickerPopover
