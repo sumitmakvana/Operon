@@ -1,30 +1,14 @@
-import { useEffect, useState, type ComponentProps, type ReactNode } from "react";
-import { Eye, EyeOff } from "lucide-react";
+import { useState, type ComponentProps, type ReactNode } from "react";
+import { Activity, Eye, EyeOff } from "lucide-react";
 import noesisLogo from "@/components/ui/noesis_analytics_logo.svg";
 import { AuthBackdrop } from "./AuthBackdrop";
-
-const STEPS = ["Plan the work", "Track the time", "Clear the blockers", "Close the day"];
-
-/** Cycles through what Operon is for. Decorative: the page title already says what the screen does. */
-function Tagline() {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = setInterval(() => setI((v) => (v + 1) % STEPS.length), 2600);
-    return () => clearInterval(id);
-  }, []);
-  return (
-    <p aria-hidden="true" className="h-5 text-[13px] tracking-[0.2em] uppercase text-[#8A8F98]">
-      <span key={i} className="auth-tagline inline-block">{STEPS[i]}</span>
-    </p>
-  );
-}
+import { AuthShowcase } from "./AuthShowcase";
 
 const pill =
   "w-full h-12 rounded-full text-[15px] font-medium flex items-center justify-center gap-3 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5E6AD2]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#08090A]";
 export const primaryPill = pill + " bg-[#5E6AD2] text-white hover:bg-[#6B76DC]";
 export const authField =
-  "w-full h-12 rounded-full bg-[#1C1D1F] border border-transparent px-5 text-[15px] text-[#F7F8F8] placeholder:text-[#8A8F98] outline-none transition-colors focus:border-[#5E6AD2]";
+  "w-full h-12 rounded-full bg-[#1C1D1F] border border-transparent px-5 text-[15px] text-[#F7F8F8] placeholder:text-[#8A8F98] outline-none transition-colors focus:border-[#5E6AD2] caret-[#F7F8F8] autofill:shadow-[inset_0_0_0_100px_#1C1D1F] autofill:[-webkit-text-fill-color:#F7F8F8]";
 export const authLink =
   "flex items-center justify-center gap-1.5 text-[15px] text-[#8A8F98] hover:text-[#F7F8F8] transition-colors cursor-pointer";
 
@@ -44,26 +28,39 @@ export function AuthScreen({ title, children }: { title: string; children: React
         @media (prefers-reduced-motion: reduce) { .auth-rise, .auth-mark, .auth-tagline { animation: none } .auth-ring { display: none } }
       `}</style>
       <AuthBackdrop />
+      <div className="relative flex flex-1 flex-col lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+      {/* Right half keeps its own darker, softened backdrop; it follows the slanted edge of the left panel. */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 hidden lg:block bg-[#08090A]/75 backdrop-blur-sm [clip-path:polygon(52.381%_0,100%_0,100%_100%,calc(52.381%-72px)_100%)]" />
+      <AuthShowcase />
+      <div className="relative flex min-h-0 flex-1 flex-col">
       <main className="relative flex-1 flex items-center justify-center px-5 py-12 [@media(max-height:780px)]:py-5">
         <div className="w-full max-w-[520px]">
+          <div className="w-full">
           {/* These screens are dark in both themes, so they always use the logo made for dark. */}
-          <div className="auth-rise flex flex-col items-center">
+          <div className="auth-rise flex flex-col items-center lg:hidden">
             <div className="relative flex items-center justify-center">
               <span className="auth-ring absolute left-[11%] top-1/2 h-16 w-16 rounded-full border border-[#7C78F5]/40" />
               <span className="auth-ring absolute left-[11%] top-1/2 h-16 w-16 rounded-full border border-[#7C78F5]/30" style={{ animationDelay: "1.8s" }} />
-              <img src="/operon-logo-dark.svg" alt="Operon" className="auth-mark relative h-[88px] w-auto [@media(max-height:780px)]:h-[60px] [@media(max-height:660px)]:h-[48px]" />
+              <img src="/brand/operon-logo-on-dark.png" alt="Operon" className="auth-mark relative h-[64px] w-auto [@media(max-height:780px)]:h-[52px] [@media(max-height:660px)]:h-[44px]" />
             </div>
-            <div className="mt-5 [@media(max-height:780px)]:mt-3 [@media(max-height:660px)]:hidden"><Tagline /></div>
             <div className="mt-5 [@media(max-height:780px)]:hidden h-px w-24 bg-gradient-to-r from-transparent via-[#7C78F5] to-transparent" />
           </div>
           <div
-            className="auth-rise mt-10 [@media(max-height:780px)]:mt-4 rounded-[28px] border border-white/10 bg-white/[0.04] px-6 py-9 [@media(max-height:780px)]:py-6 shadow-2xl shadow-black/40 backdrop-blur-xl sm:px-12"
+            className="auth-rise mt-10 lg:mt-0 [@media(max-height:780px)]:mt-4 lg:[@media(max-height:780px)]:mt-0 rounded-[28px] border border-white/10 bg-white/[0.04] px-6 py-9 [@media(max-height:780px)]:py-6 [@media(max-height:600px)]:py-4 shadow-2xl shadow-black/40 backdrop-blur-xl sm:px-12"
             style={{ animationDelay: ".14s" }}
           >
             <div className="mx-auto w-full max-w-[344px] flex flex-col items-center">
-              <h1 className="mb-7 [@media(max-height:780px)]:mb-4 [@media(max-height:660px)]:mb-3 text-[22px] font-medium tracking-tight text-center">{title}</h1>
+              <div className="mb-6 [@media(max-height:780px)]:mb-4 [@media(max-height:660px)]:mb-3 flex items-center justify-center gap-3 text-left">
+                <Activity aria-hidden="true" className="h-7 w-7 shrink-0 text-[#8E98F2]" strokeWidth={2} />
+                <div>
+                <p className="text-[24px] [@media(max-height:660px)]:text-[21px] font-semibold tracking-tight">Execution OS</p>
+                <p className="mt-1 text-[14px] [@media(max-height:600px)]:hidden text-[#8A8F98]">Daily execution for operational teams</p>
+              </div>
+              </div>
+              <h1 className="mb-5 [@media(max-height:780px)]:mb-3 [@media(max-height:660px)]:mb-2 text-[16px] font-medium text-center text-[#C9CBD1]">{title}</h1>
               {children}
             </div>
+          </div>
           </div>
         </div>
       </main>
@@ -71,6 +68,8 @@ export function AuthScreen({ title, children }: { title: string; children: React
         <span>Powered by</span>
         <img src={noesisLogo} alt="Noesis Analytics" className="h-6 w-auto" />
       </footer>
+      </div>
+      </div>
     </div>
   );
 }

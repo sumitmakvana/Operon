@@ -280,7 +280,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             className="flex items-center gap-2.5 select-none group shrink-0"
           >
             <img
-              src="/operon-logo-dark.svg"
+              src="/brand/operon-logo-on-dark.png"
               alt="Operon"
               className="h-11 w-auto shrink-0 transition-transform group-hover:scale-105 object-contain"
             />
@@ -595,7 +595,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <div className="p-4 bg-[#070B14] border-b border-[#1A2336] flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
-              <img src="/operon-logo-dark.svg" alt="Operon" className="h-10 w-auto object-contain" />
+              <img src="/brand/operon-logo-on-dark.png" alt="Operon" className="h-10 w-auto object-contain" />
             </div>
             {profile && (
               <div className="flex items-center gap-3 pt-1 border-t border-[#1A2336]">

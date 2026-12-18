@@ -63,11 +63,19 @@ function LoginPage() {
     setView(next);
   };
 
-  const logIn = async (e: React.FormEvent) => {
+  const logIn = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    // Read the fields themselves: browsers can autofill them without telling React.
+    const form = new FormData(e.currentTarget);
+    const mail = String(form.get("email") ?? "").trim();
+    const pass = String(form.get("password") ?? "");
+    if (!mail || !pass) {
+      setError(mail ? "Enter your password." : "Enter your email address.");
+      return;
+    }
     setLoading(true);
     setError(null);
-    const { error } = await auth.signInWithPassword({ email, password });
+    const { error } = await auth.signInWithPassword({ email: mail, password: pass });
     if (error) {
       setError(error.message);
       setLoading(false);
@@ -79,6 +87,10 @@ function LoginPage() {
 
   const requestReset = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!email.trim()) {
+      setError("Enter your email address.");
+      return;
+    }
     setLoading(true);
     setError(null);
     try {
@@ -94,8 +106,8 @@ function LoginPage() {
   const emailInput = (
     <input
       id="email"
+      name="email"
       type="email"
-      required
       autoFocus
       value={email}
       onChange={(e) => setEmail(e.target.value)}
@@ -133,7 +145,7 @@ function LoginPage() {
   if (view === "forgot") {
     return (
       <AuthScreen title="Reset your password">
-        <form onSubmit={requestReset} className="w-full flex flex-col gap-4">
+        <form onSubmit={requestReset} noValidate className="w-full flex flex-col gap-4">
           <p className="text-center text-[15px] text-[#8A8F98]">
             Enter your email and we’ll send you a link to choose a new password.
           </p>
@@ -149,12 +161,12 @@ function LoginPage() {
   }
 
   return (
-    <AuthScreen title="Log in to Operon">
-      <form onSubmit={logIn} className="w-full flex flex-col gap-4">
+    <AuthScreen title="Log in">
+      <form onSubmit={logIn} noValidate className="w-full flex flex-col gap-4">
         {emailInput}
         <PasswordInput
           id="password"
-          required
+          name="password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           autoComplete="current-password"
