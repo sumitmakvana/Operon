@@ -2,11 +2,11 @@
 /**
  * Socket.IO smoke test for a running Operon server (local or behind Nginx).
  *
- *   KC_TOKEN=<keycloak access token> node scripts/realtime-smoke.mjs [--url http://localhost:7050] [--watch 120]
+ *   SMOKE_EMAIL=you@example.com SMOKE_PASSWORD=... node scripts/realtime-smoke.mjs [--url http://localhost:7050] [--watch 120]
  *
- * Get a token from a signed-in browser tab: DevTools > Application > Local
- * Storage > kc_token. Put it in an environment variable; this script never
- * prints it and never accepts it as a command-line argument.
+ * The script signs in like the browser does (POST /api/auth/login, then /api/auth/token) and
+ * uses the short-lived access token it gets. Credentials come from environment variables; the
+ * script never prints the token and never accepts credentials as command-line arguments.
  *
  * Checks (read-only; it only connects and listens):
  *  1. server answers the Socket.IO polling handshake and advertises websocket
@@ -29,7 +29,19 @@ const opt = (name, dflt) => {
 };
 const URL_ = opt("--url", "http://localhost:7050");
 const WATCH = Number(opt("--watch", "0"));
-const TOKEN = process.env.KC_TOKEN || "";
+async function signInForToken() {
+  const email = process.env.SMOKE_EMAIL, password = process.env.SMOKE_PASSWORD;
+  if (!email || !password) return "";
+  const r = await fetch(`${URL_}/api/auth/login`, {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: URL_ },
+    body: JSON.stringify({ email, password }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.access_token) throw new Error(`sign-in failed (HTTP ${r.status})`);
+  return j.access_token;
+}
+const TOKEN = await signInForToken();
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const ts = () => new Date().toISOString().slice(11, 23);
 
@@ -76,10 +88,10 @@ try {
 }
 
 if (!TOKEN) {
-  skipped("valid token connects", "set KC_TOKEN to run the authenticated checks");
-  skipped("WebSocket upgrade", "needs KC_TOKEN");
-  skipped("auth:refresh", "needs KC_TOKEN");
-  skipped("forced reconnect", "needs KC_TOKEN");
+  skipped("valid token connects", "set SMOKE_EMAIL and SMOKE_PASSWORD to run the authenticated checks");
+  skipped("WebSocket upgrade", "needs SMOKE_EMAIL and SMOKE_PASSWORD");
+  skipped("auth:refresh", "needs SMOKE_EMAIL and SMOKE_PASSWORD");
+  skipped("forced reconnect", "needs SMOKE_EMAIL and SMOKE_PASSWORD");
 } else {
   const s = connect(TOKEN, { reconnection: true, reconnectionDelay: 500, reconnectionDelayMax: 2000 });
   const events = [];
@@ -111,7 +123,7 @@ if (!TOKEN) {
       s.io.on("reconnect_attempt", (n) => console.log(`${ts()} reconnect attempt #${n}`));
       s.on("connect", () => console.log(`${ts()} connected (socket ${s.id}, transport ${s.io.engine.transport.name})`));
       s.on("connect_error", (e) => console.log(`${ts()} connect_error: ${e.message}`));
-      s.on("auth:expired", () => console.log(`${ts()} server says token expired — get a fresh KC_TOKEN`));
+      s.on("auth:expired", () => console.log(`${ts()} server says token expired — run the script again to sign in afresh`));
       const end = Date.now() + WATCH * 1000;
       let shown = 0;
       while (Date.now() < end) {

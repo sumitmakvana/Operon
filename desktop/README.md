@@ -63,8 +63,7 @@ Defaults to `http://operon.noesisanalytics.co.in`. Override with:
 - the `OPERON_URL` environment variable, or
 - `{ "url": "https://..." }` in `%APPDATA%\Operon\desktop-settings.json`.
 
-Sign-in (Keycloak) pages stay inside the app window when they are on the same host as Operon (any port).
-If Keycloak is on a different host, set `AUTH_URL` or `"authUrl"` in the same settings file.
+Sign-in is part of Operon itself, so it stays inside the app window.
 
 ### Run locally
 ```bash

@@ -21,19 +21,14 @@ function Read-EnvFile([string]$Path) {
 function New-LanEnvFile {
     $infra = Split-Path $LanDir -Parent
     $localEnv = Join-Path $infra '.env.local-test'
-    $localCompose = Join-Path $infra 'docker-compose.local.yml'
-    if (-not (Test-Path $localEnv) -or -not (Test-Path $localCompose)) {
-        throw "Cannot bootstrap .env.lan: need infra\.env.local-test and infra\docker-compose.local.yml. Copy .env.lan.example to .env.lan and fill it in manually."
+    if (-not (Test-Path $localEnv)) {
+        throw "Cannot bootstrap .env.lan: need infra\.env.local-test. Copy .env.lan.example to .env.lan and fill it in manually."
     }
     $src = Read-EnvFile $localEnv
-    $jwks = $null
-    foreach ($line in Get-Content -LiteralPath $localCompose) {
-        if ($line -match "^\s*PGRST_JWT_SECRET:\s*'(.*)'\s*$") { $jwks = $Matches[1]; break }
-    }
-    if (-not $jwks) { throw "PGRST_JWT_SECRET not found in infra\docker-compose.local.yml; set it in .env.lan manually." }
-    $fill = @{ PGRST_JWT_SECRET = "'$jwks'" }
+    if (-not $src['PGRST_JWT_SECRET']) { throw "PGRST_JWT_SECRET not found in infra\.env.local-test; run: node scripts/auth/generate-keys.mjs infra/.env.local-test" }
+    $fill = @{ PGRST_JWT_SECRET = "'$($src['PGRST_JWT_SECRET'])'" }
     foreach ($k in 'POSTGRES_USER', 'POSTGRES_PASSWORD', 'POSTGRES_DB', 'VITE_SUPABASE_PUBLISHABLE_KEY',
-                   'SUPABASE_SERVICE_ROLE_KEY', 'KEYCLOAK_ADMIN', 'KEYCLOAK_ADMIN_PASSWORD', 'CRON_SECRET') {
+                   'SUPABASE_SERVICE_ROLE_KEY', 'AUTH_JWT_PRIVATE_KEY', 'CRON_SECRET') {
         if ($src.ContainsKey($k)) { $fill[$k] = $src[$k] }
     }
     $out = foreach ($line in Get-Content -LiteralPath (Join-Path $LanDir '.env.lan.example')) {
@@ -60,9 +55,7 @@ function Get-LanIp {
 function Get-LanConfig {
     if (-not (Test-Path $EnvFile)) { New-LanEnvFile }
     $cfg = Read-EnvFile $EnvFile
-    foreach ($k in 'APP_PORT', 'API_PORT', 'AUTH_PORT') { if (-not $cfg[$k]) { throw "$k is not set in .env.lan" } }
-    if ($cfg.APP_PORT -notmatch '7050') { throw "APP_PORT must contain '7050' (browser derives the Keycloak URL by replacing 7050 -> 7052)." }
-    if ($cfg.AUTH_PORT -ne $cfg.APP_PORT.Replace('7050', '7052')) { throw "AUTH_PORT must be APP_PORT with 7050 replaced by 7052 (e.g. 17050 -> 17052)." }
+    foreach ($k in 'APP_PORT', 'API_PORT') { if (-not $cfg[$k]) { throw "$k is not set in .env.lan" } }
     if (-not $cfg.LAN_IP) { $cfg.LAN_IP = Get-LanIp }
     if (-not $cfg.LAN_IP -or $cfg.LAN_IP -notmatch '^\d{1,3}(\.\d{1,3}){3}$') {
         throw "Could not detect the LAN IP. Set LAN_IP=<your Wi-Fi IPv4> in .env.lan."
@@ -88,7 +81,7 @@ function Invoke-PgScalar([string]$Sql) {
 
 function Set-LanProcessEnv($cfg) {
     $env:LAN_IP = $cfg.LAN_IP
-    $env:APP_PORT = $cfg.APP_PORT; $env:API_PORT = $cfg.API_PORT; $env:AUTH_PORT = $cfg.AUTH_PORT
+    $env:APP_PORT = $cfg.APP_PORT; $env:API_PORT = $cfg.API_PORT
 }
 
 $script:FirewallRuleName = 'Operon LAN'

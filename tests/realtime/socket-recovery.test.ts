@@ -108,7 +108,7 @@ beforeEach(async () => {
   vi.useFakeTimers();
   vi.resetModules();
   fake = new FakeSocket();
-  window.localStorage.setItem("kc_token", "tok");
+  (await import("@/integrations/backend/access-token")).setAccessToken("tok", 900);
   // Initial state only: dispatching the event here would trigger unrelated listeners in the jsdom setup.
   Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
   vi.runOnlyPendingTimers(); // jsdom schedules a timer for localStorage writes; clear it so counts are exact

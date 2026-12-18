@@ -53,7 +53,7 @@ GRANT anon, authenticated, service_role TO authenticator;
 GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
 GRANT USAGE ON SCHEMA auth   TO anon, authenticated, service_role;
 
--- Helper to automatically provision profile and roles for Keycloak users upon login
+-- Helper to automatically provision profile and roles for new users
 CREATE OR REPLACE FUNCTION public.ensure_user_profile(user_id uuid, user_email text, user_name text)
 RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
 DECLARE
@@ -82,7 +82,7 @@ BEGIN
 END;
 $$;
 
--- Create Keycloak-matching DB roles for PostgREST dynamic claim-to-role switching
+-- Create the DB roles for PostgREST dynamic claim-to-role switching
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'admin') THEN

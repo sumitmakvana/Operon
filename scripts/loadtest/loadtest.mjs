@@ -6,16 +6,16 @@
  *   set -a; . scripts/loadtest/.env.loadtest; set +a
  *   DURATION_MIN=480 OUT=scripts/loadtest/out/run1 node scripts/loadtest/loadtest.mjs
  *
- * Every request/response made by the page (app, PostgREST, Keycloak) is
+ * Every request/response made by the page (app, PostgREST) is
  * written to OUT/requests.jsonl with timing + byte sizes; WebSocket frames
  * are counted per user in OUT/ws.json (written periodically).
  */
 import { chromium } from "playwright-core";
 import fs from "node:fs";
+import { signIn, sessionCookie } from "./auth.mjs";
 import path from "node:path";
 
 const APP = process.env.APP_URL || "http://localhost:7050";
-const KC = "http://localhost:7052/realms/lovable/protocol/openid-connect/token";
 const DURATION_MS = Number(process.env.DURATION_MIN || 480) * 60_000;
 const THINK = Number(process.env.THINK_SCALE || 1); // <1 = faster (smoke runs)
 const OUT = process.env.OUT || "scripts/loadtest/out/run";
@@ -41,16 +41,13 @@ const log = (u, msg, extra = {}) => events.write(JSON.stringify({ t: Date.now(),
 const endAt = Date.now() + DURATION_MS;
 
 async function login(u) {
-  const r = await fetch(KC, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "password", client_id: "execution-os", username: u.email, password: PASSWORD }) });
-  const j = await r.json();
-  if (!j.access_token) throw new Error(`login failed for ${u.n}: ${j.error_description}`);
-  return j;
+  return signIn(u.email, PASSWORD);
 }
 
 const kind = (url) => {
   const x = new URL(url);
   if (x.port === "7051") return "api";
-  if (x.port === "7052") return "auth";
+  if (x.pathname.startsWith("/api/auth")) return "auth";
   if (x.pathname.startsWith("/socket.io")) return "socketio-poll";
   if (x.pathname.startsWith("/app-storage")) return "files";
   return x.port === "7050" ? "app" : "other";
@@ -60,7 +57,7 @@ async function session(u, browser) {
   const tok = await login(u);
   const next = process.env.SEED ? rng(Number(process.env.SEED) + [...u.n].reduce((a, c) => a + c.charCodeAt(0) * 31, 0)) : Math.random;
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await ctx.addInitScript(({ a, r }) => { try { if (!localStorage.getItem("kc_token")) { localStorage.setItem("kc_token", a); localStorage.setItem("kc_refresh_token", r); } } catch {} }, { a: tok.access_token, r: tok.refresh_token });
+  await ctx.addCookies([sessionCookie(tok.session)]);
   const page = await ctx.newPage();
   ws[u.n] = { opened: 0, framesIn: 0, framesOut: 0, bytesIn: 0, bytesOut: 0, closed: 0 };
   const start = new Map();

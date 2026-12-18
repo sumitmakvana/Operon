@@ -9,6 +9,11 @@ interface SendEmailOptions {
     filename: string;
     content: string; // base64 string content
   }>;
+  /**
+   * Mail the recipient just asked for (password reset, invite). Skips the spam throttles, which drop a
+   * message yet report success, and reports a blocklisted address as a failure.
+   */
+  transactional?: boolean;
 }
 
 // In-memory token cache to avoid acquiring a new token on every send
@@ -172,6 +177,7 @@ export async function sendEodEmail(
     }
     options = { ...options, to: kept };
     if (options.to.length === 0) {
+      if (options.transactional) return { success: false, error: "Recipient is in EMAIL_BLOCKLIST" };
       return { success: true, messageId: `suppressed-blocklisted-recipient-${Date.now()}` };
     }
   }
@@ -213,7 +219,7 @@ export async function sendEodEmail(
   while (globalSentTimestamps.length > 0 && now - globalSentTimestamps[0] > 60000) {
     globalSentTimestamps.shift();
   }
-  if (globalSentTimestamps.length >= 25) {
+  if (!options.transactional && globalSentTimestamps.length >= 25) {
     opsLog("ERROR", "EMAIL", "RATE_LIMITED", { scope: "global", limit: "25/min", subject });
     console.error(
       `[EmailDispatcher] CRITICAL SAFETY TRIGGERED: Global email burst rate limit (25 emails/min) exceeded! Suppressing email to prevent mass spam storm.`,
@@ -225,7 +231,7 @@ export async function sendEodEmail(
   }
 
   // 3. Per-Recipient Short-Term Rate Limiter: Minimum 10 seconds between emails to the same recipient
-  for (const email of normalizedRecipients) {
+  for (const email of options.transactional ? [] : normalizedRecipients) {
     const lastSent = recipientLastSentMap.get(email);
     if (lastSent && now - lastSent < 10000) {
       opsLog("WARN", "EMAIL", "RATE_LIMITED", { scope: "recipient", to: email, sinceLastMs: now - lastSent, limit: "10s" });
@@ -237,13 +243,14 @@ export async function sendEodEmail(
   // 4. Global Exact Subject & Recipient Deduplication Guard (60-second window)
   const dedupeKey = `${normalizedRecipients.join(",")}_${subject}`;
   const lastSentTime = globalEmailDedupeCache.get(dedupeKey);
-  if (lastSentTime && now - lastSentTime < 60000) {
+  if (!options.transactional && lastSentTime && now - lastSentTime < 60000) {
     opsLog("INFO", "EMAIL", "SUPPRESSED", { reason: "duplicate_60s", to, subject });
     console.log(`[EmailDispatcher] Suppressing duplicate email send within 60s: ${dedupeKey}`);
     return { success: true, messageId: `suppressed-duplicate-${now}` };
   }
 
   const recordSuccessMarkers = () => {
+    if (options.transactional) return; // must not use up the budget of normal notifications
     globalEmailDedupeCache.set(dedupeKey, now);
     globalSentTimestamps.push(now);
     for (const email of normalizedRecipients) {

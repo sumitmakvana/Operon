@@ -10,7 +10,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
-import { Search, Trash2, RefreshCw, Megaphone, Calendar, UserX, UserCheck, ArrowRightLeft } from "lucide-react";
+import { Search, Trash2, RefreshCw, Megaphone, Calendar, UserX, UserCheck, ArrowRightLeft, UserPlus, MoreHorizontal, KeyRound, LogOut, Copy } from "lucide-react";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -23,7 +26,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import type { AppRole, Profile } from "@/lib/types";
 import { toast } from "sonner";
-import { deleteUser, updateUserAdminSettings } from "@/lib/admin-actions";
+import { deleteUser, updateUserAdminSettings, inviteUser, sendUserLink, signOutUserEverywhere } from "@/lib/admin-actions";
 import { todayISO } from "@/lib/format";
 import { assignable, invalidatePeople } from "@/lib/people";
 import { fetchAllAnnouncements, createAnnouncement, deleteAnnouncement } from "@/services/announcements.functions";
@@ -38,6 +41,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
   },
   component: AdminPage,
 });
+
+const EMPTY_INVITE = { name: "", email: "", role: "member" as AppRole, managerId: null as string | null };
 
 function AdminPage() {
   const { user } = useAuth();
@@ -82,6 +87,17 @@ function AdminPage() {
   const [editedManagers, setEditedManagers] = useState<Record<string, string | null>>({});
   const [editedRoles, setEditedRoles] = useState<Record<string, AppRole>>({});
 
+  // Add user: the form, and the one-time link shown when the email could not be sent.
+  const [inviteOpen, setInviteOpen] = useState(false);
+  const [inviteForm, setInviteForm] = useState(EMPTY_INVITE);
+  const [inviting, setInviting] = useState(false);
+  const [manualLink, setManualLink] = useState<{ who: string; link: string } | null>(null);
+  const [userToSignOut, setUserToSignOut] = useState<Profile | null>(null);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const inviteUserFn = useServerFn(inviteUser);
+  const sendUserLinkFn = useServerFn(sendUserLink);
+  const signOutUserFn = useServerFn(signOutUserEverywhere);
   const deleteUserFn = useServerFn(deleteUser);
   const updateUserAdminSettingsFn = useServerFn(updateUserAdminSettings);
   const fetchAllAnnouncementsFn = useServerFn(fetchAllAnnouncements);
@@ -164,6 +180,58 @@ function AdminPage() {
       toast.error((e as Error).message || "Failed to save changes");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleInvite = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setInviting(true);
+    try {
+      const res = await inviteUserFn({
+        data: {
+          email: inviteForm.email,
+          displayName: inviteForm.name,
+          role: inviteForm.role,
+          managerId: inviteForm.managerId,
+        },
+      });
+      invalidatePeople();
+      setInviteOpen(false);
+      setInviteForm(EMPTY_INVITE);
+      if (res.emailSent) toast.success(`Invitation sent to ${inviteForm.email.trim()}.`);
+      else setManualLink({ who: inviteForm.email.trim(), link: res.link });
+      load();
+    } catch (err) {
+      toast.error((err as Error).message || "Failed to add user");
+    } finally {
+      setInviting(false);
+    }
+  };
+
+  const handleSendLink = async (p: Profile) => {
+    try {
+      const res = await sendUserLinkFn({ data: p.id });
+      if (res.emailSent) {
+        toast.success(`${res.kind === "invite" ? "Invitation" : "Password reset link"} sent to ${res.email}.`);
+      } else {
+        setManualLink({ who: res.email, link: res.link });
+      }
+    } catch (err) {
+      toast.error((err as Error).message || "Failed to send the link");
+    }
+  };
+
+  const handleSignOutEverywhere = async () => {
+    if (!userToSignOut) return;
+    setSigningOut(true);
+    try {
+      await signOutUserFn({ data: userToSignOut.id });
+      toast.success(`"${userToSignOut.display_name}" has been signed out on all devices.`);
+      setUserToSignOut(null);
+    } catch (err) {
+      toast.error((err as Error).message || "Failed to sign the user out");
+    } finally {
+      setSigningOut(false);
     }
   };
 
@@ -329,20 +397,26 @@ function AdminPage() {
         </TabsList>
 
         <TabsContent value="users" className="space-y-4 mt-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search users by name or email..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 bg-background/50 border-border/80 focus-visible:ring-1"
-            />
+          <div className="flex gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Search users by name or email..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 bg-background/50 border-border/80 focus-visible:ring-1"
+              />
+            </div>
+            <Button size="sm" className="h-9 gap-1.5 cursor-pointer" onClick={() => setInviteOpen(true)}>
+              <UserPlus className="h-4 w-4" />
+              Add user
+            </Button>
           </div>
 
           <Card className="p-4 border-border/50 bg-card/60 backdrop-blur-sm shadow-md">
             {/* Table Header */}
             {filteredProfiles.length > 0 && (
-              <div className="hidden md:grid grid-cols-[1fr_200px_160px_150px] gap-4 px-3 py-2 border-b border-border/60 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+              <div className="hidden md:grid grid-cols-[1fr_200px_160px_190px] gap-4 px-3 py-2 border-b border-border/60 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                 <div>User / Email</div>
                 <div>Manager</div>
                 <div>Role</div>
@@ -363,7 +437,7 @@ function AdminPage() {
                                       (editedRoles[p.id] !== undefined && editedRoles[p.id] !== (rolesMap[p.id] ?? "member"));
 
                   return (
-                    <div key={p.id} className={`${p.is_active === false ? "opacity-60 " : ""}grid grid-cols-1 md:grid-cols-[1fr_200px_160px_150px] items-center gap-2 md:gap-4 py-3 border-b border-border/40 last:border-0 last:pb-0`}>
+                    <div key={p.id} className={`${p.is_active === false ? "opacity-60 " : ""}grid grid-cols-1 md:grid-cols-[1fr_200px_160px_190px] items-center gap-2 md:gap-4 py-3 border-b border-border/40 last:border-0 last:pb-0`}>
                       {/* User/Email Column */}
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 min-w-0">
@@ -453,6 +527,33 @@ function AdminPage() {
                           </Button>
                         )}
                         {p.id !== user?.id && (
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                title="More actions"
+                                aria-label={`More actions for ${p.display_name}`}
+                                className="h-8 w-8 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors cursor-pointer"
+                              >
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              {p.is_active !== false && (
+                                <DropdownMenuItem className="cursor-pointer" onClick={() => handleSendLink(p)}>
+                                  <KeyRound className="mr-2 h-4 w-4" />
+                                  Send password setup link
+                                </DropdownMenuItem>
+                              )}
+                              <DropdownMenuItem className="cursor-pointer" onClick={() => setUserToSignOut(p)}>
+                                <LogOut className="mr-2 h-4 w-4" />
+                                Sign out on all devices
+                              </DropdownMenuItem>
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        )}
+                        {p.id !== user?.id && (
                           <Button
                             variant="ghost"
                             size="icon"
@@ -471,7 +572,7 @@ function AdminPage() {
             </div>
           </Card>
 
-          <p className="text-xs text-muted-foreground">Tip: new users self-signup from the login page. The first user automatically becomes admin.</p>
+          <p className="text-xs text-muted-foreground">Tip: use "Add user" to invite people. They get an email to choose their own password.</p>
         </TabsContent>
 
         <TabsContent value="announcements" className="space-y-6 mt-4">
@@ -708,7 +809,7 @@ function AdminPage() {
               ) : userToToggle?.is_active === false ? (
                 <>
                   <strong>{userToToggle?.display_name}</strong> ({userToToggle?.email}) will be able to sign in again
-                  and will receive emails and notifications. If they were also disabled in Keycloak, enable them there too.
+                  and will receive emails and notifications.
                 </>
               ) : (
                 <>
@@ -833,6 +934,123 @@ function AdminPage() {
               className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
             >
               {deleting ? "Deleting..." : "Yes, Delete User"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Dialog open={inviteOpen} onOpenChange={(open) => !inviting && setInviteOpen(open)}>
+        <DialogContent className="sm:max-w-md">
+          <form onSubmit={handleInvite} className="space-y-4">
+            <DialogHeader>
+              <DialogTitle>Add user</DialogTitle>
+              <DialogDescription>
+                We email them a link to choose a password. The link works once and expires in 7 days.
+              </DialogDescription>
+            </DialogHeader>
+            <div className="space-y-1.5">
+              <Label htmlFor="invite-name" className="text-xs font-medium">Name</Label>
+              <Input
+                id="invite-name"
+                required
+                maxLength={100}
+                autoComplete="off"
+                value={inviteForm.name}
+                onChange={(e) => setInviteForm({ ...inviteForm, name: e.target.value })}
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="invite-email" className="text-xs font-medium">Email</Label>
+              <Input
+                id="invite-email"
+                type="email"
+                required
+                autoComplete="off"
+                value={inviteForm.email}
+                onChange={(e) => setInviteForm({ ...inviteForm, email: e.target.value })}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium">Role</Label>
+                <Select value={inviteForm.role} onValueChange={(v) => setInviteForm({ ...inviteForm, role: v as AppRole })}>
+                  <SelectTrigger aria-label="Role"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="member">Member</SelectItem>
+                    <SelectItem value="manager">Manager</SelectItem>
+                    <SelectItem value="admin">Admin</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-medium">Manager</Label>
+                <Select
+                  value={inviteForm.managerId ?? "__none"}
+                  onValueChange={(v) => setInviteForm({ ...inviteForm, managerId: v === "__none" ? null : v })}
+                >
+                  <SelectTrigger aria-label="Manager"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="__none">No Manager</SelectItem>
+                    {assignable(profiles).map((m) => (
+                      <SelectItem key={m.id} value={m.id}>{m.display_name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" disabled={inviting} onClick={() => setInviteOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={inviting}>{inviting ? "Adding…" : "Add and send invite"}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!manualLink} onOpenChange={(open) => !open && setManualLink(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Email could not be sent</DialogTitle>
+            <DialogDescription>
+              Send this link to <strong>{manualLink?.who}</strong> yourself. It works once and is the only way
+              to set their password, so don’t post it anywhere public.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex gap-2">
+            <Input readOnly aria-label="Password setup link" value={manualLink?.link ?? ""} onFocus={(e) => e.currentTarget.select()} className="font-mono text-xs" />
+            <Button
+              type="button"
+              variant="outline"
+              size="icon"
+              aria-label="Copy link"
+              className="shrink-0"
+              onClick={() =>
+                navigator.clipboard.writeText(manualLink?.link ?? "").then(
+                  () => toast.success("Link copied."),
+                  () => toast.error("Could not copy. Select the link and copy it."),
+                )
+              }
+            >
+              <Copy className="h-4 w-4" />
+            </Button>
+          </div>
+          <DialogFooter>
+            <Button type="button" onClick={() => setManualLink(null)}>Done</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={!!userToSignOut} onOpenChange={(open) => !open && setUserToSignOut(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Sign out on all devices?</AlertDialogTitle>
+            <AlertDialogDescription>
+              <strong>{userToSignOut?.display_name}</strong> will be signed out everywhere. Their password stays the same, and they can sign in again straight away. They stay signed in on a device for up to 15 minutes unless they use the app in that time.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={signingOut}>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={(e) => { e.preventDefault(); handleSignOutEverywhere(); }} disabled={signingOut}>
+              {signingOut ? "Signing out…" : "Sign out"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

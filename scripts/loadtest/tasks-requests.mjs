@@ -2,14 +2,14 @@
 /** Lists every REST request the Tasks page sends for one manager (method, resource, status, bytes) on a cold load. */
 import { chromium } from "playwright-core";
 import fs from "node:fs";
+import { signIn, sessionCookie } from "./auth.mjs";
 const APP = process.env.APP_URL || "http://localhost:7050";
-const KC = "http://localhost:7052/realms/lovable/protocol/openid-connect/token";
 const users = JSON.parse(fs.readFileSync("scripts/loadtest/users.local.json", "utf8"));
 const u = users.find((x) => x.role === (process.env.ROLE || "manager"));
-const tok = await (await fetch(KC, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "password", client_id: "execution-os", username: u.email, password: process.env.LT_PASSWORD }) })).json();
+const tok = await signIn(u.email, process.env.LT_PASSWORD);
 const browser = await chromium.launch({ channel: "msedge", headless: true });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-await ctx.addInitScript(({ a, r }) => { try { localStorage.setItem("kc_token", a); localStorage.setItem("kc_refresh_token", r); } catch {} }, { a: tok.access_token, r: tok.refresh_token });
+await ctx.addCookies([sessionCookie(tok.session)]);
 const page = await ctx.newPage();
 const rows = [];
 page.on("requestfinished", async (rq) => {

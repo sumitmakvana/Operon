@@ -633,3 +633,41 @@ export function getUnstartedTasksNudgeHtml(userId: string, tasks: Task[], origin
     origin,
   });
 }
+
+const escapeHtml = (v: string) =>
+  v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+
+/** Email with a single-use link to choose a password (forgotten password or new account). */
+export function getAuthLinkHtml(opts: {
+  kind: "reset" | "invite";
+  name: string;
+  link: string;
+  origin: string;
+}): string {
+  const reset = opts.kind === "reset";
+  const link = escapeHtml(opts.link);
+  return getEmailLayout({
+    title: reset ? "Reset your Operon password" : "Set up your Operon account",
+    heroIcon: "🔑",
+    heroTitle: reset ? "Reset your password" : "Welcome to Operon",
+    heroSubtitle: reset ? "Choose a new password for your account" : "Choose a password to get started",
+    cardContentHtml: `
+    <div style="font-size: 14px; color: #475569; line-height: 1.6; margin-bottom: 20px;">
+      Hi ${escapeHtml(opts.name)},<br><br>
+      ${reset
+        ? "We received a request to reset your password. This link works once and expires in 1 hour."
+        : "An Operon account was created for you. This link works once and expires in 7 days."}
+    </div>
+    <div style="text-align: center; margin-bottom: 20px;">
+      <a href="${link}" class="btn-blue" style="padding: 10px 28px; font-size: 14px; text-decoration: none; border-radius: 6px; display: inline-block;">${reset ? "Reset password" : "Set password"}</a>
+    </div>
+    <div style="font-size: 12px; color: #64748b; line-height: 1.5; word-break: break-all;">
+      If the button doesn't work, open this link:<br>${link}
+    </div>
+    ${reset
+      ? `<div style="font-size: 12px; color: #64748b; margin-top: 16px;">If you didn't ask for this, you can ignore this email. Your password stays the same.</div>`
+      : ""}
+  `,
+    origin: opts.origin,
+  });
+}

@@ -1,6 +1,6 @@
 // @vitest-environment node
 // Real socket.io client singleton <-> real realtime.server, with only the
-// Keycloak verification, Postgres and the Keycloak auth module mocked.
+// token verification, Postgres and the auth module mocked.
 import { createServer, type Server as HttpServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
@@ -24,7 +24,8 @@ vi.mock("@/integrations/postgres/client.server", () => ({
   }),
 }));
 
-// Controllable stand-in for the Keycloak auth module.
+vi.mock("@/integrations/backend/access-token", () => ({ getAccessToken: () => store.token ?? null }));
+// Controllable stand-in for the auth module.
 const authListeners = new Set<(e: string, s: unknown) => void>();
 vi.mock("@/integrations/backend/auth", () => ({
   auth: {
@@ -83,7 +84,7 @@ beforeEach(async () => {
 
 describe("frontend socket client", () => {
   it("connects with the stored token and receives user events", async () => {
-    store.kc_token = `alice:${inSeconds(60)}`;
+    store.token = `alice:${inSeconds(60)}`;
     const got: unknown[] = [];
     rt.onRealtime("notification:new", (p) => got.push(p));
     rt.startRealtime();
@@ -100,24 +101,24 @@ describe("frontend socket client", () => {
     rt.startRealtime();
     await wait(300);
     expect(rt.isRealtimeConnected()).toBe(false);
-    store.kc_token = `alice:${inSeconds(60)}`;
+    store.token = `alice:${inSeconds(60)}`;
     fireAuth("SIGNED_IN");
     await until(() => rt.isRealtimeConnected());
     rt.stopRealtime();
   });
 
   it("retries after an unauthorized rejection and succeeds once the token is refreshed", async () => {
-    store.kc_token = `bad:${inSeconds(60)}`;
+    store.token = `bad:${inSeconds(60)}`;
     rt.startRealtime();
     await wait(500);
     expect(rt.isRealtimeConnected()).toBe(false);
-    store.kc_token = `alice:${inSeconds(60)}`; // Keycloak refreshed it
+    store.token = `alice:${inSeconds(60)}`; // renewed
     await until(() => rt.isRealtimeConnected(), 8000); // 2s backoff retry
     rt.stopRealtime();
   }, 15000);
 
   it("retries with backoff after the server refuses with 'unavailable' (roles unreadable), then connects", async () => {
-    store.kc_token = `alice:${inSeconds(60)}`;
+    store.token = `alice:${inSeconds(60)}`;
     dbState.fail = true;
     rt.startRealtime();
     await wait(600);
@@ -128,7 +129,7 @@ describe("frontend socket client", () => {
   }, 15000);
 
   it("SIGNED_OUT / stopRealtime disconnects and stops receiving", async () => {
-    store.kc_token = `alice:${inSeconds(60)}`;
+    store.token = `alice:${inSeconds(60)}`;
     const got: unknown[] = [];
     rt.onRealtime("notification:new", (p) => got.push(p));
     rt.startRealtime();
@@ -142,10 +143,10 @@ describe("frontend socket client", () => {
   });
 
   it("TOKEN_REFRESHED keeps a short-lived token's socket alive past the old expiry", async () => {
-    store.kc_token = `alice:${inSeconds(2)}`;
+    store.token = `alice:${inSeconds(2)}`;
     rt.startRealtime();
     await until(() => rt.isRealtimeConnected());
-    store.kc_token = `alice:${inSeconds(60)}`;
+    store.token = `alice:${inSeconds(60)}`;
     fireAuth("TOKEN_REFRESHED");
     await wait(3000); // beyond the original 2s expiry
     expect(rt.isRealtimeConnected()).toBe(true);
@@ -153,12 +154,12 @@ describe("frontend socket client", () => {
   }, 10000);
 
   it("reconnects automatically after the server drops it for an expired token", async () => {
-    store.kc_token = `alice:${inSeconds(2)}`;
+    store.token = `alice:${inSeconds(2)}`;
     let connects = 0;
     rt.onRealtimeConnect(() => connects++);
     rt.startRealtime();
     await until(() => rt.isRealtimeConnected());
-    store.kc_token = `alice:${inSeconds(60)}`; // refreshed, but no refresh event sent
+    store.token = `alice:${inSeconds(60)}`; // refreshed, but no refresh event sent
     await until(() => !rt.isRealtimeConnected(), 5000); // server expiry drop
     await until(() => rt.isRealtimeConnected(), 8000); // backoff reconnect with new token
     expect(connects).toBeGreaterThanOrEqual(2);
@@ -166,7 +167,7 @@ describe("frontend socket client", () => {
   }, 20000);
 
   it("reports isReconnect=true only after the first connect", async () => {
-    store.kc_token = `alice:${inSeconds(60)}`;
+    store.token = `alice:${inSeconds(60)}`;
     const flags: boolean[] = [];
     rt.onRealtimeConnect((r) => flags.push(r));
     rt.startRealtime();
@@ -176,7 +177,7 @@ describe("frontend socket client", () => {
   });
 
   it("unsubscribing a listener stops delivery", async () => {
-    store.kc_token = `alice:${inSeconds(60)}`;
+    store.token = `alice:${inSeconds(60)}`;
     const got: unknown[] = [];
     const off = rt.onRealtime("notification:new", (p) => got.push(p));
     rt.startRealtime();
@@ -192,7 +193,7 @@ describe("frontend socket client", () => {
 describe("missed-update recovery (real server <-> real client)", () => {
   type Info = { full: boolean; tables: string[]; reason: string };
   const connectAlice = async () => {
-    store.kc_token = `alice:${inSeconds(120)}`;
+    store.token = `alice:${inSeconds(120)}`;
     const infos: Info[] = [];
     rt.onRealtimeResync((i) => infos.push(i));
     rt.startRealtime();
@@ -262,13 +263,13 @@ describe("missed-update recovery (real server <-> real client)", () => {
   });
 
   it("when the socket could not connect at first, the first successful connect resyncs fully", async () => {
-    store.kc_token = `bad:${inSeconds(120)}`;
+    store.token = `bad:${inSeconds(120)}`;
     const infos: Info[] = [];
     rt.onRealtimeResync((i) => infos.push(i));
     rt.startRealtime();
     await wait(500);
     expect(rt.isRealtimeConnected()).toBe(false);
-    store.kc_token = `alice:${inSeconds(120)}`;
+    store.token = `alice:${inSeconds(120)}`;
     await until(() => rt.isRealtimeConnected(), 8000);
     await until(() => infos.length > 0);
     expect(infos[0].full).toBe(true);
@@ -276,11 +277,11 @@ describe("missed-update recovery (real server <-> real client)", () => {
   });
 
   it("the browser's 'online' event reconnects right away, well before the 2s retry backoff", async () => {
-    store.kc_token = `bad:${inSeconds(120)}`;
+    store.token = `bad:${inSeconds(120)}`;
     rt.startRealtime();
     await wait(500);
     expect(rt.isRealtimeConnected()).toBe(false);
-    store.kc_token = `alice:${inSeconds(120)}`;
+    store.token = `alice:${inSeconds(120)}`;
     const t0 = Date.now();
     fireWindow("online");
     await until(() => rt.isRealtimeConnected(), 3000);

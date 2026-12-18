@@ -1,5 +1,5 @@
 -- LAN stack: roles that the restored dump's GRANTs and PostgREST expect.
--- Schemas/functions (auth.*, keycloak, public.*) come from the restored dump itself.
+-- Schemas/functions (auth.*, public.*) come from the restored dump itself.
 -- PostgREST connects as POSTGRES_USER, so no role here has a login password.
 DO $$ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='anon') THEN CREATE ROLE anon NOLOGIN NOINHERIT; END IF;

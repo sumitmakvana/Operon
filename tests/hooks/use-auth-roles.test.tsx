@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, render } from "@testing-library/react";
 import { createElement } from "react";
 
-// Controllable stand-in for the Keycloak auth wrapper.
+// Controllable stand-in for the auth module.
 type Listener = (event: string, session: unknown) => void;
 const listeners = new Set<Listener>();
 let currentSession: unknown = null;
-// The real Keycloak wrapper calls every NEW subscriber right away with the current session
+// The real module calls every NEW subscriber right away with the current session
 // ("initial session"). Tests flip this on to reproduce that.
 let immediateSignedIn = false;
 const sessionFor = (id: string | null) =>

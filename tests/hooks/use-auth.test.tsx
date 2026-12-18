@@ -1,11 +1,23 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { mockSupabase } from "../mocks/supabase";
-import { useAuth, signOut } from "@/hooks/use-auth";
+
+// useAuth takes its session from the app's own auth module.
+vi.mock("@/integrations/backend/auth", () => ({
+  auth: {
+    onAuthStateChange: (...a: unknown[]) => (mockSupabase.auth.onAuthStateChange as any)(...a),
+    getSession: () => (mockSupabase.auth.getSession as any)(),
+    signOut: () => (mockSupabase.auth.signOut as any)(),
+  },
+}));
+
+import { invalidateRoles, useAuth, signOut } from "@/hooks/use-auth";
 
 describe("useAuth", () => {
   beforeEach(() => {
     mockSupabase.reset();
+    mockSupabase.auth.getUser = vi.fn(async () => ({ data: { user: { id: "u1" } } })) as never; // getMyRoles
+    invalidateRoles(); // roles are cached across tests otherwise
     mockSupabase.auth.onAuthStateChange = vi.fn((cb: (e: string, s: unknown) => void) => {
       // immediately push a session
       setTimeout(() => cb("SIGNED_IN", { user: { id: "u1" } }), 0);

@@ -12,10 +12,10 @@
  */
 import { chromium } from "playwright-core";
 import fs from "node:fs";
+import { signIn, sessionCookie } from "./auth.mjs";
 import path from "node:path";
 
 const APP = process.env.APP_URL || "http://localhost:7050";
-const KC = "http://localhost:7052/realms/lovable/protocol/openid-connect/token";
 const OUT = process.env.OUT || "scripts/loadtest/out/wd";
 const SCALE = Number(process.env.TIME_SCALE || 1);
 const users = JSON.parse(fs.readFileSync("scripts/loadtest/users.local.json", "utf8"));
@@ -34,23 +34,20 @@ const at = async (sec) => { const due = T0 + sec * 1000 * SCALE; if (due > Date.
 const kind = (url) => {
   const x = new URL(url);
   if (x.port === "7051") return "api";
-  if (x.port === "7052") return "auth";
+  if (x.pathname.startsWith("/api/auth")) return "auth";
   if (x.pathname.startsWith("/socket.io")) return "socketio-poll";
   if (x.pathname.startsWith("/_serverFn")) return "serverfn";
   return x.port === "7050" ? "app" : "other";
 };
 
 async function login(u) {
-  const r = await fetch(KC, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ grant_type: "password", client_id: "execution-os", username: u.email, password: process.env.LT_PASSWORD }) });
-  const j = await r.json();
-  if (!j.access_token) throw new Error(`login failed for ${u.n}: ${j.error_description}`);
-  return j;
+  return signIn(u.email, process.env.LT_PASSWORD);
 }
 
 async function open(browser, u) {
   const tok = await login(u);
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await ctx.addInitScript(({ a, r }) => { try { if (!localStorage.getItem("kc_token")) { localStorage.setItem("kc_token", a); localStorage.setItem("kc_refresh_token", r); } } catch {} }, { a: tok.access_token, r: tok.refresh_token });
+  await ctx.addCookies([sessionCookie(tok.session)]);
   const page = await ctx.newPage();
   const s = { u, page, ctx, step: "login" };
   ws[u.n] = { opened: 0, framesIn: 0, framesOut: 0, bytesIn: 0, bytesOut: 0 };

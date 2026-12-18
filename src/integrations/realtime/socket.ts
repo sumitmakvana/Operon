@@ -2,7 +2,7 @@
  * Singleton Socket.IO client (browser only).
  *
  * Connects to the same origin on `/socket.io` and authenticates with the
- * Keycloak access token stored in localStorage as `kc_token`.
+ * current access token (src/integrations/backend/access-token.ts).
  *
  * Lifecycle
  *  - startRealtime(): connect, and follow auth events (SIGNED_IN connects,
@@ -30,6 +30,7 @@
  */
 import { io, type Socket } from "socket.io-client";
 import { auth } from "@/integrations/backend/auth";
+import { getAccessToken } from "@/integrations/backend/access-token";
 
 const isBrowser = typeof window !== "undefined";
 
@@ -165,11 +166,7 @@ export function onRealtimeSafetyRefresh(handler: () => void): () => void {
 }
 
 function readToken(): string | null {
-  try {
-    return window.localStorage.getItem("kc_token");
-  } catch {
-    return null;
-  }
+  return getAccessToken();
 }
 
 function clearRetry() {
@@ -271,7 +268,7 @@ function connectIfPossible() {
   s.connect();
 }
 
-/** Re-authenticate the live socket after Keycloak refreshed the token. */
+/** Re-authenticate the live socket after the access token was renewed. */
 function sendRefreshedToken() {
   const token = readToken();
   if (!socket || !socket.connected || !token) return;

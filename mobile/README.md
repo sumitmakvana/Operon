@@ -1,7 +1,7 @@
 # Operon Android app (Capacitor)
 
 A thin native shell, like `desktop/` (Electron): it loads the hosted Operon web app
-(`server.url` in `capacitor.config.json`), so the UI, APIs, Keycloak login and database are
+(`server.url` in `capacitor.config.json`), so the UI, APIs, sign-in and database are
 exactly the web app's. Native-only behaviour lives in `src/lib/native-bridge.ts` and
 `src/hooks/use-native-app.ts` and is a no-op in browsers/Electron.
 

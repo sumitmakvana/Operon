@@ -7,7 +7,6 @@ $cfg = Get-LanConfig
 Set-LanProcessEnv $cfg
 $app = "http://$($cfg.LAN_IP):$($cfg.APP_PORT)"
 $api = "http://$($cfg.LAN_IP):$($cfg.API_PORT)"
-$auth = "http://$($cfg.LAN_IP):$($cfg.AUTH_PORT)"
 
 Write-Host "LAN IP : $($cfg.LAN_IP)"
 Write-Host "App URL: $app"
@@ -24,11 +23,11 @@ Write-Host ''
 Write-Host 'Reachability (from this PC, via the LAN IP):'
 Test-Url 'App' "$app/" 200, 301, 302, 304
 Test-Url 'API' "$api/rest/v1/" 200, 401
-Test-Url 'Keycloak' "$auth/realms/lovable/.well-known/openid-configuration" 200
+Test-Url 'Sign-in' "$app/login" 200
 
 Write-Host ''
 Write-Host 'Exposure (host listeners):'
-foreach ($p in $cfg.APP_PORT, $cfg.API_PORT, $cfg.AUTH_PORT) {
+foreach ($p in $cfg.APP_PORT, $cfg.API_PORT) {
     $l = @(Get-NetTCPConnection -LocalPort $p -State Listen -ErrorAction SilentlyContinue)
     Write-Host ('  port {0,-6} {1}' -f $p, $(if ($l) { 'listening on ' + (($l.LocalAddress | Sort-Object -Unique) -join ', ') } else { 'NOT listening' }))
 }

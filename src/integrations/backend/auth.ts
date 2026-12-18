@@ -1,353 +1,284 @@
 /**
- * Backend abstraction — auth surface with Keycloak support.
+ * Browser side of in-app sign-in (server side: src/lib/auth, endpoints: /api/auth/*).
  *
- * Implements standard OIDC authentication via Keycloak. Supports redirect flow
- * and direct grant (ROPC) flow to keep the existing login page UI working.
+ * Keeps the `supabase.auth`-like surface the app already uses. The session itself is an HttpOnly
+ * cookie; this module exchanges it for a short-lived access token and renews that token before it
+ * expires.
  */
-import Keycloak from "keycloak-js";
-import { isClientReadOnly } from "@/lib/read-only-fetch";
+import { accessTokenLifetime, getAccessToken, setAccessToken } from "./access-token";
 
-// Check if window is defined (for SSR safety)
 const isBrowser = typeof window !== "undefined";
+const RENEW_BEFORE_MS = 4 * 60_000;
+const CHECK_EVERY_MS = 60_000;
+/** Set while a sign-out has not reached the server yet, so a reload cannot sign the user back in. */
+const PENDING_LOGOUT_KEY = "operon_pending_logout";
+/** Written on sign-in/sign-out so other open tabs re-check their session. */
+const CHANGED_KEY = "operon_auth_changed";
 
-let keycloak: Keycloak | null = null;
+type AuthUser = {
+  id: string;
+  aud: string;
+  role: string;
+  email: string;
+  email_confirmed_at: string;
+  user_metadata: { display_name: string };
+  app_metadata: Record<string, never>;
+  created_at: string;
+  updated_at: string;
+};
+type Grant = {
+  access_token: string;
+  expires_in: number;
+  user: { id: string; email: string; name: string };
+};
+type Listener = (event: string, session: ReturnType<typeof currentSession>) => void | Promise<void>;
 
-if (isBrowser) {
-  // Keycloak runs on AUTH_DOMAIN (http://localhost:7052 in dev, or custom in prod)
-  // We determine the auth URL dynamically or fallback to localhost:7052
-  const authUrl = window.location.origin.includes("localhost")
-    ? "http://localhost:7052"
-    : `${window.location.protocol}//${window.location.host.replace("7050", "7052")}`;
-
-  keycloak = new Keycloak({
-    url: authUrl,
-    realm: "lovable",
-    clientId: "execution-os",
-  });
-}
-
-/**
- * Create the user's profile/role rows if they are missing (`ensure_user_profile`). It is idempotent
- * and only matters for a first login, so it runs once per user per browser session instead of on
- * every page load / reload. A failed call is not remembered, so the next load retries it.
- */
-export async function ensureProfileOnce(userId: string, email: string, name: string): Promise<void> {
-  const key = `ensured_profile:${userId}`;
-  try {
-    if (window.sessionStorage.getItem(key)) return;
-  } catch {
-    // storage unavailable: fall through and just call it
-  }
-  const { supabase } = await import("@/integrations/supabase/client");
-  const { error } = await supabase.rpc("ensure_user_profile", {
-    user_id: userId,
-    user_email: email,
-    user_name: name || email.split("@")[0],
-  });
-  if (error) return;
-  try {
-    window.sessionStorage.setItem(key, "1");
-  } catch {
-    // ignore
+/** A request the server answered with an error; the message can be shown to the user. */
+export class AuthRequestError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
   }
 }
 
-/** True when the user's profile is deactivated (profiles.is_active = false). Errors count as active. */
-async function isProfileDeactivated(userId: string): Promise<boolean> {
+const listeners = new Set<Listener>();
+let user: AuthUser | null = null;
+let initPromise: Promise<void> | null = null;
+let renewal: Promise<void> | null = null;
+/** Goes up on every sign-in and sign-out, so an older renewal still in flight is ignored. */
+let epoch = 0;
+
+function storage(action: (s: Storage) => void) {
   try {
-    const { supabase } = await import("@/integrations/supabase/client");
-    const { data } = await supabase.from("profiles").select("is_active").eq("id", userId).maybeSingle();
-    return (data as { is_active?: boolean } | null)?.is_active === false;
+    action(window.localStorage);
   } catch {
-    return false;
+    // storage unavailable (private mode): only cross-tab sync and offline sign-out are affected
   }
 }
-
-/** Drop the local Keycloak session (no redirect). */
-function clearLocalSession() {
-  window.localStorage.removeItem("kc_token");
-  window.localStorage.removeItem("kc_refresh_token");
-  keycloak?.clearToken();
+function isLogoutPending(): boolean {
+  let pending = false;
+  storage((s) => (pending = s.getItem(PENDING_LOGOUT_KEY) !== null));
+  return pending;
 }
+const tellOtherTabs = () => storage((s) => s.setItem(CHANGED_KEY, String(Date.now())));
 
-export const DEACTIVATED_MESSAGE = "Your account has been deactivated. Please contact your administrator.";
-
-// Keep track of auth listeners
-const listeners = new Set<(event: string, session: any) => void | Promise<void>>();
-
-let initPromise: Promise<boolean> | null = null;
-
-export function initKeycloak(): Promise<boolean> {
-  if (!isBrowser) return Promise.resolve(false);
-  if (initPromise) return initPromise;
-
-  const savedToken = window.localStorage.getItem("kc_token");
-  const savedRefreshToken = window.localStorage.getItem("kc_refresh_token");
-
-  initPromise = keycloak!
-    .init({
-      pkceMethod: "S256",
-      checkLoginIframe: false,
-      token: savedToken || undefined,
-      refreshToken: savedRefreshToken || undefined,
-    })
-    .then(async (authenticated) => {
-      if (authenticated && keycloak?.token) {
-        window.localStorage.setItem("kc_token", keycloak.token);
-        if (keycloak.refreshToken) {
-          window.localStorage.setItem("kc_refresh_token", keycloak.refreshToken);
-        } else {
-          window.localStorage.removeItem("kc_refresh_token");
-        }
-
-        // Auto-provision user profile in the database
-        try {
-          const userId = keycloak.tokenParsed?.sub;
-          const email = keycloak.tokenParsed?.email;
-          const name =
-            (keycloak.tokenParsed as any)?.name || keycloak.tokenParsed?.preferred_username;
-          // Read-only builds never write a profile/role row at login.
-          if (userId && email && !isClientReadOnly()) {
-            await ensureProfileOnce(userId, email, name);
-          }
-        } catch (err) {
-          console.error("Failed to auto-provision user profile:", err);
-        }
-
-        // Deactivated members may not sign in.
-        const sub = keycloak.tokenParsed?.sub;
-        if (sub && (await isProfileDeactivated(sub))) {
-          clearLocalSession();
-          listeners.forEach((cb) => cb("SIGNED_OUT", null));
-          return false;
-        }
-
-        // Trigger listeners
-        const session = getSessionSync();
-        listeners.forEach((cb) => cb("SIGNED_IN", session));
-      } else {
-        window.localStorage.removeItem("kc_token");
-        window.localStorage.removeItem("kc_refresh_token");
-        listeners.forEach((cb) => cb("SIGNED_OUT", null));
-      }
-
-      // Periodically refresh token to ensure it stays valid
-      setInterval(() => {
-        keycloak
-          ?.updateToken(70)
-          .then((refreshed) => {
-            if (refreshed && keycloak?.token) {
-              window.localStorage.setItem("kc_token", keycloak.token);
-              const session = getSessionSync();
-              listeners.forEach((cb) => cb("TOKEN_REFRESHED", session));
-            }
-          })
-          .catch(() => {
-            console.error("Failed to refresh Keycloak token");
-          });
-      }, 60000);
-
-      return authenticated;
-    })
-    .catch((err) => {
-      console.error("Failed to initialize Keycloak:", err);
-      return false;
+async function post<T>(path: string, body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(`/api/auth/${path}`, {
+      method: "POST",
+      headers: body === undefined ? undefined : { "content-type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
-
-  return initPromise;
+  } catch {
+    throw new Error("Can't reach Operon. Check your connection and try again.");
+  }
+  const data = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new AuthRequestError(
+      data?.error ?? "Something went wrong. Please try again.",
+      res.status,
+    );
+  }
+  return data as T;
 }
 
-function getSessionSync() {
-  if (!isBrowser || !keycloak?.authenticated || !keycloak?.token) return null;
+function currentSession() {
+  const token = getAccessToken();
+  if (!token || !user) return null;
   return {
-    access_token: keycloak.token,
-    token_type: "bearer",
-    expires_in: 43200, // 12 hours (43200 seconds)
-    refresh_token: keycloak.refreshToken || "",
-    user: {
-      id: keycloak.tokenParsed?.sub || "",
-      aud: "authenticated",
-      role: "authenticated",
-      email: keycloak.tokenParsed?.email || "",
-      email_confirmed_at: new Date().toISOString(),
-      user_metadata: {
-        display_name:
-          (keycloak.tokenParsed as any)?.name || keycloak.tokenParsed?.preferred_username || "",
-      },
-      app_metadata: {},
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
+    access_token: token,
+    token_type: "bearer" as const,
+    expires_in: Math.round(accessTokenLifetime() / 1000),
+    refresh_token: "", // the browser never sees it
+    user,
   };
 }
 
-/**
- * Refresh the access token right away (e.g. when the mobile app returns from the
- * background, where the 60s interval timer is throttled/suspended).
- */
-export async function refreshSessionNow(): Promise<void> {
-  if (!isBrowser || !keycloak?.authenticated) return;
-  try {
-    if (await keycloak.updateToken(70)) {
-      if (keycloak.token) window.localStorage.setItem("kc_token", keycloak.token);
-      if (keycloak.refreshToken) {
-        window.localStorage.setItem("kc_refresh_token", keycloak.refreshToken);
+const emit = (event: string) => {
+  const session = currentSession();
+  listeners.forEach((cb) => void cb(event, session));
+};
+
+function accept(grant: Grant) {
+  setAccessToken(grant.access_token, grant.expires_in);
+  // Keep the same object while nothing changed: components use it as an effect dependency.
+  if (user?.id === grant.user.id && user.email === grant.user.email) return;
+  const now = new Date().toISOString();
+  user = {
+    id: grant.user.id,
+    aud: "authenticated",
+    role: "authenticated",
+    email: grant.user.email,
+    email_confirmed_at: now,
+    user_metadata: { display_name: grant.user.name },
+    app_metadata: {},
+    created_at: now,
+    updated_at: now,
+  };
+}
+
+function clear() {
+  epoch++;
+  setAccessToken(null);
+  user = null;
+}
+
+/** Get a new access token. Only a definite "no" from the server ends the session, never a network error. */
+function renew(): Promise<void> {
+  renewal ??= (async () => {
+    const started = epoch;
+    const before = user?.id ?? null;
+    try {
+      const grant = await post<Grant>("token");
+      if (started !== epoch) return;
+      if (before && before !== grant.user.id) {
+        // Someone else signed in from another tab: nothing on this page may be reused.
+        window.location.reload();
+        return;
       }
-      const session = getSessionSync();
-      listeners.forEach((cb) => cb("TOKEN_REFRESHED", session));
+      accept(grant);
+      if (before) emit("TOKEN_REFRESHED");
+    } catch (err) {
+      if (started !== epoch) return;
+      if (err instanceof AuthRequestError && (err.status === 401 || err.status === 403)) {
+        clear();
+        if (before) emit("SIGNED_OUT");
+        return;
+      }
+      throw err;
     }
-  } catch {
-    console.error("Failed to refresh Keycloak token on resume");
+  })().finally(() => {
+    renewal = null;
+  });
+  return renewal;
+}
+
+async function restore(): Promise<void> {
+  // Left over from the Keycloak version.
+  storage((s) => ["kc_token", "kc_refresh_token"].forEach((k) => s.removeItem(k)));
+  if (isLogoutPending()) {
+    await post("logout");
+    storage((s) => s.removeItem(PENDING_LOGOUT_KEY));
+    return;
   }
+  // A short retry covers a restart of the server during a deploy.
+  for (const delay of [500, 1500]) {
+    try {
+      return await renew();
+    } catch {
+      await new Promise((r) => setTimeout(r, delay));
+    }
+  }
+  await renew();
+}
+
+let watching = false;
+function keepFresh() {
+  if (watching) return;
+  watching = true;
+  const check = () => {
+    if (user && accessTokenLifetime() < RENEW_BEFORE_MS) void renew().catch(() => {});
+  };
+  setInterval(check, CHECK_EVERY_MS);
+  // Timers are suspended while the device sleeps or the tab is hidden.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") check();
+  });
+  window.addEventListener("storage", (e) => {
+    if (e.key === CHANGED_KEY && user) void renew().catch(() => {});
+  });
+}
+
+function init(): Promise<void> {
+  initPromise ??= restore().then(keepFresh, (err) => {
+    initPromise = null; // server unreachable: try again on the next call
+    console.error("[auth] could not restore the session:", (err as Error).message);
+  });
+  return initPromise;
+}
+
+/** The access token, renewed first when it is about to expire. Null when signed out. */
+export async function freshAccessToken(): Promise<string | null> {
+  if (!isBrowser) return null;
+  await init();
+  if (user && accessTokenLifetime() < 30_000) await renew().catch(() => {});
+  return getAccessToken();
+}
+
+/** Renew right away (e.g. when the mobile app returns from the background). */
+export async function refreshSessionNow(): Promise<void> {
+  if (!isBrowser || !user || accessTokenLifetime() >= RENEW_BEFORE_MS) return;
+  await renew().catch(() => {});
 }
 
 export const auth = {
-  signInWithPassword: async (args: { email?: string; password?: string }) => {
-    if (!isBrowser) return { error: new Error("Not in browser") };
-    await initKeycloak();
-
-    if (keycloak?.authenticated) {
-      return { data: { session: getSessionSync() }, error: null };
+  signInWithPassword: async (args: { email: string; password: string }) => {
+    try {
+      const grant = await post<Grant>("login", { email: args.email, password: args.password });
+      epoch++;
+      storage((s) => s.removeItem(PENDING_LOGOUT_KEY));
+      accept(grant);
+      initPromise = Promise.resolve();
+      keepFresh();
+      tellOtherTabs();
+      emit("SIGNED_IN");
+      return { data: { session: currentSession() }, error: null };
+    } catch (err) {
+      return { data: { session: null }, error: err as Error };
     }
-
-    // Direct Grant (ROPC) flow if email & password are provided
-    if (args.email && args.password) {
-      try {
-        const tokenUrl = `${keycloak!.authServerUrl}/realms/lovable/protocol/openid-connect/token`;
-        const params = new URLSearchParams({
-          grant_type: "password",
-          client_id: "execution-os",
-          username: args.email,
-          password: args.password,
-          scope: "openid profile email",
-        });
-
-        const res = await fetch(tokenUrl, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: params,
-        });
-
-        if (!res.ok) {
-          const errData = await res.json();
-          throw new Error(errData.error_description || "Invalid username or password");
-        }
-
-        const data = await res.json();
-
-        // Parse token payload safely
-        const base64Url = data.access_token.split(".")[1];
-        const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-        const tokenParsed = JSON.parse(window.atob(base64));
-
-        // Load session tokens into Keycloak state manually to avoid duplicate init() call error
-        keycloak!.token = data.access_token;
-        keycloak!.refreshToken = data.refresh_token;
-        keycloak!.idToken = data.id_token;
-        keycloak!.tokenParsed = tokenParsed;
-        keycloak!.authenticated = true;
-        keycloak!.subject = tokenParsed.sub;
-
-        if (keycloak!.token) {
-          window.localStorage.setItem("kc_token", keycloak!.token);
-        } else {
-          window.localStorage.removeItem("kc_token");
-        }
-        if (keycloak!.refreshToken) {
-          window.localStorage.setItem("kc_refresh_token", keycloak!.refreshToken);
-        } else {
-          window.localStorage.removeItem("kc_refresh_token");
-        }
-
-        // Auto-provision user profile in the database
-        const userId = keycloak!.tokenParsed?.sub;
-        const email = keycloak!.tokenParsed?.email;
-        const name =
-          (keycloak!.tokenParsed as any)?.name || keycloak!.tokenParsed?.preferred_username;
-        if (userId && email && !isClientReadOnly()) {
-          await ensureProfileOnce(userId, email, name);
-        }
-
-        // Deactivated members may not sign in.
-        if (userId && (await isProfileDeactivated(userId))) {
-          clearLocalSession();
-          keycloak!.authenticated = false;
-          throw new Error(DEACTIVATED_MESSAGE);
-        }
-
-        const session = getSessionSync();
-        listeners.forEach((cb) => cb("SIGNED_IN", session));
-        return { data: { session }, error: null };
-      } catch (err: any) {
-        return { data: { session: null }, error: err };
-      }
-    }
-
-    // Default: Redirect to Keycloak authorization page
-    await keycloak!.login({
-      redirectUri: window.location.origin + "/login",
-    });
-    return { data: { session: null }, error: null };
   },
 
-  signUp: async (args: any) => {
-    if (!isBrowser) return { error: new Error("Not in browser") };
-    await initKeycloak();
-    await keycloak!.register({
-      redirectUri: window.location.origin + "/login",
-    });
-    return { data: { user: null }, error: null };
+  /** Ask for a reset link. Succeeds whether or not the account exists. */
+  requestPasswordReset: (email: string) => post<{ ok: true }>("forgot-password", { email }),
+
+  /** Choose a password with the token from a reset or invite link. Signs out every device. */
+  setPassword: async (token: string, password: string) => {
+    await post<{ ok: true }>("set-password", { token, password });
+    clear();
+    tellOtherTabs();
   },
+
+  changePassword: (currentPassword: string, newPassword: string) =>
+    post<{ ok: true }>("change-password", { currentPassword, newPassword }),
 
   signOut: async () => {
     if (!isBrowser) return { error: null, redirected: false };
-    window.localStorage.removeItem("kc_token");
-    window.localStorage.removeItem("kc_refresh_token");
+    clear();
+    storage((s) => s.setItem(PENDING_LOGOUT_KEY, "1"));
+    let error: Error | null = null;
     try {
-      const sub = keycloak?.tokenParsed?.sub;
-      if (sub) window.sessionStorage.removeItem(`ensured_profile:${sub}`);
-    } catch {
-      // ignore
+      await post("logout");
+      storage((s) => s.removeItem(PENDING_LOGOUT_KEY));
+      tellOtherTabs();
+    } catch (err) {
+      error = err as Error; // finished on the next page load
     }
-    if (keycloak?.authenticated) {
-      await keycloak.logout({
-        redirectUri: window.location.origin + "/login",
-      });
-      return { error: null, redirected: true };
-    }
-    return { error: null, redirected: false };
+    emit("SIGNED_OUT");
+    return { error, redirected: false };
   },
 
   getSession: async () => {
     if (!isBrowser) return { data: { session: null }, error: null };
-    await initKeycloak();
-    return { data: { session: getSessionSync() }, error: null };
+    await freshAccessToken();
+    return { data: { session: currentSession() }, error: null };
   },
 
   getUser: async () => {
-    if (!isBrowser) return { data: { user: null }, error: null };
-    await initKeycloak();
-    const session = getSessionSync();
-    return { data: { user: session ? session.user : null }, error: null };
+    const { data } = await auth.getSession();
+    return { data: { user: data.session?.user ?? null }, error: null };
   },
 
-  onAuthStateChange: (cb: (event: string, session: any) => void | Promise<void>) => {
+  /** Every new subscriber is called once with the current state, then on each change. */
+  onAuthStateChange: (cb: Listener) => {
     listeners.add(cb);
-
     if (isBrowser) {
-      initKeycloak().then(() => {
-        cb(keycloak?.authenticated ? "SIGNED_IN" : "SIGNED_OUT", getSessionSync());
+      void init().then(() => {
+        if (listeners.has(cb)) void cb(user ? "SIGNED_IN" : "SIGNED_OUT", currentSession());
       });
     }
-
-    return {
-      data: {
-        subscription: {
-          unsubscribe: () => {
-            listeners.delete(cb);
-          },
-        },
-      },
-    };
+    return { data: { subscription: { unsubscribe: () => void listeners.delete(cb) } } };
   },
 };

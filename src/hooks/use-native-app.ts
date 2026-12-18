@@ -6,6 +6,7 @@ import {
   storePushToken,
   getStoredPushToken,
 } from "@/lib/native-bridge";
+import { getAccessToken } from "@/integrations/backend/access-token";
 import { refreshSessionNow } from "@/integrations/backend/auth";
 import { registerDeviceTokenFn } from "@/services/device-tokens.functions";
 
@@ -24,7 +25,7 @@ export function useNativeApp(userId?: string | null) {
           storePushToken(token);
           console.log(
             "[push-diag] step3 sending token to backend; hasAuthToken=",
-            !!window.localStorage.getItem("kc_token"),
+            !!getAccessToken(),
           );
           registerDeviceTokenFn({ data: { token, platform: "android" } })
             .then((r) => console.log("[push-diag] step3 backend responded", r))
