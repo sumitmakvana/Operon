@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { fetchIndianHolidays, todayISO, getActiveHolidaysForDate, type Holiday, type ActiveHolidayMatch } from "@/lib/format";
+import { todayISO, getActiveHolidaysForDate, type ActiveHolidayMatch } from "@/lib/format";
 import { holidaysService } from "@/services/operations";
 import { useServerFn } from "@tanstack/react-start";
 import { fetchActiveAnnouncements } from "@/services/announcements.functions";
@@ -56,7 +56,6 @@ export function HolidayBanner() {
 
   useEffect(() => {
     const todayStr = todayISO(); // "YYYY-MM-DD"
-    const year = new Date().getFullYear();
 
     async function loadAllBanners() {
       const compiledBanners: BannerItem[] = [];
@@ -77,20 +76,18 @@ export function HolidayBanner() {
 
       // 2. Fetch automatic festival & holiday list (covering 1 working day before, day of, 1 day after)
       try {
-        let apiHolidays: Record<string, Holiday> = {};
+        // Only the office's own holiday schedule (database) drives the banner.
+        // Public/API/hardcoded holidays (e.g. Christmas) are NOT "office closed" days.
         let customHolidays: Array<{ calendar_date?: string; label?: string }> = [];
         try {
-          const [api, custom] = await Promise.all([
-            fetchIndianHolidays(year).catch(() => ({})),
-            holidaysService.list().catch(() => []),
-          ]);
-          apiHolidays = api;
-          customHolidays = custom;
+          customHolidays = await holidaysService.list().catch(() => []);
         } catch (e) {
-          apiHolidays = {};
+          customHolidays = [];
         }
 
-        const activeHolidays = getActiveHolidaysForDate(todayStr, apiHolidays, customHolidays);
+        const activeHolidays = getActiveHolidaysForDate(todayStr, {}, customHolidays).filter(
+          (m) => m.holiday.isCompanyHoliday
+        );
 
         for (const match of activeHolidays) {
           // If custom announcement already matches this holiday name, avoid duplicate
