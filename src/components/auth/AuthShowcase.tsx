@@ -108,11 +108,14 @@ export function AuthShowcase() {
       `}</style>
 
       <div className="mx-auto w-full max-w-[520px]">
-        <img
-          src="/brand/operon-logo-on-dark.png"
-          alt="Operon"
-          className="sc-in h-12 [@media(max-height:700px)]:h-10 w-auto"
-        />
+        <div className="sc-in flex items-center gap-3">
+          <img
+            src="/brand/operon-logo-on-dark.png"
+            alt=""
+            className="h-12 [@media(max-height:700px)]:h-10 w-auto"
+          />
+          <span className="text-[30px] [@media(max-height:700px)]:text-[26px] font-semibold tracking-[0.18em] text-[#F7F8F8]">OPERON</span>
+        </div>
 
         <h2
           id="auth-pitch"

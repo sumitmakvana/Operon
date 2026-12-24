@@ -281,9 +281,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           >
             <img
               src="/brand/operon-logo-on-dark.png"
-              alt="Operon"
-              className="h-11 w-auto shrink-0 transition-transform group-hover:scale-105 object-contain"
+              alt=""
+              className="h-9 w-auto shrink-0 transition-transform group-hover:scale-105 object-contain"
             />
+            <span className="hidden sm:inline text-[17px] font-semibold tracking-[0.18em] text-white">OPERON</span>
           </Link>
 
           {/* Center ClickUp-Style Command Search Bar */}
@@ -595,7 +596,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <div className="p-4 bg-[#070B14] border-b border-[#1A2336] flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
-              <img src="/brand/operon-logo-on-dark.png" alt="Operon" className="h-10 w-auto object-contain" />
+              <img src="/brand/operon-logo-on-dark.png" alt="" className="h-8 w-auto object-contain" />
+              <span className="text-[16px] font-semibold tracking-[0.18em] text-white">OPERON</span>
             </div>
             {profile && (
               <div className="flex items-center gap-3 pt-1 border-t border-[#1A2336]">

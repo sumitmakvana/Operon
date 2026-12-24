@@ -1,5 +1,5 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
-import { Activity, Eye, EyeOff } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import noesisLogo from "@/components/ui/noesis_analytics_logo.svg";
 import { AuthBackdrop } from "./AuthBackdrop";
 import { AuthShowcase } from "./AuthShowcase";
@@ -41,7 +41,10 @@ export function AuthScreen({ title, children }: { title: string; children: React
             <div className="relative flex items-center justify-center">
               <span className="auth-ring absolute left-[11%] top-1/2 h-16 w-16 rounded-full border border-[#7C78F5]/40" />
               <span className="auth-ring absolute left-[11%] top-1/2 h-16 w-16 rounded-full border border-[#7C78F5]/30" style={{ animationDelay: "1.8s" }} />
-              <img src="/brand/operon-logo-on-dark.png" alt="Operon" className="auth-mark relative h-[64px] w-auto [@media(max-height:780px)]:h-[52px] [@media(max-height:660px)]:h-[44px]" />
+              <div className="auth-mark relative flex items-center gap-3">
+                <img src="/brand/operon-logo-on-dark.png" alt="" className="h-[48px] w-auto [@media(max-height:780px)]:h-[40px]" />
+                <span className="text-[26px] [@media(max-height:780px)]:text-[22px] font-semibold tracking-[0.18em] text-[#F7F8F8]">OPERON</span>
+              </div>
             </div>
             <div className="mt-5 [@media(max-height:780px)]:hidden h-px w-24 bg-gradient-to-r from-transparent via-[#7C78F5] to-transparent" />
           </div>
@@ -51,8 +54,7 @@ export function AuthScreen({ title, children }: { title: string; children: React
           >
             <div className="mx-auto w-full max-w-[344px] flex flex-col items-center">
               <div className="mb-6 [@media(max-height:780px)]:mb-4 [@media(max-height:660px)]:mb-3 flex items-center justify-center gap-3 text-left">
-                <Activity aria-hidden="true" className="h-7 w-7 shrink-0 text-[#8E98F2]" strokeWidth={2} />
-                <div>
+                <div className="text-center">
                 <p className="text-[24px] [@media(max-height:660px)]:text-[21px] font-semibold tracking-tight">Execution OS</p>
                 <p className="mt-1 text-[14px] [@media(max-height:600px)]:hidden text-[#8A8F98]">Daily execution for operational teams</p>
               </div>
