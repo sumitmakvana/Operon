@@ -17,7 +17,7 @@ export function ImagePreviewModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl bg-[#0e1422] border-slate-800 text-slate-200 p-4 shadow-2xl rounded-xl">
+      <DialogContent className="max-w-4xl bg-card border-slate-800 text-slate-200 p-4 shadow-2xl rounded-xl">
         <DialogHeader className="flex flex-row items-center justify-between border-b border-slate-800/80 pb-2.5 pr-6">
           <DialogTitle className="text-xs font-semibold text-slate-300 truncate max-w-[70%]">
             {fileName || "Image Preview"}
@@ -34,7 +34,7 @@ export function ImagePreviewModal({
           </div>
         </DialogHeader>
 
-        <div className="mt-3 flex items-center justify-center min-h-[280px] max-h-[70vh] overflow-auto rounded-lg bg-[#080b12] p-2 border border-slate-800/80">
+        <div className="mt-3 flex items-center justify-center min-h-[280px] max-h-[70vh] overflow-auto rounded-lg bg-card p-2 border border-slate-800/80">
           <img
             src={url}
             alt={fileName || "Attachment preview"}

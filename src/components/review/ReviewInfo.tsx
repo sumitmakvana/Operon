@@ -126,7 +126,7 @@ export function ReviewHistory({
 
   return (
     <div className="space-y-2">
-      <div className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+      <div className="text-xs font-semibold text-foreground normal-case flex items-center gap-1.5">
         <History className="h-3.5 w-3.5 text-primary" /> Review history
       </div>
       <ul className="space-y-2">

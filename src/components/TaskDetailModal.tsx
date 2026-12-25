@@ -363,7 +363,7 @@ export function TaskDetailModal({
           <button
             type="button"
             onClick={handleCopyCode}
-            className="font-mono text-xs font-bold text-primary bg-primary/10 hover:bg-primary/20 px-2 py-0.5 rounded border border-primary/30 flex items-center gap-1 transition-colors"
+            className="font-mono text-xs font-semibold text-primary bg-primary/10 hover:bg-primary/20 px-2 py-0.5 rounded border border-primary/30 flex items-center gap-1 transition-colors"
             title="Click to copy task code"
           >
             <span>{task.task_code || "TASK"}</span>
@@ -394,7 +394,7 @@ export function TaskDetailModal({
               </Button>
             </PopoverTrigger>
             <PopoverContent align="end" className="w-64 p-3 bg-popover border border-border shadow-2xl rounded-xl space-y-2">
-              <div className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+              <div className="text-[11px] font-semibold text-muted-foreground normal-case mb-1">
                 Display View Mode
               </div>
               <div className="grid grid-cols-3 gap-2">
@@ -404,7 +404,7 @@ export function TaskDetailModal({
                   className={cn(
                     "flex flex-col items-center justify-center p-2 rounded-lg border text-xs font-medium transition-all gap-1.5",
                     viewMode === "modal"
-                      ? "bg-primary/15 border-primary text-primary font-bold shadow-xs"
+                      ? "bg-primary/15 border-primary text-primary font-semibold shadow-none"
                       : "bg-muted/40 border-border/60 text-muted-foreground hover:text-foreground hover:bg-accent"
                   )}
                 >
@@ -420,7 +420,7 @@ export function TaskDetailModal({
                   className={cn(
                     "flex flex-col items-center justify-center p-2 rounded-lg border text-xs font-medium transition-all gap-1.5",
                     viewMode === "fullscreen"
-                      ? "bg-primary/15 border-primary text-primary font-bold shadow-xs"
+                      ? "bg-primary/15 border-primary text-primary font-semibold shadow-none"
                       : "bg-muted/40 border-border/60 text-muted-foreground hover:text-foreground hover:bg-accent"
                   )}
                 >
@@ -436,7 +436,7 @@ export function TaskDetailModal({
                   className={cn(
                     "flex flex-col items-center justify-center p-2 rounded-lg border text-xs font-medium transition-all gap-1.5",
                     viewMode === "sidebar"
-                      ? "bg-primary/15 border-primary text-primary font-bold shadow-xs"
+                      ? "bg-primary/15 border-primary text-primary font-semibold shadow-none"
                       : "bg-muted/40 border-border/60 text-muted-foreground hover:text-foreground hover:bg-accent"
                   )}
                 >
@@ -479,7 +479,7 @@ export function TaskDetailModal({
             {isEditingTitle ? (
               <div className="flex items-center gap-2">
                 <Input
-                  className="text-base font-bold bg-background border-primary"
+                  className="text-base font-semibold bg-background border-primary"
                   value={titleValue}
                   onChange={(e) => setTitleValue(e.target.value)}
                   onKeyDown={(e) => e.key === "Enter" && handleSaveTitle()}
@@ -495,7 +495,7 @@ export function TaskDetailModal({
             ) : (
               <h2
                 onClick={() => setIsEditingTitle(true)}
-                className="text-lg font-bold text-foreground leading-snug cursor-pointer hover:bg-accent/40 p-1.5 -ml-1.5 rounded-lg transition-colors group flex items-start gap-2"
+                className="text-lg font-semibold text-foreground leading-snug cursor-pointer hover:bg-accent/40 p-1.5 -ml-1.5 rounded-lg transition-colors group flex items-start gap-2"
                 title="Click to edit title"
               >
                 <span className="flex-1">{task.task_name}</span>
@@ -521,14 +521,14 @@ export function TaskDetailModal({
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="start" className="w-48">
-                    <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase">Set Task Status</DropdownMenuLabel>
+                    <DropdownMenuLabel className="text-[10px] text-muted-foreground normal-case">Set Task Status</DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {TASK_STATUSES.map((st) => (
                       <DropdownMenuItem
                         key={st}
                         onClick={() => handleStatusChange(st)}
                         disabled={task.status === "In Review" ? st !== "In Review" : st === "In Review"}
-                        className={cn("flex items-center justify-between text-xs cursor-pointer", task.status === st && "font-bold bg-accent")}
+                        className={cn("flex items-center justify-between text-xs cursor-pointer", task.status === st && "font-semibold bg-accent")}
                       >
                         <StatusBadge status={st} />
                         {task.status === st && <Check className="h-3.5 w-3.5 text-primary" />}
@@ -587,14 +587,14 @@ export function TaskDetailModal({
                             {currentAssignedProfile.avatar_url ? (
                               <AvatarImage src={currentAssignedProfile.avatar_url} />
                             ) : (
-                              <AvatarFallback className="text-[10px] font-bold bg-primary/20 text-primary">
+                              <AvatarFallback className="text-[10px] font-semibold bg-primary/20 text-primary">
                                 {currentAssignedProfile.display_name.slice(0, 2).toUpperCase()}
                               </AvatarFallback>
                             )}
                           </Avatar>
                           <span className="font-semibold text-foreground">{currentAssignedProfile.display_name}</span>
                           {currentAssignedProfile.is_active === false && (
-                            <span className="shrink-0 rounded border border-rose-500/40 bg-rose-500/10 px-1 text-[9px] font-semibold uppercase tracking-wide text-rose-300">Deactivated</span>
+                            <span className="shrink-0 rounded border border-rose-500/40 bg-rose-500/10 px-1 text-[9px] font-semibold normal-case tracking-wide text-rose-300">Deactivated</span>
                           )}
                         </>
                       ) : (
@@ -605,19 +605,19 @@ export function TaskDetailModal({
                   </DropdownMenuTrigger>
                   {profiles.length > 0 && (
                     <DropdownMenuContent align="start" className="w-56 max-h-64 overflow-y-auto">
-                      <DropdownMenuLabel className="text-[10px] text-muted-foreground uppercase">Reassign Task</DropdownMenuLabel>
+                      <DropdownMenuLabel className="text-[10px] text-muted-foreground normal-case">Reassign Task</DropdownMenuLabel>
                       <DropdownMenuSeparator />
                       {assignable(profiles, [task.assigned_to]).map((p) => (
                         <DropdownMenuItem
                           key={p.id}
                           onClick={() => handleAssigneeChange(p.id)}
-                          className={cn("flex items-center gap-2 text-xs cursor-pointer", task.assigned_to === p.id && "bg-accent font-bold")}
+                          className={cn("flex items-center gap-2 text-xs cursor-pointer", task.assigned_to === p.id && "bg-accent font-semibold")}
                         >
                           <Avatar className="h-5 w-5 border border-border">
                             {p.avatar_url ? (
                               <AvatarImage src={p.avatar_url} />
                             ) : (
-                              <AvatarFallback className="text-[9px] font-bold bg-primary/20 text-primary">
+                              <AvatarFallback className="text-[9px] font-semibold bg-primary/20 text-primary">
                                 {p.display_name.slice(0, 2).toUpperCase()}
                               </AvatarFallback>
                             )}
@@ -642,7 +642,7 @@ export function TaskDetailModal({
                     {creatorProfile.avatar_url ? (
                       <AvatarImage src={creatorProfile.avatar_url} />
                     ) : (
-                      <AvatarFallback className="text-[9px] font-bold bg-amber-500/20 text-amber-300">
+                      <AvatarFallback className="text-[9px] font-semibold bg-amber-500/20 text-amber-300">
                         {creatorProfile.display_name.slice(0, 2).toUpperCase()}
                       </AvatarFallback>
                     )}
@@ -670,7 +670,7 @@ export function TaskDetailModal({
                   )}
                 >
                   Due: {task.due_date ? formatToDateStr(task.due_date) : "Not set"}
-                  {taskOverdue && <span className="text-[9px] uppercase bg-rose-500/20 px-1 rounded">Overdue</span>}
+                  {taskOverdue && <span className="text-[9px] normal-case bg-rose-500/20 px-1 rounded">Overdue</span>}
                 </span>
                 {task.status === "Completed" && completionDateStr(task) && (
                   <span className="px-2 py-0.5 rounded rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-600 dark:text-emerald-300">
@@ -748,7 +748,7 @@ export function TaskDetailModal({
                   variant={task.status === "In Progress" && task.started_at ? "destructive" : "outline"}
                   onClick={handleToggleTimer}
                   disabled={isUpdating}
-                  className="h-7 px-3 text-xs font-semibold gap-1.5 rounded-lg shadow-xs"
+                  className="h-7 px-3 text-xs font-semibold gap-1.5 rounded-lg shadow-none"
                 >
                   {task.status === "In Progress" && task.started_at ? (
                     <>
@@ -762,7 +762,7 @@ export function TaskDetailModal({
                 </Button>
 
                 {task.started_at && task.status === "In Progress" && (
-                  <span className="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30 animate-pulse">
+                  <span className="font-mono text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/30 animate-pulse">
                     ⏱ {formatTicker(timerSeconds)}
                   </span>
                 )}
@@ -774,7 +774,7 @@ export function TaskDetailModal({
 
           {task.status === "Blocked" && task.blocker_reason && (
             <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 space-y-1 text-xs">
-              <div className="font-bold flex items-center gap-1.5">
+              <div className="font-semibold flex items-center gap-1.5">
                 <AlertOctagon className="h-4 w-4" /> Active Blocker Reason:
               </div>
               <p className="leading-relaxed pl-5">{task.blocker_reason}</p>
@@ -783,7 +783,7 @@ export function TaskDetailModal({
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-foreground normal-case flex items-center gap-1.5">
                 <Layers className="h-3.5 w-3.5 text-primary" /> Description & Remarks
               </span>
               {!isEditingRemarks && (
@@ -833,7 +833,7 @@ export function TaskDetailModal({
 
           {attachments.length > 0 && (
             <div className="space-y-2">
-              <span className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-semibold text-foreground normal-case flex items-center gap-1.5">
                 <Paperclip className="h-3.5 w-3.5 text-primary" /> Attachments ({attachments.length})
               </span>
               <div className="flex items-center gap-2 flex-wrap">
@@ -862,7 +862,7 @@ export function TaskDetailModal({
 
         <div className="lg:col-span-5 p-5 bg-muted/10 flex flex-col h-full overflow-hidden">
           <div className="flex items-center justify-between pb-3 border-b border-border/80 shrink-0">
-            <span className="text-xs font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+            <span className="text-xs font-semibold text-foreground normal-case flex items-center gap-1.5">
               <MessageSquare className="h-3.5 w-3.5 text-primary" /> Activity & Discussion
             </span>
           </div>
@@ -929,7 +929,7 @@ export function TaskDetailModal({
           hideCloseButton
           onPointerDownOutside={(e) => e.preventDefault()}
           onInteractOutside={(e) => e.preventDefault()}
-          className="max-w-5xl w-[95vw] h-[88vh] bg-card border border-border/80 shadow-2xl rounded-2xl p-0 overflow-hidden text-popover-foreground flex flex-col"
+          className="max-w-5xl w-[95vw] h-[88vh] bg-card border border-border/80 shadow-2xl rounded-xl p-0 overflow-hidden text-popover-foreground flex flex-col"
         >
           <DialogTitle className="sr-only">{task.task_name}</DialogTitle>
           {renderDetailContent()}

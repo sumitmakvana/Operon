@@ -78,7 +78,7 @@ export function MyLeaveReportDialog({ open, onOpenChange }: MyLeaveReportDialogP
               <Palmtree className="h-3.5 w-3.5" />
             </div>
             <div>
-              <DialogTitle className="text-sm font-bold text-foreground">My Leave Report</DialogTitle>
+              <DialogTitle className="text-sm font-semibold text-foreground">My Leave Report</DialogTitle>
               <DialogDescription className="text-[11px] text-muted-foreground">
                 Your leave days for {month === "all" ? year : `${MONTH_NAMES[Number(month) - 1]} ${year}`}, in working days.
               </DialogDescription>
@@ -112,11 +112,11 @@ export function MyLeaveReportDialog({ open, onOpenChange }: MyLeaveReportDialogP
             <div className="grid grid-cols-2 gap-2">
               <div className="rounded-xl border border-border bg-muted/20 p-3">
                 <div className="text-[10px] font-medium text-muted-foreground">Leave days booked</div>
-                <div className="text-xl font-bold text-foreground">{fmtDays(totalLeaveBooked)}</div>
+                <div className="text-xl font-semibold text-foreground">{fmtDays(totalLeaveBooked)}</div>
               </div>
               <div className="rounded-xl border border-border bg-muted/20 p-3">
                 <div className="text-[10px] font-medium text-muted-foreground">WFH days</div>
-                <div className="text-xl font-bold text-foreground">{fmtDays(totalWfh)}</div>
+                <div className="text-xl font-semibold text-foreground">{fmtDays(totalWfh)}</div>
               </div>
             </div>
 
@@ -126,7 +126,7 @@ export function MyLeaveReportDialog({ open, onOpenChange }: MyLeaveReportDialogP
                 const isTentative = s.id === "tentative";
                 const tone = CARD_TONE[s.id] ?? CARD_TONE.planned;
                 return (
-                  <div key={s.id} className="relative flex items-stretch rounded-xl border border-border bg-card shadow-xs">
+                  <div key={s.id} className="relative flex items-stretch rounded-xl border border-border bg-card shadow-none">
                     <span className={cn("w-4 shrink-0 rounded-l-xl", tone.strip)} />
                     <span
                       className={cn(
@@ -182,7 +182,7 @@ function Row({ label, value, strong }: { label: string; value: number; strong?: 
   return (
     <div className="flex items-center justify-between text-xs">
       <span className="text-muted-foreground">{label}</span>
-      <span className={cn("tabular-nums", strong ? "font-bold text-foreground" : "font-medium text-foreground/80")}>
+      <span className={cn("tabular-nums", strong ? "font-semibold text-foreground" : "font-medium text-foreground/80")}>
         {fmtDays(value)}
       </span>
     </div>

@@ -72,7 +72,7 @@ export function OnHoldDialog({
               <PauseCircle className="h-5 w-5" />
             </div>
             <div>
-              <DialogTitle className="text-base font-bold tracking-tight text-foreground flex items-center gap-2">
+              <DialogTitle className="text-base font-semibold tracking-tight text-foreground flex items-center gap-2">
                 Put Task On Hold
               </DialogTitle>
               {taskCode && (
@@ -89,7 +89,7 @@ export function OnHoldDialog({
 
         {/* Quick Presets */}
         <div className="space-y-2">
-          <label className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1">
+          <label className="text-[11px] font-semibold normal-case text-muted-foreground flex items-center gap-1">
             <Sparkles className="h-3 w-3 text-amber-400" /> Choose Hold Reason
           </label>
 
@@ -105,7 +105,7 @@ export function OnHoldDialog({
                   className={cn(
                     "flex items-center gap-2 p-2.5 rounded-lg border text-xs font-medium transition-all text-left cursor-pointer",
                     isSelected
-                      ? "bg-amber-500/15 text-amber-300 border-amber-500/40 shadow-xs ring-1 ring-amber-500/30"
+                      ? "bg-amber-500/15 text-amber-300 border-amber-500/40 shadow-none ring-1 ring-amber-500/30"
                       : "bg-card hover:bg-accent/40 text-muted-foreground hover:text-foreground border-border/60"
                   )}
                 >
@@ -122,7 +122,7 @@ export function OnHoldDialog({
               className={cn(
                 "flex items-center gap-2 p-2.5 rounded-lg border text-xs font-medium transition-all text-left cursor-pointer",
                 selectedPreset === "other"
-                  ? "bg-amber-500/15 text-amber-300 border-amber-500/40 shadow-xs ring-1 ring-amber-500/30"
+                  ? "bg-amber-500/15 text-amber-300 border-amber-500/40 shadow-none ring-1 ring-amber-500/30"
                   : "bg-card hover:bg-accent/40 text-muted-foreground hover:text-foreground border-border/60"
               )}
             >
@@ -162,7 +162,7 @@ export function OnHoldDialog({
             size="sm"
             disabled={isSubmitting || loading || (selectedPreset === "other" && !customText.trim())}
             onClick={handleSubmit}
-            className="h-8 text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-slate-950 transition-colors shadow-sm cursor-pointer"
+            className="h-8 text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-slate-950 transition-colors shadow-none cursor-pointer"
           >
             <PauseCircle className="h-3.5 w-3.5 mr-1.5" />
             {isSubmitting || loading ? "Updating..." : "Confirm & Put On Hold"}

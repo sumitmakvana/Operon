@@ -62,3 +62,8 @@ tests/services/workload.test.ts :: services/workload.snapshotToday upserts rows
 - Header: page title, search, Add Task, sync status, notifications, user menu. Bottom bar: Feedback, Accessibility (Notepad stays in the dock).
 - Configure and Admin Controls moved into the "Operon" menu (admins only).
 - Phone bottom bar and drawer restyled, structure unchanged. No new shortcuts.
+
+## Phase 3 – task parts (gate passed)
+- Status and priority badges are pill chips with small status circles and priority bars. All six statuses and three priorities unchanged.
+- Task cards, task details, add/edit task form, board, comments, attachments, review and related dialogs restyled. Structure and behaviour unchanged.
+- First gate run failed (2 color tests expect per-status color names); fixed by keeping those names, no test edited.

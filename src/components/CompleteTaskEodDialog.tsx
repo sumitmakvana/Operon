@@ -167,9 +167,9 @@ export function CompleteTaskEodDialog({
         </DialogHeader>
 
         <div className="space-y-4 py-2">
-          <div className="bg-card border border-border/80 rounded-xl p-3 space-y-2 shadow-xs">
+          <div className="bg-card border border-border/80 rounded-xl p-3 space-y-2 shadow-none">
             <div className="flex items-center justify-between text-xs flex-wrap gap-2">
-              <span className="font-mono text-primary font-bold">{task.task_code}</span>
+              <span className="font-mono text-primary font-semibold">{task.task_code}</span>
               <TaskHoursBadges task={task} variant="badges" />
             </div>
             <div className="font-medium text-xs text-foreground truncate">{task.task_name}</div>
@@ -194,7 +194,7 @@ export function CompleteTaskEodDialog({
                 step="0.25"
                 min="0"
                 max="24"
-                className="h-9 text-sm font-bold text-primary bg-background border-border text-right focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary focus:outline-none selection:bg-primary/30 selection:text-foreground"
+                className="h-9 text-sm font-semibold text-primary bg-background border-border text-right focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary focus:outline-none selection:bg-primary/30 selection:text-foreground"
                 value={hours}
                 onChange={(e) => setHours(e.target.value)}
                 disabled={busy}

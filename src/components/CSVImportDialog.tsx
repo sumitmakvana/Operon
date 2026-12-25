@@ -1067,7 +1067,7 @@ export function CSVImportDialog({
                                 <td className="px-2 py-2 font-medium truncate" title={task.task_name}>
                                   <div className="flex items-center gap-1.5">
                                     {duplicateOf && (
-                                      <span className="shrink-0 bg-yellow-500/15 text-yellow-700 dark:text-yellow-500 px-1 py-0.2 rounded text-[8px] font-bold uppercase tracking-wider">
+                                      <span className="shrink-0 bg-yellow-500/15 text-yellow-700 dark:text-yellow-500 px-1 py-0.2 rounded text-[8px] font-semibold normal-case">
                                         Dup
                                       </span>
                                     )}
@@ -1090,11 +1090,11 @@ export function CSVImportDialog({
                                        <TooltipProvider delayDuration={100}>
                                          <Tooltip>
                                            <TooltipTrigger asChild>
-                                             <span className="shrink-0 text-amber-500 cursor-help select-none font-bold text-xs">
+                                             <span className="shrink-0 text-amber-500 cursor-help select-none font-semibold text-xs">
                                                ⚠️
                                              </span>
                                            </TooltipTrigger>
-                                           <TooltipContent className="bg-amber-600 text-white border-none text-[10px] font-semibold py-1 px-2 rounded-md shadow-md">
+                                           <TooltipContent className="bg-amber-600 text-white border-none text-[10px] font-semibold py-1 px-2 rounded-md shadow-none">
                                              Split Needed
                                            </TooltipContent>
                                          </Tooltip>

@@ -240,7 +240,7 @@ export const MentionTextarea = forwardRef<HTMLTextAreaElement, MentionTextareaPr
             onMouseDown={(e) => e.preventDefault()}
             className="z-[100] overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover p-1 text-popover-foreground shadow-xl custom-scrollbar"
           >
-            <div className="px-2 pb-0.5 pt-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
+            <div className="px-2 pb-0.5 pt-1 text-[10px] font-semibold normal-case text-muted-foreground">
               Suggestions
             </div>
             {suggestions.map((u, i) => (

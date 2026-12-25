@@ -170,12 +170,12 @@ export function TaskHoursBadges({ task, className, onToggleTimer }: TaskHoursBad
               align="center"
               sideOffset={6}
               collisionPadding={12}
-              className="z-[999999] w-56 max-w-[calc(100vw-1.5rem)] p-2 bg-[#16171d] border border-[#2b2d38] text-foreground text-xs shadow-2xl rounded-xl pointer-events-auto backdrop-blur-md"
+              className="z-[999999] w-56 max-w-[calc(100vw-1.5rem)] p-2 bg-card border border-border text-foreground text-xs shadow-2xl rounded-xl pointer-events-auto backdrop-blur-md"
             >
               {/* Header */}
               <div className="flex items-start justify-between gap-2 border-b border-border/50 pb-1.5 mb-1.5">
                 <div>
-                  <div className="flex items-center gap-1.5 font-bold text-xs text-foreground">
+                  <div className="flex items-center gap-1.5 font-semibold text-xs text-foreground">
                     <Clock className="w-3.5 h-3.5 text-amber-400" />
                     Time Breakdown
                   </div>
@@ -187,7 +187,7 @@ export function TaskHoursBadges({ task, className, onToggleTimer }: TaskHoursBad
               </div>
 
               {/* Live Stopwatch Ring Widget */}
-              <div className="relative flex flex-col items-center justify-center p-2 my-1 bg-[#101116] rounded-lg border border-border/40">
+              <div className="relative flex flex-col items-center justify-center p-2 my-1 bg-card rounded-lg border border-border/40">
                 <div className="relative w-20 h-20 flex items-center justify-center">
                   <svg className="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
                     <circle
@@ -224,7 +224,7 @@ export function TaskHoursBadges({ task, className, onToggleTimer }: TaskHoursBad
                       {task.started_at ? "Timer on" : "Timer paused"}
                     </span>
                     
-                    <span className="font-mono text-sm font-bold tracking-tight text-foreground">
+                    <span className="font-mono text-sm font-semibold tracking-tight text-foreground">
                       {formatHHMMSS(totalLiveSecs)}
                     </span>
 
@@ -269,15 +269,15 @@ export function TaskHoursBadges({ task, className, onToggleTimer }: TaskHoursBad
               {/* Manager Audit: Target vs Logged (visible for Managers & Admins only) */}
               {isManagerOrAdmin && (plan > 0 || logged > 0 || hasGap || isOverrun) && (
                 <div className="mt-2 pt-2 border-t border-border/40 space-y-1">
-                  <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground normal-case">
                     <span>Audit Breakdown</span>
                     {isOverrun && (
-                      <span className="text-rose-400 font-mono font-bold text-[9px] bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20">
+                      <span className="text-rose-400 font-mono font-semibold text-[9px] bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20">
                         Overrun
                       </span>
                     )}
                     {!isOverrun && hasGap && (
-                      <span className="text-amber-400 font-mono font-bold text-[9px] bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
+                      <span className="text-amber-400 font-mono font-semibold text-[9px] bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
                         Gap Notice
                       </span>
                     )}
@@ -298,7 +298,7 @@ export function TaskHoursBadges({ task, className, onToggleTimer }: TaskHoursBad
               {/* Worklog History List (visible for Managers & Admins only) */}
               {isManagerOrAdmin && worklogs.length > 0 && (
                 <div className="mt-2 pt-2 border-t border-border/40 space-y-1">
-                  <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground uppercase tracking-wider mb-1">
+                  <div className="flex items-center justify-between text-[10px] font-semibold text-muted-foreground normal-case mb-1">
                     <span>Daily History Log</span>
                     <span className="font-mono text-[9px] text-muted-foreground/80">{worklogs.length} days</span>
                   </div>

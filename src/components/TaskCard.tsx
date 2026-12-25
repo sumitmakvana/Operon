@@ -301,7 +301,7 @@ export function TaskCard({
     <>
       <Card
         className={cn(
-          "group relative p-3 bg-[#1e1f23] hover:bg-[#25262c] border border-[#2b2c34] hover:border-[#3e414c] rounded-xl transition-all flex flex-col gap-2.5 items-stretch cursor-pointer shadow-xs",
+          "group relative p-3 bg-secondary hover:bg-accent border border-border hover:border-input rounded-xl transition-all flex flex-col gap-2.5 items-stretch cursor-pointer shadow-none",
           overdue && "border-priority-high/40 bg-priority-high/[0.02]",
           // a thin lavender edge marks cards that are waiting on reviewers, in the board and the list
           task.status === "In Review" && "border-review/30 border-l-2 border-l-review/60",
@@ -318,7 +318,7 @@ export function TaskCard({
         {/* Top-Right Hover Quick Action Bar (Matching Screenshots 1, 4, 5) */}
         <div
           className={cn(
-            "absolute right-2 top-2 flex items-center gap-1 bg-[#282930] p-1 rounded-lg border border-[#3b3c46] shadow-md z-20 transition-opacity duration-150",
+            "absolute right-2 top-2 flex items-center gap-1 bg-accent p-1 rounded-lg border border-input shadow-none z-20 transition-opacity duration-150",
             completeModalOpen ? "opacity-100 pointer-events-auto" : "opacity-100 pointer-events-auto md:opacity-0 md:pointer-events-none md:group-hover:opacity-100 md:group-hover:pointer-events-auto"
           )}
         >
@@ -339,13 +339,13 @@ export function TaskCard({
                     "h-6 w-6 grid place-items-center rounded transition-colors cursor-pointer",
                     completeModalOpen
                       ? "bg-emerald-500/20 text-emerald-400"
-                      : "hover:bg-[#383a45] text-slate-300 hover:text-emerald-400"
+                      : "hover:bg-accent text-slate-300 hover:text-emerald-400"
                   )}
                 >
                   <Check className="h-3.5 w-3.5" />
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="top" className="bg-[#1e1f24] text-slate-100 border border-slate-700 text-[11px] font-medium py-1 px-2 z-50">
+              <TooltipContent side="top" className="bg-secondary text-slate-100 border border-slate-700 text-[11px] font-medium py-1 px-2 z-50">
                 {completeModalOpen ? "Close complete panel" : "Mark complete"}
               </TooltipContent>
             </Tooltip>
@@ -372,7 +372,7 @@ export function TaskCard({
                     }
                   }}
                   className={cn(
-                    "h-6 w-6 grid place-items-center rounded hover:bg-[#383a45] transition-colors",
+                    "h-6 w-6 grid place-items-center rounded hover:bg-accent transition-colors",
                     task.started_at ? "text-amber-400 hover:text-amber-300" : "text-blue-400 hover:text-blue-300"
                   )}
                 >
@@ -383,7 +383,7 @@ export function TaskCard({
                   )}
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="top" className="bg-[#1e1f24] text-slate-100 border border-slate-700 text-[11px] font-medium py-1 px-2 z-50">
+              <TooltipContent side="top" className="bg-secondary text-slate-100 border border-slate-700 text-[11px] font-medium py-1 px-2 z-50">
                 {task.started_at ? "Pause timer" : "Start timer"}
               </TooltipContent>
             </Tooltip>
@@ -398,12 +398,12 @@ export function TaskCard({
                     e.stopPropagation();
                     setFormOpen(true);
                   }}
-                  className="h-6 w-6 grid place-items-center rounded hover:bg-[#383a45] text-slate-300 hover:text-amber-400 transition-colors"
+                  className="h-6 w-6 grid place-items-center rounded hover:bg-accent text-slate-300 hover:text-amber-400 transition-colors"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
               </TooltipTrigger>
-              <TooltipContent side="top" className="bg-[#1e1f24] text-slate-100 border border-slate-700 text-[11px] font-medium py-1 px-2 z-50">
+              <TooltipContent side="top" className="bg-secondary text-slate-100 border border-slate-700 text-[11px] font-medium py-1 px-2 z-50">
                 Rename / Edit
               </TooltipContent>
             </Tooltip>
@@ -414,14 +414,14 @@ export function TaskCard({
               <button
                 type="button"
                 onClick={(e) => e.stopPropagation()}
-                className="h-6 w-6 grid place-items-center rounded hover:bg-[#383a45] text-slate-300 transition-colors"
+                className="h-6 w-6 grid place-items-center rounded hover:bg-accent text-slate-300 transition-colors"
               >
                 <MoreHorizontal className="h-3.5 w-3.5" />
               </button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" side="bottom" sideOffset={4} className="w-52 max-h-64 overflow-y-auto z-50">
               <DropdownMenuItem onClick={() => setDetailModalOpen(true)}>
-                <FileText className="mr-2 h-3.5 w-3.5 text-[#5C8EFA]" /> View full details
+                <FileText className="mr-2 h-3.5 w-3.5 text-foreground" /> View full details
               </DropdownMenuItem>
               {canAct && (
                 <DropdownMenuItem onClick={() => setFormOpen(true)}>
@@ -523,12 +523,12 @@ export function TaskCard({
                 className={cn(
                   "h-4 w-4 rounded-md flex items-center justify-center transition-all cursor-pointer",
                   selected
-                    ? "bg-[#5C8EFA] border border-[#5C8EFA] text-[#0A0F1D] shadow-sm shadow-blue-500/30 scale-105"
-                    : "border border-[#3b3e4f] bg-[#16171d] hover:border-[#5C8EFA] hover:bg-[#242736]"
+                    ? "bg-primary border border-ring text-primary-foreground shadow-none shadow-none scale-105"
+                    : "border border-input bg-card hover:border-ring hover:bg-accent"
                 )}
                 title={selected ? "Deselect task" : "Select task"}
               >
-                {selected && <Check className="h-3 w-3 text-[#0A0F1D] stroke-[3]" />}
+                {selected && <Check className="h-3 w-3 text-primary-foreground stroke-[3]" />}
               </div>
             </div>
           )}
@@ -546,7 +546,7 @@ export function TaskCard({
                         const el = e.currentTarget;
                         el.title = el.scrollHeight > el.clientHeight + 1 ? task.task_name : "";
                       }}
-                      className="font-semibold text-slate-100 leading-snug hover:text-[#5C8EFA] transition-colors text-xs md:text-sm line-clamp-2"
+                      className="font-semibold text-slate-100 leading-snug hover:text-foreground transition-colors text-xs md:text-sm line-clamp-2"
                     >
                       {task.task_name}
                     </div>
@@ -578,10 +578,10 @@ export function TaskCard({
                       }}
                       className={cn(
                         "mt-1 flex items-center gap-1.5 text-[11px] select-none group/desc cursor-pointer py-0.5 px-1 rounded transition-colors",
-                        descOpen ? "bg-[#252730] text-[#5C8EFA]" : "text-slate-400 hover:text-slate-200"
+                        descOpen ? "bg-accent text-foreground" : "text-slate-400 hover:text-slate-200"
                       )}
                     >
-                      <span className="font-bold tracking-tighter text-slate-400 group-hover/desc:text-[#5C8EFA]">≡</span>
+                      <span className="font-semibold tracking-tighter text-slate-400 group-hover/desc:text-foreground">≡</span>
                       <span className="text-[10px] text-slate-400/80 line-clamp-1 group-hover/desc:text-slate-200 transition-colors max-w-[200px]">
                         {task.remarks.slice(0, 45)}{task.remarks.length > 45 ? "..." : ""}
                       </span>
@@ -594,11 +594,11 @@ export function TaskCard({
                     onMouseEnter={handleDescEnter}
                     onMouseLeave={handleDescLeave}
                     onClick={(e) => e.stopPropagation()}
-                    className="w-96 max-w-[90vw] p-3.5 bg-[#16171c] border border-[#2b2c34] shadow-2xl rounded-xl text-slate-100 text-xs space-y-3 z-50"
+                    className="w-96 max-w-[90vw] p-3.5 bg-card border border-border shadow-2xl rounded-xl text-slate-100 text-xs space-y-3 z-50"
                   >
                     <div className="font-semibold text-slate-200 flex items-center justify-between border-b border-slate-800 pb-2">
                       <span className="flex items-center gap-1.5 text-slate-300 font-semibold text-xs">
-                        <FileText className="h-3.5 w-3.5 text-[#5C8EFA]" /> Description
+                        <FileText className="h-3.5 w-3.5 text-foreground" /> Description
                       </span>
                       <button
                         type="button"
@@ -606,12 +606,12 @@ export function TaskCard({
                           setDescOpen(false);
                           setDetailModalOpen(true);
                         }}
-                        className="text-[11px] text-[#5C8EFA] hover:text-blue-400 hover:underline font-medium cursor-pointer"
+                        className="text-[11px] text-foreground hover:text-blue-400 hover:underline font-medium cursor-pointer"
                       >
                         Full Details ↗
                       </button>
                     </div>
-                    <div className="p-3 rounded-lg bg-[#1c1d23] border border-[#282932] text-slate-200 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto font-sans text-xs select-text tracking-normal">
+                    <div className="p-3 rounded-lg bg-secondary border border-border text-slate-200 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto font-sans text-xs select-text tracking-normal">
                       {task.remarks}
                     </div>
                   </PopoverContent>
@@ -639,13 +639,13 @@ export function TaskCard({
                                   {creator.avatar_url ? (
                                     <AvatarImage src={creator.avatar_url} />
                                   ) : (
-                                    <AvatarFallback className="text-[9px] font-bold text-amber-300 bg-amber-950/60">
+                                    <AvatarFallback className="text-[9px] font-semibold text-amber-300 bg-amber-950/60">
                                       {(creator.display_name.trim().split(/\s+/).length >= 2 ? (creator.display_name.trim().split(/\s+/)[0][0] + creator.display_name.trim().split(/\s+/).slice(-1)[0][0]).toUpperCase() : creator.display_name.slice(0, 2).toUpperCase())}
                                     </AvatarFallback>
                                   )}
                                 </Avatar>
                               </TooltipTrigger>
-                              <TooltipContent side="top" className="bg-[#1e1f24] text-amber-300 border border-amber-500/30 text-[11px] font-medium py-1 px-2 z-50">
+                              <TooltipContent side="top" className="bg-secondary text-amber-300 border border-amber-500/30 text-[11px] font-medium py-1 px-2 z-50">
                                 Assigned by {creator.display_name}
                               </TooltipContent>
                             </Tooltip>
@@ -660,13 +660,13 @@ export function TaskCard({
                                   {assignee?.avatar_url ? (
                                     <AvatarImage src={assignee.avatar_url} />
                                   ) : (
-                                    <AvatarFallback className="text-[9px] font-bold text-slate-200 bg-slate-700">
+                                    <AvatarFallback className="text-[9px] font-semibold text-slate-200 bg-slate-700">
                                       {assignee ? (assignee.display_name.trim().split(/\s+/).length >= 2 ? (assignee.display_name.trim().split(/\s+/)[0][0] + assignee.display_name.trim().split(/\s+/).slice(-1)[0][0]).toUpperCase() : assignee.display_name.slice(0, 2).toUpperCase()) : "U"}
                                     </AvatarFallback>
                                   )}
                                 </Avatar>
                               </TooltipTrigger>
-                              <TooltipContent side="top" className="bg-[#1e1f24] text-slate-100 border border-slate-700 text-[11px] font-medium py-1 px-2 z-50">
+                              <TooltipContent side="top" className="bg-secondary text-slate-100 border border-slate-700 text-[11px] font-medium py-1 px-2 z-50">
                                 Assignee: {assignee?.display_name || "Unassigned"}{assignee?.is_active === false ? " (Deactivated)" : ""}
                               </TooltipContent>
                             </Tooltip>
@@ -677,35 +677,35 @@ export function TaskCard({
                           {assignee?.avatar_url ? (
                             <AvatarImage src={assignee.avatar_url} />
                           ) : (
-                            <AvatarFallback className="text-[9px] font-bold text-slate-200 bg-slate-700">
+                            <AvatarFallback className="text-[9px] font-semibold text-slate-200 bg-slate-700">
                               {assignee ? (assignee.display_name.trim().split(/\s+/).length >= 2 ? (assignee.display_name.trim().split(/\s+/)[0][0] + assignee.display_name.trim().split(/\s+/).slice(-1)[0][0]).toUpperCase() : assignee.display_name.slice(0, 2).toUpperCase()) : "U"}
                             </AvatarFallback>
                           )}
                         </Avatar>
                       )}
                       {assignee?.is_active === false && (
-                        <span className="shrink-0 rounded border border-rose-500/40 bg-rose-500/10 px-1 text-[9px] font-semibold uppercase tracking-wide text-rose-300">Deactivated</span>
+                        <span className="shrink-0 rounded border border-rose-500/40 bg-rose-500/10 px-1 text-[9px] font-semibold normal-case tracking-wide text-rose-300">Deactivated</span>
                       )}
-                      <span className="absolute -bottom-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-emerald-500 ring-1 ring-[#1e1f23]" />
+                      <span className="absolute -bottom-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-emerald-500 ring-1 ring-border" />
                     </button>
                   </PopoverTrigger>
-                  <PopoverContent align="start" className="w-64 p-4 bg-[#141518] border border-[#2a2c34] shadow-2xl rounded-2xl space-y-3 z-50 text-slate-100">
+                  <PopoverContent align="start" className="w-64 p-4 bg-card border border-border shadow-2xl rounded-xl space-y-3 z-50 text-slate-100">
                     <div className="space-y-2.5">
                       <div className="flex items-start justify-between">
                         <div>
-                          <div className="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Assignee</div>
-                          <div className="text-sm font-bold text-slate-100">
+                          <div className="text-[10px] normal-case font-semibold text-slate-400 normal-case">Assignee</div>
+                          <div className="text-sm font-semibold text-slate-100">
                             {assignee?.display_name || "Unassigned"}
                           </div>
                           {assignee?.is_active === false && (
-                            <div className="mt-1"><span className="shrink-0 rounded border border-rose-500/40 bg-rose-500/10 px-1 text-[9px] font-semibold uppercase tracking-wide text-rose-300">Deactivated</span></div>
+                            <div className="mt-1"><span className="shrink-0 rounded border border-rose-500/40 bg-rose-500/10 px-1 text-[9px] font-semibold normal-case tracking-wide text-rose-300">Deactivated</span></div>
                           )}
                         </div>
-                        <Avatar className="h-8 w-8 border border-slate-700 bg-slate-800 text-slate-100 text-xs font-bold shrink-0">
+                        <Avatar className="h-8 w-8 border border-slate-700 bg-slate-800 text-slate-100 text-xs font-semibold shrink-0">
                           {assignee?.avatar_url ? (
                             <AvatarImage src={assignee.avatar_url} />
                           ) : (
-                            <AvatarFallback className="text-xs font-bold text-slate-200 bg-slate-700">
+                            <AvatarFallback className="text-xs font-semibold text-slate-200 bg-slate-700">
                               {assignee ? (assignee.display_name.trim().split(/\s+/).length >= 2 ? (assignee.display_name.trim().split(/\s+/)[0][0] + assignee.display_name.trim().split(/\s+/).slice(-1)[0][0]).toUpperCase() : assignee.display_name.slice(0, 2).toUpperCase()) : "U"}
                             </AvatarFallback>
                           )}
@@ -715,18 +715,18 @@ export function TaskCard({
                       {creator && (
                         <div className="pt-2 border-t border-slate-800 flex items-start justify-between">
                           <div>
-                            <div className="text-[10px] uppercase font-bold text-amber-400 tracking-wider flex items-center gap-1">
+                            <div className="text-[10px] normal-case font-semibold text-amber-400 normal-case flex items-center gap-1">
                               <UserCheck className="h-3 w-3" /> Assigned By
                             </div>
                             <div className="text-xs font-semibold text-slate-200">
                               {creator.display_name}
                             </div>
                           </div>
-                          <Avatar className="h-7 w-7 border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-bold shrink-0">
+                          <Avatar className="h-7 w-7 border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-semibold shrink-0">
                             {creator.avatar_url ? (
                               <AvatarImage src={creator.avatar_url} />
                             ) : (
-                              <AvatarFallback className="text-[10px] font-bold text-amber-300 bg-amber-950/60">
+                              <AvatarFallback className="text-[10px] font-semibold text-amber-300 bg-amber-950/60">
                                 {(creator.display_name.trim().split(/\s+/).length >= 2 ? (creator.display_name.trim().split(/\s+/)[0][0] + creator.display_name.trim().split(/\s+/).slice(-1)[0][0]).toUpperCase() : creator.display_name.slice(0, 2).toUpperCase())}
                               </AvatarFallback>
                             )}
@@ -763,8 +763,8 @@ export function TaskCard({
                         <StatusBadge status={task.status} timerRunning={!!task.started_at} />
                       </button>
                     </PopoverTrigger>
-                    <PopoverContent align="start" className="w-48 p-1.5 bg-[#1c1d22] border border-[#2e3038] shadow-2xl rounded-xl space-y-1 z-50 text-xs">
-                      <div className="px-2 py-1 text-[10px] font-semibold text-slate-400 uppercase tracking-wider">
+                    <PopoverContent align="start" className="w-48 p-1.5 bg-secondary border border-border shadow-2xl rounded-xl space-y-1 z-50 text-xs">
+                      <div className="px-2 py-1 text-[10px] font-semibold text-slate-400 normal-case">
                         Task Status
                       </div>
                       {[
@@ -796,7 +796,7 @@ export function TaskCard({
                             }
                             await setStatus(s as TaskStatus);
                           }}
-                          className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs font-medium hover:bg-[#282a32] text-slate-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs font-medium hover:bg-accent text-slate-200 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                           <span className="flex items-center gap-2">
                             <StatusBadge status={s as TaskStatus} />
@@ -823,7 +823,7 @@ export function TaskCard({
                     <button
                       type="button"
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium border bg-[#2b2d35] text-slate-300 border-slate-700/60 hover:bg-[#353842] transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium border bg-accent text-slate-300 border-slate-700/60 hover:bg-accent transition-colors cursor-pointer"
                     >
                       <Flag className={cn(
                         "h-3 w-3",
@@ -832,8 +832,8 @@ export function TaskCard({
                       <span>{task.priority}</span>
                     </button>
                   </PopoverTrigger>
-                  <PopoverContent align="start" className="w-56 p-2 bg-[#1c1d22] border border-[#2e3038] shadow-2xl rounded-xl space-y-1 z-50">
-                    <div className="px-2 py-1 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                  <PopoverContent align="start" className="w-56 p-2 bg-secondary border border-border shadow-2xl rounded-xl space-y-1 z-50">
+                    <div className="px-2 py-1 text-[11px] font-semibold text-slate-400 normal-case">
                       Priority
                     </div>
                     <button
@@ -843,7 +843,7 @@ export function TaskCard({
                         toast.success("Priority set to High");
                         onChanged();
                       }}
-                      className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs font-medium hover:bg-[#282a32] text-slate-200 cursor-pointer"
+                      className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs font-medium hover:bg-accent text-slate-200 cursor-pointer"
                     >
                       <span className="flex items-center gap-2">
                         <Flag className="h-3.5 w-3.5 text-amber-400 fill-amber-400/20" /> High
@@ -857,7 +857,7 @@ export function TaskCard({
                         toast.success("Priority set to Normal");
                         onChanged();
                       }}
-                      className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs font-medium hover:bg-[#282a32] text-slate-200 cursor-pointer"
+                      className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs font-medium hover:bg-accent text-slate-200 cursor-pointer"
                     >
                       <span className="flex items-center gap-2">
                         <Flag className="h-3.5 w-3.5 text-blue-400 fill-blue-400/20" /> Normal
@@ -871,7 +871,7 @@ export function TaskCard({
                         toast.success("Priority set to Low");
                         onChanged();
                       }}
-                      className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs font-medium hover:bg-[#282a32] text-slate-200 cursor-pointer"
+                      className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg text-xs font-medium hover:bg-accent text-slate-200 cursor-pointer"
                     >
                       <span className="flex items-center gap-2">
                         <Flag className="h-3.5 w-3.5 text-slate-400" /> Low
@@ -889,7 +889,7 @@ export function TaskCard({
                       e.stopPropagation();
                       handleCarryWithTimer();
                     }}
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 h-6 px-2.5 rounded-md whitespace-nowrap leading-none bg-transparent border border-slate-600 text-slate-300 hover:bg-[#282a32] hover:text-slate-100 text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-50"
+                    className="inline-flex shrink-0 items-center justify-center gap-1.5 h-6 px-2.5 rounded-md whitespace-nowrap leading-none bg-transparent border border-slate-600 text-slate-300 hover:bg-accent hover:text-slate-100 text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {carryBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <CalendarClock className="h-3 w-3" />}
                     Carry to tomorrow
@@ -934,14 +934,14 @@ export function TaskCard({
         {/* Inline Expandable Completion Panel (matching screenshot design) */}
         {completeModalOpen && (
           <div
-            className="mt-2.5 p-3 rounded-xl bg-[#141519] border border-slate-500/40 shadow-inner flex flex-col gap-2.5 animate-in fade-in slide-in-from-top-1 duration-150 cursor-default"
+            className="mt-2.5 p-3 rounded-xl bg-card border border-slate-500/40 shadow-none flex flex-col gap-2.5 animate-in fade-in slide-in-from-top-1 duration-150 cursor-default"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header row with title, cancel and Save button */}
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
                 <CheckCircle2 className="h-4 w-4 text-emerald-400 shrink-0" />
-                <span className="text-xs font-bold text-slate-100 truncate">Log Hours & Complete</span>
+                <span className="text-xs font-semibold text-slate-100 truncate">Log Hours & Complete</span>
               </div>
               <div className="flex items-center gap-1.5 shrink-0">
                 <button
@@ -956,7 +956,7 @@ export function TaskCard({
                   size="sm"
                   disabled={inlineBusy}
                   onClick={handleInlineSubmit}
-                  className="h-7 px-3 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white gap-1 rounded-lg shadow-sm cursor-pointer"
+                  className="h-7 px-3 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white gap-1 rounded-lg shadow-none cursor-pointer"
                 >
                   {inlineBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
                   <span>Save ↵</span>
@@ -974,7 +974,7 @@ export function TaskCard({
                 <Input
                   type="text"
                   placeholder="e.g. 1.5, 45m"
-                  className="h-8 text-xs font-bold text-emerald-400 bg-[#090a0d] border-[#2b2c34] focus-visible:ring-1 focus-visible:ring-emerald-500/50 placeholder:text-slate-600"
+                  className="h-8 text-xs font-semibold text-emerald-400 bg-background border-border focus-visible:ring-1 focus-visible:ring-emerald-500/50 placeholder:text-slate-600"
                   value={inlineHours}
                   onChange={(e) => setInlineHours(e.target.value)}
                   disabled={inlineBusy}
@@ -994,7 +994,7 @@ export function TaskCard({
                 <Input
                   type="text"
                   placeholder="What did you finish?"
-                  className="h-8 text-xs bg-[#090a0d] border-[#2b2c34] text-slate-200 placeholder:text-slate-600 focus-visible:ring-1 focus-visible:ring-slate-500/50"
+                  className="h-8 text-xs bg-background border-border text-slate-200 placeholder:text-slate-600 focus-visible:ring-1 focus-visible:ring-slate-500/50"
                   value={inlineNote}
                   onChange={(e) => setInlineNote(e.target.value)}
                   disabled={inlineBusy}
@@ -1193,7 +1193,7 @@ function ClickUpDatePickerPopover({
             "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium border transition-colors cursor-pointer",
             overdue
               ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
-              : "bg-[#2b2d35] text-slate-300 border-slate-700/60 hover:bg-[#353842]"
+              : "bg-accent text-slate-300 border-slate-700/60 hover:bg-accent"
           )}
         >
           <Clock className="h-3 w-3 opacity-70" />
@@ -1206,20 +1206,20 @@ function ClickUpDatePickerPopover({
         sideOffset={8}
         collisionPadding={16}
         avoidCollisions={true}
-        className="w-[450px] p-3 bg-[#18191d] border border-[#2b2d35] shadow-2xl rounded-2xl z-50 text-slate-100 space-y-2.5 max-h-[85vh] overflow-y-auto"
+        className="w-[450px] p-3 bg-card border border-border shadow-2xl rounded-xl z-50 text-slate-100 space-y-2.5 max-h-[85vh] overflow-y-auto"
       >
         {/* Top Header Bar Inputs (Image 1) */}
         <div className="flex items-center gap-2 text-xs">
           <div className="flex-1 relative">
             <Input
               placeholder="Start date"
-              className="h-7.5 text-xs pl-7 bg-[#222329] border-[#31333d] text-slate-200 placeholder:text-slate-500 rounded-lg focus:border-slate-500"
+              className="h-7.5 text-xs pl-7 bg-accent border-border text-slate-200 placeholder:text-slate-500 rounded-lg focus:border-slate-500"
             />
             <Clock className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
           </div>
 
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1a2233] border border-[#5C8EFA]/50 text-xs font-semibold text-[#5C8EFA] shadow-xs">
-            <Clock className="h-3.5 w-3.5 text-[#5C8EFA]" />
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-accent border border-ring/50 text-xs font-semibold text-foreground shadow-none">
+            <Clock className="h-3.5 w-3.5 text-foreground" />
             <span>{task.due_date ? formatDate(task.due_date) : "Due date"}</span>
             {task.due_date && (
               <button
@@ -1237,7 +1237,7 @@ function ClickUpDatePickerPopover({
         </div>
 
         {/* Split 2-Pane Presets & Calendar Body (Image 1) */}
-        <div className="grid grid-cols-12 divide-x divide-[#2b2d35] text-xs pt-0.5">
+        <div className="grid grid-cols-12 divide-x divide-border text-xs pt-0.5">
           {/* Left Pane Presets */}
           <div className="col-span-5 pr-2.5 space-y-0.5">
             {[
@@ -1254,10 +1254,10 @@ function ClickUpDatePickerPopover({
                   key={pr.id}
                   type="button"
                   onClick={() => setDueDate(date, label)}
-                  className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-[#262938] hover:text-[#5C8EFA] text-slate-300 text-left transition-all cursor-pointer text-xs group/preset"
+                  className="w-full flex items-center justify-between px-2 py-1.5 rounded-lg hover:bg-accent hover:text-foreground text-slate-300 text-left transition-all cursor-pointer text-xs group/preset"
                 >
                   <span className="font-medium group-hover/preset:translate-x-0.5 transition-transform">{pr.label}</span>
-                  <span className="text-[11px] text-slate-500 font-mono group-hover/preset:text-[#5C8EFA]/80">
+                  <span className="text-[11px] text-slate-500 font-mono group-hover/preset:text-foreground/80">
                     {pr.hint}
                   </span>
                 </button>
@@ -1267,7 +1267,7 @@ function ClickUpDatePickerPopover({
 
           {/* Right Pane Month Calendar (Image 1) */}
           <div className="col-span-7 pl-2.5 space-y-1.5">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-200">
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-200">
               <span>
                 {monthName} {year}
               </span>
@@ -1324,10 +1324,10 @@ function ClickUpDatePickerPopover({
                     className={cn(
                       "h-6.5 w-6.5 rounded-full flex items-center justify-center font-medium transition-all mx-auto cursor-pointer text-xs",
                       isSelected
-                        ? "bg-[#5C8EFA] text-[#0A0F1D] font-bold shadow-md shadow-blue-500/25 rounded-lg scale-105"
+                        ? "bg-primary text-primary-foreground font-semibold shadow-none shadow-none rounded-lg scale-105"
                         : isTodayDate
-                        ? "bg-rose-500/90 text-white font-bold rounded-full shadow-sm hover:bg-rose-500"
-                        : "hover:bg-[#2b2e3e] hover:text-slate-100 text-slate-300"
+                        ? "bg-rose-500/90 text-white font-semibold rounded-full shadow-none hover:bg-rose-500"
+                        : "hover:bg-accent hover:text-slate-100 text-slate-300"
                     )}
                   >
                     {d}

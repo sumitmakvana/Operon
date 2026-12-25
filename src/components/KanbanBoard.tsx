@@ -50,15 +50,15 @@ export function KanbanBoard({
       key: "To Do",
       label: "TO DO",
       icon: <CircleDashed className="h-3.5 w-3.5 text-slate-400" />,
-      badgeStyle: "bg-[#25262c] text-slate-200 border-[#383a45]",
-      addBtnStyle: "text-slate-400 hover:text-slate-200 hover:bg-[#202127]",
+      badgeStyle: "bg-accent text-slate-200 border-input",
+      addBtnStyle: "text-slate-400 hover:text-slate-200 hover:bg-accent",
     },
     {
       key: "In Progress",
       label: "IN PROGRESS",
       icon: <PlayCircle className="h-3.5 w-3.5 text-blue-400 fill-blue-400/20" />,
-      badgeStyle: "bg-[#1d273b] text-blue-400 border-blue-500/40",
-      addBtnStyle: "text-blue-400 hover:text-blue-300 hover:bg-[#1a2336]",
+      badgeStyle: "bg-accent text-blue-400 border-blue-500/40",
+      addBtnStyle: "text-blue-400 hover:text-blue-300 hover:bg-accent",
     },
     {
       key: "In Review",
@@ -71,15 +71,15 @@ export function KanbanBoard({
       key: "Completed",
       label: "COMPLETE",
       icon: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />,
-      badgeStyle: "bg-[#152e25] text-emerald-400 border-emerald-500/40",
-      addBtnStyle: "text-emerald-400 hover:text-emerald-300 hover:bg-[#122820]",
+      badgeStyle: "bg-green-950 text-emerald-400 border-emerald-500/40",
+      addBtnStyle: "text-emerald-400 hover:text-emerald-300 hover:bg-green-950",
     },
     {
       key: "Blocked",
       label: "BLOCKED",
       icon: <AlertOctagon className="h-3.5 w-3.5 text-amber-400" />,
-      badgeStyle: "bg-[#332514] text-amber-400 border-amber-500/40",
-      addBtnStyle: "text-amber-400 hover:text-amber-300 hover:bg-[#2b1f11]",
+      badgeStyle: "bg-amber-950 text-amber-400 border-amber-500/40",
+      addBtnStyle: "text-amber-400 hover:text-amber-300 hover:bg-amber-950",
     },
   ];
 
@@ -201,7 +201,7 @@ export function KanbanBoard({
                 }
               }}
               className={cn(
-                "flex flex-col bg-[#141518] border border-[#23242a] rounded-2xl p-2.5 min-w-0 w-full shrink-0 shadow-lg space-y-2.5 transition-colors",
+                "flex flex-col bg-card border border-border rounded-xl p-2.5 min-w-0 w-full shrink-0 shadow-none space-y-2.5 transition-colors",
                 // the In Review column gets the same soft lavender outline as its cards
                 col.key === "In Review" && "border-review/40",
                 dropTargetStatus === col.key && "border-primary/70 bg-primary/5",
@@ -212,7 +212,7 @@ export function KanbanBoard({
                 <div className="flex items-center gap-2">
                   <div
                     className={cn(
-                      "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-bold border shadow-xs",
+                      "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold border shadow-none",
                       col.badgeStyle
                     )}
                   >
@@ -227,7 +227,7 @@ export function KanbanBoard({
                     <button
                       type="button"
                       onClick={() => onAddTask?.(col.key)}
-                      className="p-1 hover:text-slate-200 rounded hover:bg-[#23242a]"
+                      className="p-1 hover:text-slate-200 rounded hover:bg-accent"
                     >
                       <Plus className="h-3.5 w-3.5" />
                     </button>

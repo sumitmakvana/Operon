@@ -215,7 +215,7 @@ export function LeaveDialog({
               <Palmtree className="h-3.5 w-3.5" />
             </div>
             <div>
-              <DialogTitle className="text-sm font-bold text-foreground">
+              <DialogTitle className="text-sm font-semibold text-foreground">
                 {leaveToEdit ? "Edit Leave / WFH Request" : "Request Leave / WFH"}
               </DialogTitle>
               <DialogDescription className="text-[11px] text-muted-foreground">
@@ -238,7 +238,7 @@ export function LeaveDialog({
               <Select value={selectedMemberId || user?.id} onValueChange={setSelectedMemberId}>
                 <SelectTrigger id="employee_select" className="h-8 text-xs bg-background border-border">
                   <div className="flex items-center gap-1.5 truncate">
-                    <div className="h-4 w-4 rounded-full bg-primary/15 text-[9px] font-bold text-primary flex items-center justify-center shrink-0">
+                    <div className="h-4 w-4 rounded-full bg-primary/15 text-[9px] font-semibold text-primary flex items-center justify-center shrink-0">
                       {memberInitials}
                     </div>
                     <span className="truncate">{selectedProfile?.display_name || "Select team member"}</span>
@@ -258,7 +258,7 @@ export function LeaveDialog({
                     return (
                       <SelectItem key={p.id} value={p.id} className="text-xs">
                         <div className="flex items-center gap-2">
-                          <div className="h-4 w-4 rounded-full bg-primary/10 text-[9px] font-bold text-primary flex items-center justify-center shrink-0">
+                          <div className="h-4 w-4 rounded-full bg-primary/10 text-[9px] font-semibold text-primary flex items-center justify-center shrink-0">
                             {initials}
                           </div>
                           <span>{p.display_name}</span>
@@ -292,7 +292,7 @@ export function LeaveDialog({
                     className={cn(
                       "flex items-center gap-2 p-2 rounded-lg border text-left text-xs transition-all cursor-pointer select-none",
                       isSelected
-                        ? "border-primary bg-primary/10 text-foreground font-semibold shadow-xs ring-1 ring-primary/40"
+                        ? "border-primary bg-primary/10 text-foreground font-semibold shadow-none ring-1 ring-primary/40"
                         : "border-border/80 bg-muted/20 hover:bg-muted/40 text-muted-foreground hover:text-foreground"
                     )}
                   >
@@ -356,7 +356,7 @@ export function LeaveDialog({
               <span className="text-muted-foreground text-[10px] font-medium flex items-center gap-1">
                 <Calendar className="h-3 w-3 text-primary" /> Working Days:
               </span>
-              <span className="font-bold text-foreground text-[11px] bg-card px-2 py-0.2 rounded border border-border shadow-xs">
+              <span className="font-semibold text-foreground text-[11px] bg-card px-2 py-0.2 rounded border border-border shadow-none">
                 {daysCount} {daysCount === 1 ? "Day" : "Days"}
                 {leaveType === "half_day" ? " (Half Day)" : leaveType === "wfh" ? " (Remote WFH)" : ""}
               </span>
@@ -473,7 +473,7 @@ export function LeaveDialog({
               type="submit"
               size="sm"
               disabled={submitting || !startDate || !!plannedDateError}
-              className="text-xs h-7.5 px-3.5 gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer shadow-xs"
+              className="text-xs h-7.5 px-3.5 gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer shadow-none"
             >
               <Check className="h-3.5 w-3.5" />
               {submitting ? "Saving..." : leaveToEdit ? "Update Request" : "Submit Request"}

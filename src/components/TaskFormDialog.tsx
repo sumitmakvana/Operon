@@ -1013,9 +1013,9 @@ export function TaskFormDialog({
                 </Badge>
               </div>
 
-              <div className="border border-border rounded-xl overflow-x-auto max-h-[55vh] overflow-y-auto bg-card shadow-md">
+              <div className="border border-border rounded-xl overflow-x-auto max-h-[55vh] overflow-y-auto bg-card shadow-none">
                 <table className="w-full text-[11px] text-left border-collapse">
-                  <thead className="sticky top-0 bg-secondary z-10 text-muted-foreground uppercase text-[10px] tracking-wider font-semibold border-b border-border">
+                  <thead className="sticky top-0 bg-secondary z-10 text-muted-foreground normal-case text-[10px] normal-case font-semibold border-b border-border">
                     <tr>
                       <th className="py-2.5 px-2 text-center w-7 border-r border-border/40">#</th>
                       <th className="py-2.5 px-2 min-w-[180px] border-r border-border/40">Task Name *</th>
@@ -1315,7 +1315,7 @@ export function TaskFormDialog({
                 {/* Task Title Input Section */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                    <span className="text-xs font-semibold text-muted-foreground normal-case">
                       Task Title <span className="text-destructive">*</span>
                     </span>
                     <span className="text-[11px] text-muted-foreground/70">Fill up all information</span>
@@ -1641,7 +1641,7 @@ export function TaskFormDialog({
                       {assigneeLeaveWarning && (
                         <div
                           className={cn(
-                            "mt-1.5 text-[10px] font-medium px-2 py-1 rounded flex items-center gap-1.5 border shadow-xs",
+                            "mt-1.5 text-[10px] font-medium px-2 py-1 rounded flex items-center gap-1.5 border shadow-none",
                             assigneeLeaveWarning.leave_type === "wfh"
                               ? "text-status-progress bg-status-progress/15 border-status-progress/30"
                               : "text-status-hold bg-status-hold/15 border-status-hold/30"
@@ -1826,7 +1826,7 @@ export function TaskFormDialog({
                           return (
                             <div
                               key={item.id}
-                              className="relative group bg-secondary/60 border border-border rounded-lg p-1.5 flex items-center gap-2 overflow-hidden shadow-xs"
+                              className="relative group bg-secondary/60 border border-border rounded-lg p-1.5 flex items-center gap-2 overflow-hidden shadow-none"
                             >
                               {isImage ? (
                                 <img
@@ -1850,7 +1850,7 @@ export function TaskFormDialog({
                               <button
                                 type="button"
                                 onClick={() => removePendingFile(item.id)}
-                                className="p-1 rounded-full bg-destructive/90 text-white hover:bg-destructive transition-colors shrink-0 shadow-sm"
+                                className="p-1 rounded-full bg-destructive/90 text-white hover:bg-destructive transition-colors shrink-0 shadow-none"
                                 title="Remove attachment"
                               >
                                 <X className="h-3 w-3" />
@@ -1953,7 +1953,7 @@ export function TaskFormDialog({
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={saving} className="text-muted-foreground hover:text-foreground">
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={saving} className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-md px-5">
+          <Button onClick={handleSave} disabled={saving} className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-none px-5">
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             <span>
               {form.id

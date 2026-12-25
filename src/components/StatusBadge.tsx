@@ -2,6 +2,7 @@ import { cn } from "@/lib/utils";
 import { statusColor } from "@/lib/colors";
 import type { TaskStatus } from "@/lib/types";
 import { Palmtree, Pause } from "lucide-react";
+import { StatusGlyph } from "@/components/StatusGlyph";
 
 export function StatusBadge({
   status,
@@ -28,7 +29,7 @@ export function StatusBadge({
     return (
       <span
         className={cn(
-          "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-medium bg-amber-500/10 text-amber-300/90 border-amber-500/25",
+          "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium bg-amber-500/10 text-amber-300/90 border-amber-500/25",
           className,
         )}
         title={reason ? `On Leave: ${reason}` : "On Leave (Timer Paused)"}
@@ -47,12 +48,13 @@ export function StatusBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium",
         statusColor[status],
         className,
       )}
       title={reason ? `${status}: ${reason}` : status === "In Progress" && timerRunning === false ? "In Progress - timer is paused" : status}
     >
+      <StatusGlyph status={status} />
       <span>{status}</span>
       {status === "In Progress" && timerRunning === false && (
         <span className="inline-flex items-center gap-0.5 font-normal text-amber-400 border-l border-amber-500/30 pl-1 ml-0.5 whitespace-nowrap">

@@ -170,7 +170,7 @@ export function MyTodayWorkSummaryCard({ tasks = [], allTasks, completedTotal, u
       {/* TOP ROW: 4 KPI Cards using App Theme Tokens */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
         {/* Completed Card */}
-        <div className="bg-card border border-border p-3 rounded-xl relative group hover:border-primary/40 transition-all shadow-sm">
+        <div className="bg-card border border-border p-3 rounded-xl relative group hover:border-primary/40 transition-all shadow-none">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-medium">
               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
@@ -181,13 +181,13 @@ export function MyTodayWorkSummaryCard({ tasks = [], allTasks, completedTotal, u
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-xl font-black text-foreground">{completedCount}</span>
+            <span className="text-xl font-semibold text-foreground">{completedCount}</span>
             <span className="text-[11px] text-emerald-500 font-mono">/ {totalCount} tasks</span>
           </div>
         </div>
 
         {/* In Progress Card */}
-        <div className="bg-card border border-border p-3 rounded-xl relative group hover:border-primary/40 transition-all shadow-sm">
+        <div className="bg-card border border-border p-3 rounded-xl relative group hover:border-primary/40 transition-all shadow-none">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-medium">
               <Clock className="w-3.5 h-3.5 text-primary" />
@@ -198,13 +198,13 @@ export function MyTodayWorkSummaryCard({ tasks = [], allTasks, completedTotal, u
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-xl font-black text-foreground">{inProgressToday.length}</span>
+            <span className="text-xl font-semibold text-foreground">{inProgressToday.length}</span>
             <span className="text-[11px] text-primary font-medium">active</span>
           </div>
         </div>
 
         {/* Blocked Card */}
-        <div className="bg-card border border-border p-3 rounded-xl relative group hover:border-destructive/40 transition-all shadow-sm">
+        <div className="bg-card border border-border p-3 rounded-xl relative group hover:border-destructive/40 transition-all shadow-none">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2 text-muted-foreground text-xs font-medium">
               <AlertOctagon className="w-3.5 h-3.5 text-destructive" />
@@ -215,13 +215,13 @@ export function MyTodayWorkSummaryCard({ tasks = [], allTasks, completedTotal, u
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-xl font-black text-foreground">{blockedToday.length}</span>
+            <span className="text-xl font-semibold text-foreground">{blockedToday.length}</span>
             <span className="text-[11px] text-destructive font-medium">held</span>
           </div>
         </div>
 
         {/* Pending Card */}
-        <div className="bg-card border border-border p-3 rounded-xl relative group hover:border-amber-500/40 transition-all shadow-md">
+        <div className="bg-card border border-border p-3 rounded-xl relative group hover:border-amber-500/40 transition-all shadow-none">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-muted-foreground text-xs font-medium">
               <FileText className="w-3.5 h-3.5 text-amber-500" />
@@ -232,14 +232,14 @@ export function MyTodayWorkSummaryCard({ tasks = [], allTasks, completedTotal, u
             </div>
           </div>
           <div className="mt-2 flex items-baseline gap-1.5">
-            <span className="text-xl font-black text-foreground">{pendingToday.length}</span>
+            <span className="text-xl font-semibold text-foreground">{pendingToday.length}</span>
             <span className="text-[11px] text-amber-500 font-medium">queued</span>
           </div>
         </div>
       </div>
 
       {/* MAIN CONTAINER: TOTAL TASK COMPLETIONS TREND CHART (App Theme Tokens) */}
-      <Card className="border border-border bg-card shadow-lg overflow-hidden rounded-2xl">
+      <Card className="border border-border bg-card shadow-none overflow-hidden rounded-xl">
         <CardHeader className="pb-3 pt-3.5 px-4 border-b border-border bg-card/90">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
@@ -247,7 +247,7 @@ export function MyTodayWorkSummaryCard({ tasks = [], allTasks, completedTotal, u
                 <LineChartIcon className="w-4 h-4" />
               </div>
               <div>
-                <CardTitle className="text-sm font-bold text-foreground flex items-center gap-1.5">
+                <CardTitle className="text-sm font-semibold text-foreground flex items-center gap-1.5">
                   Total Task Completions {userName ? <span className="text-primary font-normal">— {userName}</span> : ""}
                 </CardTitle>
                 <p className="text-[11px] text-muted-foreground">
@@ -385,7 +385,7 @@ export function MyTodayWorkSummaryCard({ tasks = [], allTasks, completedTotal, u
                 <ul className="space-y-1.5 max-h-36 overflow-y-auto pr-1">
                   {completedToday.map((t) => (
                     <li key={t.id} className="flex items-center gap-2 p-1.5 rounded-lg bg-secondary border border-border">
-                      <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-300 bg-emerald-500/20 px-1 py-0.5 rounded font-bold border border-emerald-500/30 shrink-0">
+                      <span className="font-mono text-[10px] text-emerald-600 dark:text-emerald-300 bg-emerald-500/20 px-1 py-0.5 rounded font-semibold border border-emerald-500/30 shrink-0">
                         {t.task_code}
                       </span>
                       <span className="text-foreground flex-1 truncate font-medium text-[11px]">
@@ -416,7 +416,7 @@ export function MyTodayWorkSummaryCard({ tasks = [], allTasks, completedTotal, u
                       className="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-secondary border border-border"
                     >
                       <div className="flex items-center gap-2 flex-1 min-w-0">
-                        <span className="font-mono text-[10px] text-primary bg-primary/20 px-1 py-0.5 rounded font-bold border border-primary/30 shrink-0">
+                        <span className="font-mono text-[10px] text-primary bg-primary/20 px-1 py-0.5 rounded font-semibold border border-primary/30 shrink-0">
                           {t.task_code}
                         </span>
                         <span className="truncate font-medium text-foreground text-[11px]">{t.task_name}</span>
@@ -456,7 +456,7 @@ export function MyTodayWorkSummaryCard({ tasks = [], allTasks, completedTotal, u
                 size="sm"
                 onClick={handleSubmitNote}
                 disabled={isSubmitting}
-                className="h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-md px-3.5 gap-1.5"
+                className="h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-none px-3.5 gap-1.5"
               >
                 {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
                 <span>Submit Recap</span>

@@ -66,14 +66,14 @@ export function UnstartedTaskLeaveModal() {
 
   return (
     <Dialog open={open} onOpenChange={(v) => !v && handleDismiss()}>
-      <DialogContent className="sm:max-w-md border-border/80 bg-card text-card-foreground shadow-2xl p-6 rounded-2xl">
+      <DialogContent className="sm:max-w-md border-border/80 bg-card text-card-foreground shadow-2xl p-6 rounded-xl">
         <DialogHeader className="space-y-3">
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20 shrink-0">
               <Clock className="h-6 w-6" />
             </div>
             <div>
-              <DialogTitle className="text-lg font-bold text-foreground">
+              <DialogTitle className="text-lg font-semibold text-foreground">
                 12:00 PM Work Status Check
               </DialogTitle>
               <p className="text-xs text-muted-foreground">Automated Leave & Work Verification</p>
@@ -109,7 +109,7 @@ export function UnstartedTaskLeaveModal() {
             type="button"
             onClick={handleConfirmLeave}
             disabled={loading}
-            className="w-full sm:w-auto h-9 text-xs font-semibold gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm"
+            className="w-full sm:w-auto h-9 text-xs font-semibold gap-1.5 bg-emerald-600 text-white hover:bg-emerald-700 shadow-none"
           >
             <CheckCircle2 className="h-4 w-4" />
             Yes, Mark Leave Today

@@ -96,7 +96,7 @@ export function ReviewPanel({
       )}
     >
       <header className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-1 text-[10px] font-semibold uppercase tracking-wide text-review">
+        <div className="flex min-w-0 items-center gap-1 text-[10px] font-semibold normal-case tracking-wide text-review">
           <Eye className="h-3 w-3 shrink-0" aria-hidden />
           <span>In review</span>
           {cycleNo > 1 && (
