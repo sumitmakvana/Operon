@@ -104,7 +104,7 @@ function NotifPrefsPage() {
   return (
     <div className="max-w-xl mx-auto px-3 md:px-4 py-4 space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Notification preferences</h1>
+        <h1 className="text-[15px] font-medium">Notification preferences</h1>
         <Button onClick={save} disabled={busy} size="sm" className="gap-1.5 shadow-none">
           <Save className="w-4 h-4" /> {busy ? "Saving…" : "Save All Changes"}
         </Button>

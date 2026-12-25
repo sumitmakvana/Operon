@@ -64,7 +64,7 @@ function ChangePasswordPage() {
 
   return (
     <div className="max-w-xl mx-auto px-3 md:px-4 py-4 space-y-4">
-      <h1 className="text-xl font-semibold">Change password</h1>
+      <h1 className="text-[15px] font-medium">Change password</h1>
       <Card className="p-4">
         <form onSubmit={submit} className="space-y-4">
           {/* Lets password managers update the right entry. */}

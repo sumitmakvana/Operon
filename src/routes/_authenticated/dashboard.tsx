@@ -79,9 +79,9 @@ function DashboardPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-3 md:px-4 py-4 space-y-5">
-      <h1 className="text-xl font-semibold">Manager dashboard</h1>
+      <h1 className="text-[15px] font-medium">Manager dashboard</h1>
 
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+      <div className="stat-strip grid grid-cols-2 md:grid-cols-5">
         <Tile icon={<ListChecks className="h-4 w-4" />} label="Total" value={stats.total} />
         <Tile icon={<TrendingUp className="h-4 w-4 text-status-progress" />} label="Active" value={stats.active} />
         <Tile icon={<CheckCircle2 className="h-4 w-4 text-status-completed" />} label="Done today" value={stats.completedToday} />

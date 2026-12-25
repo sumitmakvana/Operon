@@ -34,7 +34,7 @@ function ConfigurePage() {
     <div className="max-w-5xl mx-auto px-3 md:px-4 py-4 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-xl font-semibold">Configure</h1>
+          <h1 className="text-[15px] font-medium">Configure</h1>
           <p className="text-xs text-muted-foreground">Build work types, workflows, forms, and approvals — no code needed.</p>
         </div>
         <div className="flex gap-2">

@@ -162,7 +162,7 @@ function EmailOperationsPage() {
   return (
     <div className="max-w-3xl mx-auto px-3 md:px-4 py-4 space-y-5">
       <div className="flex items-center justify-between">
-        <h1 className="text-xl font-semibold">Email Operations</h1>
+        <h1 className="text-[15px] font-medium">Email Operations</h1>
         <Button onClick={saveAll} disabled={busy} size="sm" className="gap-1.5 shadow-none">
           <Save className="w-4 h-4" /> {busy ? "Saving…" : "Save Changes"}
         </Button>

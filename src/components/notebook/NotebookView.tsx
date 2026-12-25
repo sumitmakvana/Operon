@@ -142,7 +142,7 @@ export function NotebookView() {
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
+              <h1 className="text-[15px] font-medium text-foreground flex items-center gap-2">
                 Notebook & Keep Notes
               </h1>
               <p className="text-xs text-muted-foreground">

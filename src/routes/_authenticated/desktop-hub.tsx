@@ -39,7 +39,7 @@ function DownloadHubPage() {
   return (
     <div className="max-w-3xl mx-auto px-3 md:px-6 py-5 space-y-5">
       <div className="text-center space-y-1 pb-2">
-        <h1 className="text-xl font-semibold text-foreground tracking-tight flex items-center justify-center gap-2">
+        <h1 className="text-[15px] font-medium text-foreground flex items-center justify-center gap-2">
           <Laptop className="h-5 w-5 text-primary" /> Get Operon on your desktop
         </h1>
         <p className="text-xs text-muted-foreground">

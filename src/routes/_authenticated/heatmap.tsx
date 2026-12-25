@@ -73,7 +73,7 @@ function HeatmapPage() {
     <div className="max-w-6xl mx-auto px-3 md:px-4 py-4 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div>
-          <h1 className="text-xl font-semibold">Workload heatmap</h1>
+          <h1 className="text-[15px] font-medium">Workload heatmap</h1>
           <p className="text-xs text-muted-foreground">Last 7 days · planned hours per member</p>
         </div>
         {isManager && (

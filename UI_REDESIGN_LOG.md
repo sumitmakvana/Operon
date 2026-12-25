@@ -103,3 +103,18 @@ tests/services/workload.test.ts :: services/workload.snapshotToday upserts rows
 - Not added, as agreed: Search page, new keyboard shortcuts, "What's new" card.
 
 Nothing was pushed or deployed.
+
+## Layout pass: match the preview (26 December 2026)
+
+Phases 0 to 7 changed colours and components but kept most page layouts. This pass changes the layouts.
+
+- **Colours:** background and sidebar `#09090B`, surfaces `#111114`, modals and menus `#16161B`, borders `#27272A`, text `#F4F4F5` / `#A1A1AA`.
+- **Task rows:** `TaskCard` has a new `variant="row"` (priority bars, task code, status circle, title, project, assignee, due date). It uses the same handlers, menus and dialogs as the card. Used on Tasks, My Day (list view), Blockers and the Calendar day dialog. The board keeps cards, with full-width titles.
+- **Where row controls went:** logged-hours badges show on very wide screens only, and the description preview is in the task detail dialog. On phones the quick actions sit on a second line.
+- **Team Capacity:** project cards are now full-width sections with one row per member. The avatar stack and the footer buttons are gone; "Assign Task" is in the section header and "View Full Details" is in its menu.
+- **Page headers:** large titles are now small; Tasks and Team Capacity have no visible title, as in the preview.
+- **Stat rows** are single hairline strips (`.stat-strip`); the Calendar panels are flat; numbers use the UI font.
+
+Checks: 1079 tests pass and 36 fail (the same 36 as before the redesign), and the production build passes. Pages were checked with made-up data, so please try them with your real data.
+
+Not changed: the Tasks filter panel and the Calendar side menu (the preview has neither, but both do real work), and task and date grouping.

@@ -62,7 +62,7 @@ function IntelligencePage() {
 
   return (
     <div className="max-w-6xl mx-auto px-3 md:px-4 py-4 space-y-3">
-      <h1 className="text-xl font-semibold flex items-center gap-2">
+      <h1 className="text-[15px] font-medium flex items-center gap-2">
         <Brain className="h-5 w-5 text-primary" /> Execution Intelligence
       </h1>
 

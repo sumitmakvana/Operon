@@ -110,7 +110,7 @@ function PlanningPage() {
   return (
     <div className="max-w-6xl mx-auto px-3 md:px-4 py-4 space-y-4 pb-24">
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <h1 className="text-xl font-semibold">Planning board</h1>
+        <h1 className="text-[15px] font-medium">Planning board</h1>
         <div className="flex items-center gap-2">
           <Select value={groupBy} onValueChange={(v) => setGroupBy(v as "member" | "priority")}>
             <SelectTrigger className="h-8 w-36 text-xs"><SelectValue /></SelectTrigger>

@@ -205,7 +205,7 @@ function NewTypeWizard() {
     <div className="max-w-3xl mx-auto px-3 md:px-4 py-4 space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold">New Work Type</h1>
+          <h1 className="text-[15px] font-medium">New Work Type</h1>
           <p className="text-xs text-muted-foreground">Step {step + 1} of {STEPS.length}: {STEPS[step]}</p>
         </div>
         <Button variant="ghost" size="sm" onClick={() => navigate({ to: "/configure" })}>Cancel</Button>

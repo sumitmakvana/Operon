@@ -277,17 +277,17 @@ function EodBoardPage() {
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-5">
       {/* Header & Evening Sign-Off Hero Bar */}
-      <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-none flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-semibold text-foreground tracking-tight flex items-center gap-2">
-              <Calendar className="h-6 w-6 text-primary" /> End-of-Day (EOD) Sign-Off
+            <h1 className="text-[15px] font-medium text-foreground flex items-center gap-2">
+              <Calendar className="h-4 w-4 text-muted-foreground" /> End-of-Day (EOD) Sign-Off
             </h1>
             <Badge variant="outline" className="text-xs px-2.5 py-0.5 bg-primary/10 text-primary border-primary/30 font-mono font-semibold">
               Today: {todayStr}
             </Badge>
           </div>
-          <p className="text-xs sm:text-sm text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Daily evening checklist: Review member check-ins, verify remaining tasks, and roll over incomplete work to tomorrow.
           </p>
         </div>
@@ -316,7 +316,7 @@ function EodBoardPage() {
       </div>
 
       {/* Progress & Quick Stats Ribbon */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div className="stat-strip grid grid-cols-2 sm:grid-cols-4">
         <div className="bg-card border border-border rounded-xl p-3.5 shadow-none space-y-1">
           <div className="text-[11px] font-medium text-muted-foreground normal-case flex items-center justify-between">
             <span>EOD Progress</span>

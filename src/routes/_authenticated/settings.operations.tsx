@@ -176,7 +176,7 @@ function OpsSettings() {
 
   return (
     <div className="max-w-3xl mx-auto px-3 md:px-4 py-4 space-y-5">
-      <h1 className="text-xl font-semibold">Operations settings</h1>
+      <h1 className="text-[15px] font-medium">Operations settings</h1>
 
       {isManager && (
         <div className="flex gap-2 border-b border-border pb-2">

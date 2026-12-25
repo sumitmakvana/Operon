@@ -71,7 +71,7 @@ function ReviewsPage() {
     <div className="max-w-3xl mx-auto px-3 md:px-4 py-4 space-y-4">
       <div className="flex items-start justify-between gap-3 flex-wrap">
         <div>
-          <h1 className="text-xl font-semibold flex items-center gap-2">
+          <h1 className="text-[15px] font-medium flex items-center gap-2">
             <Eye className="h-5 w-5 text-review" /> Reviews
           </h1>
           <p className="text-xs text-muted-foreground">

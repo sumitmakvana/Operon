@@ -67,7 +67,7 @@ function OnboardingPage() {
       <div className="flex items-center gap-3">
         <Rocket className="h-6 w-6 text-primary" />
         <div className="flex-1">
-          <h1 className="text-xl font-semibold">Get your platform pilot-ready</h1>
+          <h1 className="text-[15px] font-medium">Get your platform pilot-ready</h1>
           <p className="text-xs text-muted-foreground">Step {step + 1} of {ONBOARDING_STEPS.length} — {meta.title}</p>
         </div>
         {state.completed_at && <Badge variant="secondary" className="gap-1"><Check className="h-3 w-3" />Complete</Badge>}

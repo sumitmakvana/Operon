@@ -283,7 +283,7 @@ function TimeTrackingPage() {
       {/* Header Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-4">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight text-foreground flex items-center gap-2">
+          <h1 className="text-[15px] font-medium text-foreground flex items-center gap-2">
             <Clock className="h-5 w-5 text-amber-400" /> Time Tracking & Worklogs
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -352,7 +352,7 @@ function TimeTrackingPage() {
       </div>
 
       {/* Top 4 KPI Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="stat-strip grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="p-3.5 bg-card border-border/60 space-y-1 shadow-none">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span className="font-medium">Auto-Tracked Timer</span>

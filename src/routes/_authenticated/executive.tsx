@@ -502,7 +502,7 @@ function ExecutivePage() {
       {/* Header controls */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="truncate text-xl md:text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
+          <h1 className="text-[15px] font-medium truncate text-foreground flex items-center gap-2">
             <Gauge className="h-6 w-6 text-indigo-400" /> Executive Command Center
           </h1>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs md:text-sm text-muted-foreground">
@@ -970,7 +970,7 @@ function ExecutiveRealDashboard({
   return (
     <div className="space-y-6">
       {/* 1. Top Metrics KPI Summary (Clean, Simple & Minimal 6 Cards) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+      <div className="stat-strip grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
         {/* Total */}
         <div
           onClick={() => setSelectedStatusDetails("Completed")}
@@ -2430,7 +2430,7 @@ function ExecutionHealth({ s }: { s: ExecSummary }) {
 
   return (
     <Section title="Execution Health" icon={<Gauge className="h-4 w-4 text-primary" />}>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="stat-strip grid grid-cols-2 md:grid-cols-4">
         <Kpi
           label="Today's Target"
           value={`${e.completed_today}/${e.planned_today}`}
@@ -2472,7 +2472,7 @@ function DeliveryHealth({ s }: { s: ExecSummary }) {
   const d = s.delivery;
   return (
     <Section title="Delivery Health" icon={<CheckCircle2 className="h-4 w-4 text-status-completed" />}>
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="stat-strip grid grid-cols-1 md:grid-cols-3">
         <Card className="p-3 md:p-4 space-y-2">
           <div className="text-xs font-medium text-muted-foreground normal-case tracking-wide">
             Project Status
@@ -2525,7 +2525,7 @@ function RiskCenter({ s }: { s: ExecSummary }) {
   const r = s.risk;
   return (
     <Section title="Risk Center" icon={<AlertOctagon className="h-4 w-4 text-priority-high" />}>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="stat-strip grid grid-cols-2 md:grid-cols-4">
         <Kpi
           label="Blocked Tasks"
           value={r.blocked}
@@ -2566,7 +2566,7 @@ function WorkloadBalance({ s }: { s: ExecSummary }) {
     <Section title="Workload Balance" icon={<Users className="h-4 w-4 text-primary" />}>
       <Card className="p-3 md:p-4 space-y-3">
         <div className="text-xs text-muted-foreground">Team Capacity Utilization</div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        <div className="stat-strip grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
           {w.rows.slice(0, 9).map((u) => {
             const pct = Math.round(u.pct);
             const tone = pct > 100 ? "bad" : pct > 85 ? "warn" : "good";
@@ -2605,7 +2605,7 @@ function ExecutionDiscipline({ s }: { s: ExecSummary }) {
   const d = s.discipline;
   return (
     <Section title="Execution Discipline" icon={<ClipboardCheck className="h-4 w-4 text-primary" />}>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="stat-strip grid grid-cols-2 md:grid-cols-4">
         <Kpi
           label="Carry Forwards Today"
           value={d.cf_today}
@@ -2643,7 +2643,7 @@ function AdoptionMetrics({ s }: { s: ExecSummary }) {
   const a = s.adoption;
   return (
     <Section title="Platform Adoption" icon={<Activity className="h-4 w-4 text-primary" />}>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+      <div className="stat-strip grid grid-cols-2 md:grid-cols-4">
         <Kpi
           label="Daily Active Users"
           value={`${a.dau}/${a.total_members}`}
@@ -2679,7 +2679,7 @@ function TeamHealthSection({ s }: { s: ExecSummary }) {
   if (!s.team_health || s.team_health.length === 0) return null;
   return (
     <Section title="Team Health Scores" icon={<ShieldAlert className="h-4 w-4 text-primary" />}>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+      <div className="stat-strip grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
         {s.team_health.map((t, idx) => (
           <Card key={idx} className="p-3 space-y-1.5">
             <div className="flex justify-between items-center text-xs font-semibold">
@@ -2702,7 +2702,7 @@ function ManagerEffectivenessSection({ s }: { s: ExecSummary }) {
   if (!s.manager_effectiveness || s.manager_effectiveness.length === 0) return null;
   return (
     <Section title="Manager Effectiveness" icon={<Users className="h-4 w-4 text-primary" />}>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+      <div className="stat-strip grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3">
         {s.manager_effectiveness.map((m, idx) => (
           <Card key={idx} className="p-3 space-y-1 text-xs">
             <div className="font-semibold text-foreground">{m.manager}</div>
@@ -2910,7 +2910,7 @@ function StatusDetailSheet({
               <IconComp className="h-4 w-4" />
             </div>
             <div>
-              <h1 className="text-base md:text-lg font-semibold text-foreground flex items-center gap-2">
+              <h1 className="text-[15px] font-medium text-foreground flex items-center gap-2">
                 {headerConfig.title}
                 <Badge variant="outline" className={cn("text-[10px]", headerConfig.badgeCls)}>
                   {headerConfig.badge}
@@ -2934,7 +2934,7 @@ function StatusDetailSheet({
       </div>
 
       {/* KPI Cards Row (Full Page Width) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 shrink-0">
+      <div className="stat-strip grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 shrink-0">
         <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-none">
           <div className="text-[11px] font-medium text-muted-foreground normal-case">Total Tasks</div>
           <div className="text-xl font-semibold font-mono text-foreground">{summary.total}</div>
@@ -3408,7 +3408,7 @@ function TaskAgingDetailSheet({
               <Hourglass className="h-4 w-4" />
             </div>
             <div>
-              <h1 className="text-base md:text-lg font-semibold text-foreground flex items-center gap-2">
+              <h1 className="text-[15px] font-medium text-foreground flex items-center gap-2">
                 {bucketConfig.title}
                 <Badge variant="outline" className={cn("text-[10px] font-semibold", bucketConfig.badgeCls)}>
                   {bucketConfig.badge}
@@ -3432,7 +3432,7 @@ function TaskAgingDetailSheet({
       </div>
 
       {/* KPI Cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 shrink-0">
+      <div className="stat-strip grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 shrink-0">
         <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-none">
           <div className="text-[11px] font-medium text-muted-foreground normal-case">Open Tasks</div>
           <div className="text-xl font-semibold font-mono text-primary">{summary.total}</div>

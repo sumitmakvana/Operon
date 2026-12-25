@@ -59,7 +59,7 @@ function ForecastPage() {
     <div className="max-w-5xl mx-auto px-3 md:px-4 py-4 space-y-5">
       <header className="flex items-end justify-between gap-2 flex-wrap">
         <div>
-          <h1 className="text-xl font-semibold flex items-center gap-2">
+          <h1 className="text-[15px] font-medium flex items-center gap-2">
             <Activity className="h-5 w-5 text-primary" /> Operational Forecast
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -74,7 +74,7 @@ function ForecastPage() {
       </header>
 
       {/* Headline KPIs */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
+      <div className="stat-strip grid grid-cols-2 md:grid-cols-4">
         <Card className="p-3">
           <div className="text-[11px] text-muted-foreground">SLA at risk (high+)</div>
           <div className="text-2xl font-semibold text-red-600">{sla.counts.critical + sla.counts.high}</div>
@@ -104,7 +104,7 @@ function ForecastPage() {
       </div>
 
       {/* Insights */}
-      <section className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <section className="stat-strip grid grid-cols-1 md:grid-cols-3">
         <InsightColumn title="Top Risks" icon={<AlertTriangle className="h-4 w-4 text-red-600" />} rows={insights.risks} emptyText="No major risks predicted." tone="risk" />
         <InsightColumn title="Top Opportunities" icon={<Lightbulb className="h-4 w-4 text-amber-600" />} rows={insights.opportunities} emptyText="No spare capacity right now." tone="opp" />
         <InsightColumn title="Required Actions" icon={<Wrench className="h-4 w-4 text-blue-600" />} rows={insights.actions} emptyText="Nothing needs your attention." tone="act" />

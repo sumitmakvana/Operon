@@ -106,7 +106,7 @@ function AnalyticsPage() {
   return (
     <div className="max-w-5xl mx-auto px-3 md:px-4 py-4 space-y-4">
       <div>
-        <h1 className="text-xl font-semibold">Execution analytics</h1>
+        <h1 className="text-[15px] font-medium">Execution analytics</h1>
         <p className="text-xs text-muted-foreground">Last 14 days · trends across the team</p>
       </div>
 

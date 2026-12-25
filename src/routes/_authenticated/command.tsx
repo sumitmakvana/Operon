@@ -126,7 +126,7 @@ function CommandPage() {
   return (
     <div className="max-w-6xl mx-auto px-3 md:px-4 py-4 space-y-4">
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold flex items-center gap-2">
+        <h1 className="text-[15px] font-medium flex items-center gap-2">
           <ShieldAlert className="h-5 w-5 text-primary" /> Command Center
         </h1>
         <Button size="sm" variant="outline" onClick={onDetect} disabled={detecting}>
@@ -135,7 +135,7 @@ function CommandPage() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-2">
+      <div className="stat-strip grid grid-cols-2 md:grid-cols-5">
         <Kpi icon={<CheckCircle2 className="h-3.5 w-3.5 text-status-completed" />} label="Completion" value={`${kpis.completion}%`} />
         <Kpi icon={<TrendingUp className="h-3.5 w-3.5" />} label="Pending" value={`${kpis.pending}%`} />
         <Kpi icon={<AlertOctagon className="h-3.5 w-3.5 text-status-blocked" />} label="Blocked" value={`${kpis.blocked}%`} />
@@ -143,7 +143,7 @@ function CommandPage() {
         <Kpi icon={<Activity className="h-3.5 w-3.5 text-primary" />} label="Utilization" value={`${kpis.utilization}%`} />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
+      <div className="stat-strip grid grid-cols-1 lg:grid-cols-3">
         <Card className="p-3 lg:col-span-2">
           <div className="flex items-center justify-between mb-2">
             <h2 className="text-sm font-semibold flex items-center gap-1.5">

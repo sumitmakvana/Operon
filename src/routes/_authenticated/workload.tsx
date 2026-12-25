@@ -50,7 +50,7 @@ function WorkloadPage() {
   return (
     <div className="max-w-5xl mx-auto px-3 md:px-4 py-4 space-y-4">
       <div>
-        <h1 className="text-xl font-semibold">Workload</h1>
+        <h1 className="text-[15px] font-medium">Workload</h1>
         <p className="text-xs text-muted-foreground">Planned vs actual hours per member (40h weekly capacity).</p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">

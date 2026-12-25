@@ -40,7 +40,7 @@ function SyncCenterPage() {
     <div className="max-w-2xl mx-auto px-3 md:px-4 py-4 space-y-4">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <h1 className="text-xl font-semibold flex items-center gap-2">
+          <h1 className="text-[15px] font-medium flex items-center gap-2">
             {online ? <Cloud className="h-5 w-5 text-emerald-600" /> : <CloudOff className="h-5 w-5 text-amber-600" />}
             Sync Center
           </h1>

@@ -382,7 +382,7 @@ function AdminPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Admin controls</h1>
+        <h1 className="text-[15px] font-medium text-foreground">Admin controls</h1>
         <Button variant="outline" size="sm" onClick={() => { load(); loadAnnouncements(); }} disabled={loading} className="gap-2">
           <RefreshCw className={`h-4.5 w-4.5 ${loading ? "animate-spin" : ""}`} />
           Refresh

@@ -27,7 +27,7 @@ function PlanningSuggestionsPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-3 md:px-4 py-4 space-y-4">
-      <h1 className="text-xl font-semibold">Smart planning</h1>
+      <h1 className="text-[15px] font-medium">Smart planning</h1>
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_320px] gap-3">
         <SuggestionsPanel profiles={profiles} />
         <TomorrowRiskPanel />

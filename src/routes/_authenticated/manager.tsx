@@ -53,7 +53,7 @@ function ManagerPage() {
       {/* Header */}
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <div className="min-w-0">
-          <h1 className="truncate text-xl md:text-2xl font-semibold flex items-center gap-2">
+          <h1 className="text-[15px] font-medium truncate flex items-center gap-2">
             <ShieldAlert className="h-5 w-5 shrink-0 text-primary" /> Command Center
           </h1>
           <p className="text-xs text-muted-foreground">Scope: <span className="text-foreground font-medium">{scopeLabel}</span> · {d.meta.team_size} members · {d.kpis.total_open} open items</p>
@@ -69,7 +69,7 @@ function ManagerPage() {
           <CardTitle className="text-sm flex items-center gap-1.5"><Activity className="h-4 w-4 text-primary" /> Team health</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <div className="stat-strip grid grid-cols-2 sm:grid-cols-5">
             <Kpi label="Health" value={`${d.kpis.health_score}`} suffix="/100" tone={d.kpis.health_score >= 70 ? "good" : d.kpis.health_score >= 50 ? "warn" : "bad"} big />
             <Kpi label="Completion" value={`${d.kpis.completion_pct}%`} />
             <Kpi label="Blocked" value={`${d.kpis.blocked_pct}%`} tone={d.kpis.blocked_pct >= 10 ? "warn" : "good"} />

@@ -1300,22 +1300,8 @@ function TeamCapacityPage() {
   return (
     <div className="min-h-full bg-background text-foreground p-3.5 pb-24 sm:p-5 md:pb-5 space-y-4 font-sans overflow-x-hidden">
       {/* Top Page Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-3.5">
-        <div className="space-y-1">
-          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
-            <Users className="h-5 w-5 text-primary" />
-            Team Capacity & Workload Dashboard
-            <span
-              title="Overview of team workload, current active tasks, upcoming tasks, and capacity"
-              className="text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
-            >
-              <Info className="h-4 w-4" />
-            </span>
-          </h1>
-          <p className="text-xs text-muted-foreground">
-            Monitor real-time team workload, inspect current tasks, track upcoming queues, and balance capacity across projects.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <h1 className="sr-only">Team Capacity & Workload Dashboard</h1>
 
         <div className="flex flex-wrap items-center gap-2">
           <Link to="/exports">
@@ -1924,7 +1910,7 @@ function TeamCapacityPage() {
       {viewMode === "card" && statusFilter !== "in_review" && (
         <div>
           {projectGroupedData.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="space-y-3">
               {projectGroupedData.map((group) => {
                 // Sort members so working members (In Progress) ALWAYS appear at the top!
                 const sortedMembers = [...group.members].sort((a, b) => {
@@ -1936,18 +1922,19 @@ function TeamCapacityPage() {
                 return (
                   <Card
                     key={group.projectName}
-                    className="bg-card border border-border/60 hover:border-border/90 transition-all rounded-xl overflow-hidden flex flex-col justify-between"
+                    className="bg-card border border-border rounded-lg overflow-hidden"
                   >
                     {/* Project Card Header */}
-                    <div className="p-4 space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0 space-y-1">
-                          <div className="flex items-center gap-2 font-semibold text-sm text-foreground truncate">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-raised px-3 py-2 md:px-4">
+                        <div className="min-w-0 flex flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+                          <div className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-foreground">
                             <Briefcase className="h-4 w-4 text-muted-foreground shrink-0" />
                             <span className="truncate" title={group.projectName}>{group.projectName}</span>
                           </div>
                           <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                            <span className="truncate font-medium text-muted-foreground/80">{group.clientName || "Internal Client"}</span>
+                            <span className="truncate">{group.clientName || "Internal Client"}</span>
+                            <span className="tabular-nums whitespace-nowrap">{group.members.length} members · {group.totalProjectTasks} tasks · {group.totalPlannedHours}h planned</span>
                             {group.activeTasksCount > 0 ? (
                               <Badge variant="outline" className="bg-blue-500/10 text-blue-400 border-blue-500/20 text-[10px] px-2 py-0.5 font-medium font-mono rounded-full flex items-center gap-1.5 shrink-0">
                                 <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse" />
@@ -1960,6 +1947,15 @@ function TeamCapacityPage() {
                             )}
                           </div>
                         </div>
+
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleAssignTask(null, group.projectName)}
+                          className="hidden sm:inline-flex h-7 gap-1 px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
+                        >
+                          <Plus className="h-3.5 w-3.5" /> Assign Task
+                        </Button>
 
                         {/* Quick Menu Popover */}
                         <Popover>
@@ -1987,59 +1983,10 @@ function TeamCapacityPage() {
                         </Popover>
                       </div>
 
-                      {/* Metrics & Avatars Bar */}
-                      <div className="flex items-center justify-between border-y border-border/40 py-2 text-xs">
-                        <div className="flex items-center gap-2 text-muted-foreground font-mono text-[11px]">
-                          <span><strong className="text-foreground font-semibold">{group.totalProjectTasks}</strong> Tasks</span>
-                          <span className="text-muted-foreground/40">•</span>
-                          <span><strong className="text-foreground font-semibold">{group.totalPlannedHours}h</strong> Planned</span>
-                        </div>
-
-                        {/* Member Avatars Stack */}
-                        <div className="flex items-center -space-x-1.5 overflow-hidden">
-                          {group.members.slice(0, 5).map((m) => {
-                            const p = m.profile;
-                            const isWorking = m.activeTasks.length > 0;
-
-                            return (
-                              <div key={p.id} className="relative group/avatar" title={`${p.display_name} (${isWorking ? "Working on active task" : "Available"})`}>
-                                <Avatar className="h-6 w-6 border-2 border-card shrink-0">
-                                  {p.avatar_url ? (
-                                    <AvatarImage src={p.avatar_url} alt={p.display_name} />
-                                  ) : (
-                                    <AvatarFallback className="bg-muted text-muted-foreground text-[9px] font-medium">
-                                      {p.display_name.slice(0, 2).toUpperCase()}
-                                    </AvatarFallback>
-                                  )}
-                                </Avatar>
-                                <span className={cn("absolute bottom-0 right-0 h-2 w-2 rounded-full ring-1 ring-card", isWorking ? "bg-blue-500" : "bg-muted-foreground/30")} />
-                              </div>
-                            );
-                          })}
-                          {group.members.length > 5 && (
-                            <div className="h-6 w-6 rounded-full bg-muted border-2 border-card flex items-center justify-center text-[9px] font-mono font-medium text-muted-foreground">
-                              +{group.members.length - 5}
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
                       {/* Active Members & Work Status List inside Card */}
-                      <div className="space-y-2 pt-0.5">
-                        <div className="text-[10px] font-semibold normal-case text-muted-foreground/70 flex items-center justify-between">
-                          <span>Team Workload ({group.members.length})</span>
-                          {group.activeTasksCount > 0 ? (
-                            <span className="text-blue-400 font-mono text-[10px] font-medium flex items-center gap-1.5">
-                              <span className="h-1.5 w-1.5 rounded-full bg-blue-500 animate-pulse" />
-                              <span>{group.activeTasksCount} Working Now</span>
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground/60 font-mono text-[10px]">All Available</span>
-                          )}
-                        </div>
-
+                      <div>
                         {sortedMembers.length > 0 ? (
-                          <div className="space-y-2 max-h-80 overflow-y-auto pr-0.5">
+                          <div className="divide-y divide-border">
                             {sortedMembers.map((m) => {
                               const p = m.profile;
                               const liveTask = m.activeTasks[0]; // ONLY In Progress task!
@@ -2056,12 +2003,8 @@ function TeamCapacityPage() {
                                 <div
                                   key={p.id}
                                   className={cn(
-                                    "p-2.5 rounded-lg border text-xs transition-colors space-y-2",
-                                    isWorkingNow
-                                      ? "bg-blue-500/[0.03] border-blue-500/30"
-                                      : isOnLeave
-                                      ? "bg-muted/15 border-border/40 opacity-80"
-                                      : "bg-muted/20 border-border/40"
+                                    "grid gap-2 px-3 py-2.5 text-xs transition-colors hover:bg-raised md:px-4 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_13rem] md:items-center",
+                                    isOnLeave && "opacity-70"
                                   )}
                                 >
                                   {/* Header: Avatar, Name, Live Status Pill & Queued Hours */}
@@ -2234,10 +2177,7 @@ function TeamCapacityPage() {
                                     <div
                                       onClick={() => setActiveTaskModalItem({ task: liveTask, member: p })}
                                       className={cn(
-                                        "group/task p-2 rounded-md bg-background/60 hover:bg-background border cursor-pointer transition-all space-y-1",
-                                        liveTask.started_at
-                                          ? "border-emerald-500/30 hover:border-emerald-500/50"
-                                          : "border-amber-500/30 hover:border-amber-500/50"
+                                        "group/task min-w-0 cursor-pointer space-y-1"
                                       )}
                                     >
                                       <div className="text-[10px] font-semibold flex items-center justify-between normal-case">
@@ -2272,7 +2212,7 @@ function TeamCapacityPage() {
                                   ) : queuedTask ? (
                                     <div
                                       onClick={() => setActiveTaskModalItem({ task: queuedTask, member: p })}
-                                      className="group/task p-1.5 px-2 rounded-md bg-background/40 hover:bg-background/80 border border-border/40 cursor-pointer transition-all space-y-0.5"
+                                      className="group/task min-w-0 cursor-pointer space-y-0.5"
                                     >
                                       <div className="text-[10px] font-medium text-muted-foreground/70 flex items-center justify-between normal-case">
                                         <span className="text-[9px]">Queued:</span>
@@ -2284,7 +2224,7 @@ function TeamCapacityPage() {
                                       </div>
                                     </div>
                                   ) : (
-                                    <div className="p-1.5 px-2 rounded-md bg-muted/20 border border-border/30 flex items-center justify-between text-xs">
+                                    <div className="flex min-w-0 items-center justify-between gap-2 text-xs">
                                       <span className="text-emerald-400/90 font-medium text-[11px]">⚡ Available for new task</span>
                                       <button
                                         type="button"
@@ -2297,7 +2237,7 @@ function TeamCapacityPage() {
                                   )}
 
                                   {/* Footer: Completed Today & History Trigger */}
-                                  <div className="pt-1.5 border-t border-border/30 flex items-center justify-between text-[11px]">
+                                  <div className="flex items-center justify-between gap-2 text-[11px] md:justify-end md:gap-3">
                                     <button
                                       type="button"
                                       onClick={(e) => {
@@ -2330,31 +2270,12 @@ function TeamCapacityPage() {
                       </div>
                     </div>
 
-                    {/* Card Footer Quick Actions */}
-                    <div className="p-2.5 bg-muted/20 border-t border-border/50 flex items-center justify-between gap-2">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleAssignTask(null, group.projectName)}
-                        className="h-7 text-xs font-medium gap-1.5 text-foreground border-border hover:bg-accent w-full"
-                      >
-                        <Plus className="h-3.5 w-3.5 text-blue-400" /> Assign Task
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setInspectProjectModalItem(group)}
-                        className="h-7 text-xs font-medium text-muted-foreground hover:text-foreground shrink-0 gap-1"
-                      >
-                        <Eye className="h-3.5 w-3.5 text-muted-foreground" /> Details
-                      </Button>
-                    </div>
                   </Card>
                 );
               })}
             </div>
           ) : (
-            <div className="p-12 text-center bg-card border border-border rounded-xl space-y-3">
+            <div className="p-12 text-center bg-card border border-border rounded-lg space-y-3">
               <Briefcase className="h-8 w-8 text-muted-foreground mx-auto" />
               <div className="text-sm font-semibold text-foreground">No Project Workload Found</div>
               <p className="text-xs text-muted-foreground max-w-sm mx-auto">

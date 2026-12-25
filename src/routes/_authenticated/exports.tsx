@@ -495,7 +495,7 @@ function ExportsPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border/60">
         <div>
-          <h1 className="text-xl font-semibold flex items-center gap-2 text-foreground tracking-tight">
+          <h1 className="text-[15px] font-medium flex items-center gap-2 text-foreground">
             <FileSpreadsheet className="h-5 w-5 text-primary" /> Reports & Capacity Analytics
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -558,7 +558,7 @@ function ExportsPage() {
           className={cn(
             "flex-1 flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-lg text-xs font-semibold transition-all cursor-pointer",
             activeTab === "member"
-              ? "bg-primary text-primary-foreground shadow-none ring-1 ring-primary/20"
+              ? "bg-accent text-foreground shadow-none"
               : "text-muted-foreground hover:text-foreground hover:bg-accent/40"
           )}
         >
@@ -572,7 +572,7 @@ function ExportsPage() {
           className={cn(
             "flex-1 flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-lg text-xs font-semibold transition-all cursor-pointer",
             activeTab === "project"
-              ? "bg-primary text-primary-foreground shadow-none ring-1 ring-primary/20"
+              ? "bg-accent text-foreground shadow-none"
               : "text-muted-foreground hover:text-foreground hover:bg-accent/40"
           )}
         >
@@ -622,7 +622,7 @@ function ExportsPage() {
                 className={cn(
                   "px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer",
                   dateMode === "month"
-                    ? "bg-primary text-primary-foreground shadow-none"
+                    ? "bg-accent text-foreground shadow-none"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -634,7 +634,7 @@ function ExportsPage() {
                 className={cn(
                   "px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer",
                   dateMode === "custom"
-                    ? "bg-primary text-primary-foreground shadow-none"
+                    ? "bg-accent text-foreground shadow-none"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -1618,7 +1618,7 @@ function ProjectDetailModal({
               className={cn(
                 "px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer",
                 activeModalTab === "members"
-                  ? "bg-primary text-primary-foreground shadow-none"
+                  ? "bg-accent text-foreground shadow-none"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -1631,7 +1631,7 @@ function ProjectDetailModal({
               className={cn(
                 "px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer",
                 activeModalTab === "daily"
-                  ? "bg-primary text-primary-foreground shadow-none"
+                  ? "bg-accent text-foreground shadow-none"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -1644,7 +1644,7 @@ function ProjectDetailModal({
               className={cn(
                 "px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer",
                 activeModalTab === "tasks"
-                  ? "bg-primary text-primary-foreground shadow-none"
+                  ? "bg-accent text-foreground shadow-none"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >

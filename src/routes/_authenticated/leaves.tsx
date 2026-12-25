@@ -220,7 +220,7 @@ export function TeamMemberLeavesPage() {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary normal-case">
             <Users className="h-3.5 w-3.5" /> Team Member Leaves
           </div>
-          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
+          <h1 className="text-[15px] font-medium text-foreground">
             Leave & WFH Management
           </h1>
           <p className="text-xs text-muted-foreground">
@@ -263,7 +263,7 @@ export function TeamMemberLeavesPage() {
       </div>
 
       {/* Metrics Row */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="stat-strip grid grid-cols-2 lg:grid-cols-4">
         {[
           { label: "Pending Approvals", value: metrics.pending, icon: Clock3, tint: "bg-status-hold/15", text: "text-status-hold" },
           { label: "On Leave Today", value: metrics.onLeaveToday, icon: Palmtree, tint: "bg-status-review/15", text: "text-status-review" },
@@ -283,7 +283,7 @@ export function TeamMemberLeavesPage() {
       </div>
 
       {/* Leave summary by type (follows the filters below) */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="stat-strip grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
         {typeSummary.map((t) => {
           const tone = CARD_TONE[t.id] ?? CARD_TONE.planned;
           const Icon = t.icon;
