@@ -502,7 +502,7 @@ function ExecutivePage() {
       {/* Header controls */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="min-w-0">
-          <h1 className="truncate text-xl md:text-2xl font-bold tracking-tight text-white flex items-center gap-2">
+          <h1 className="truncate text-xl md:text-2xl font-semibold tracking-tight text-white flex items-center gap-2">
             <Gauge className="h-6 w-6 text-indigo-400" /> Executive Command Center
           </h1>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs md:text-sm text-muted-foreground">
@@ -952,18 +952,18 @@ function ExecutiveRealDashboard({
   // 9. Workload Donut Chart Data
   const donutData = useMemo(() => {
     const list = [
-      { name: "Completed", value: metrics.completed, color: "#10b981" },
-      { name: "In Progress", value: metrics.inProgress, color: "#3b82f6" },
-      { name: "In Review", value: metrics.inReview, color: "#b4a9f0" },
-      { name: "Pending", value: metrics.pending, color: "#f59e0b" },
-      { name: "Blocked", value: metrics.blocked, color: "#f43f5e" },
+      { name: "Completed", value: metrics.completed, color: "#27a644" },
+      { name: "In Progress", value: metrics.inProgress, color: "#d0d0d0" },
+      { name: "In Review", value: metrics.inReview, color: "#7d7d7d" },
+      { name: "Pending", value: metrics.pending, color: "#d2ab5c" },
+      { name: "Blocked", value: metrics.blocked, color: "#e5707a" },
     ].filter((item) => item.value > 0);
 
     return list.length > 0
       ? list
       : [
-          { name: "Completed", value: 1, color: "#10b981" },
-          { name: "In Progress", value: 0, color: "#3b82f6" },
+          { name: "Completed", value: 1, color: "#27a644" },
+          { name: "In Progress", value: 0, color: "#d0d0d0" },
         ];
   }, [metrics]);
 
@@ -980,7 +980,7 @@ function ExecutiveRealDashboard({
             <ListFilter className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Total</span>
           </div>
-          <div className="text-2xl md:text-3xl font-bold font-mono text-foreground tracking-tight">
+          <div className="text-2xl md:text-3xl font-semibold font-mono text-foreground tracking-tight">
             {metrics.total}
           </div>
         </div>
@@ -994,7 +994,7 @@ function ExecutiveRealDashboard({
             <CheckCircle2 className="h-3.5 w-3.5 text-muted-foreground" />
             <span>{range === "1" ? "Done today" : "Completed"}</span>
           </div>
-          <div className="text-2xl md:text-3xl font-bold font-mono text-foreground tracking-tight">
+          <div className="text-2xl md:text-3xl font-semibold font-mono text-foreground tracking-tight">
             {range === "1" ? metrics.completedToday : metrics.completed}
           </div>
         </div>
@@ -1008,7 +1008,7 @@ function ExecutiveRealDashboard({
             <TrendingUp className="h-3.5 w-3.5 text-muted-foreground" />
             <span>In Progress</span>
           </div>
-          <div className="text-2xl md:text-3xl font-bold font-mono text-foreground tracking-tight">
+          <div className="text-2xl md:text-3xl font-semibold font-mono text-foreground tracking-tight">
             {metrics.inProgress}
           </div>
         </div>
@@ -1022,7 +1022,7 @@ function ExecutiveRealDashboard({
             <Clock className="h-3.5 w-3.5 text-muted-foreground" />
             <span>In Review</span>
           </div>
-          <div className="text-2xl md:text-3xl font-bold font-mono text-foreground tracking-tight">
+          <div className="text-2xl md:text-3xl font-semibold font-mono text-foreground tracking-tight">
             {metrics.inReview}
           </div>
         </div>
@@ -1036,7 +1036,7 @@ function ExecutiveRealDashboard({
             <Users className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Pending</span>
           </div>
-          <div className="text-2xl md:text-3xl font-bold font-mono text-foreground tracking-tight">
+          <div className="text-2xl md:text-3xl font-semibold font-mono text-foreground tracking-tight">
             {metrics.pending}
           </div>
         </div>
@@ -1050,17 +1050,17 @@ function ExecutiveRealDashboard({
             <AlertOctagon className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Blocked</span>
           </div>
-          <div className={`text-2xl md:text-3xl font-bold font-mono tracking-tight ${metrics.blocked > 0 ? "text-rose-400" : "text-foreground"}`}>
+          <div className={`text-2xl md:text-3xl font-semibold font-mono tracking-tight ${metrics.blocked > 0 ? "text-rose-400" : "text-foreground"}`}>
             {metrics.blocked}
           </div>
         </div>
       </div>
 
       {/* 2. Team Workload Section (Clean Table with exact Status columns and Capacity Progress) */}
-      <div className="bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-sm space-y-4">
+      <div className="bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-foreground tracking-tight">Team workload</h3>
+            <h3 className="text-base font-semibold text-foreground tracking-tight">Team workload</h3>
             <p className="text-xs text-muted-foreground">Real task allocation, status breakdown, and capacity per team member</p>
           </div>
           <div className="flex w-full sm:w-auto items-center gap-3">
@@ -1094,7 +1094,7 @@ function ExecutiveRealDashboard({
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-border/70 text-muted-foreground text-[11px] font-semibold uppercase tracking-wider">
+              <tr className="border-b border-border/70 text-muted-foreground text-[11px] font-semibold normal-case">
                 <th className="py-2.5 px-3 font-semibold sticky left-0 z-10 bg-card">Member</th>
                 <th className="py-2.5 px-3 font-semibold text-center">Completed</th>
                 <th className="py-2.5 px-3 font-semibold text-center">In Progress</th>
@@ -1127,7 +1127,7 @@ function ExecutiveRealDashboard({
                           {m.avatar ? (
                             <AvatarImage src={m.avatar} alt={m.displayName} />
                           ) : (
-                            <AvatarFallback className="bg-muted text-foreground text-[10px] font-bold">
+                            <AvatarFallback className="bg-muted text-foreground text-[10px] font-semibold">
                               {m.displayName.slice(0, 2).toUpperCase()}
                             </AvatarFallback>
                           )}
@@ -1162,11 +1162,11 @@ function ExecutiveRealDashboard({
                       {m.pending}
                     </td>
                     <td className="py-3 px-3 text-center font-mono font-medium">
-                      <span className={m.blocked > 0 ? "text-rose-400 font-bold" : "text-muted-foreground"}>
+                      <span className={m.blocked > 0 ? "text-rose-400 font-semibold" : "text-muted-foreground"}>
                         {m.blocked}
                       </span>
                     </td>
-                    <td className="py-3 px-3 text-center font-mono font-bold text-foreground">
+                    <td className="py-3 px-3 text-center font-mono font-semibold text-foreground">
                       {m.total}
                     </td>
                     <td className="py-3 px-3">
@@ -1206,7 +1206,7 @@ function ExecutiveRealDashboard({
       <div className="space-y-4 pt-1">
         <div className="flex items-center justify-between">
           <div>
-            <h3 className="text-base font-bold text-foreground tracking-tight">Execution Analytics</h3>
+            <h3 className="text-base font-semibold text-foreground tracking-tight">Execution Analytics</h3>
             <p className="text-xs text-muted-foreground">Task status allocation, velocity, aging and hour breakdown</p>
           </div>
         </div>
@@ -1214,27 +1214,27 @@ function ExecutiveRealDashboard({
         {/* Row 1: Memberwise Task Status & Team Velocity */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Memberwise Task Breakdown Stacked Bar Chart */}
-          <div className="lg:col-span-7 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-sm space-y-3">
+          <div className="lg:col-span-7 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h4 className="text-sm font-bold text-foreground tracking-tight">Memberwise Task Status</h4>
+                <h4 className="text-sm font-semibold text-foreground tracking-tight">Memberwise Task Status</h4>
                 <p className="text-xs text-muted-foreground">Real task allocation per team member</p>
               </div>
               <div className="flex items-center gap-2 text-xs">
                 <span className="flex items-center gap-1 text-emerald-400 font-medium">
-                  <span className="h-2 w-2 rounded-sm bg-[#10b981]" /> Done
+                  <span className="h-2 w-2 rounded-sm bg-emerald-500" /> Done
                 </span>
                 <span className="flex items-center gap-1 text-blue-400 font-medium">
-                  <span className="h-2 w-2 rounded-sm bg-[#3b82f6]" /> In Prog
+                  <span className="h-2 w-2 rounded-sm bg-primary" /> In Prog
                 </span>
                 <span className="flex items-center gap-1 text-review font-medium">
                   <span className="h-2 w-2 rounded-sm bg-review" /> Review
                 </span>
                 <span className="flex items-center gap-1 text-amber-400 font-medium">
-                  <span className="h-2 w-2 rounded-sm bg-[#f59e0b]" /> Pending
+                  <span className="h-2 w-2 rounded-sm bg-amber-500" /> Pending
                 </span>
                 <span className="flex items-center gap-1 text-rose-400 font-medium">
-                  <span className="h-2 w-2 rounded-sm bg-[#f43f5e]" /> Blocked
+                  <span className="h-2 w-2 rounded-sm bg-red-500" /> Blocked
                 </span>
               </div>
             </div>
@@ -1244,16 +1244,16 @@ function ExecutiveRealDashboard({
                 <BarChart data={memberBarChartData} margin={{ top: 10, right: 10, left: -20, bottom: 20 }}>
                   <XAxis
                     dataKey="name"
-                    stroke="#64748b"
+                    stroke="#7a7a7a"
                     fontSize={10}
                     tickLine={false}
-                    axisLine={{ stroke: "#25273e" }}
+                    axisLine={{ stroke: "#242424" }}
                     interval={0}
                     angle={-20}
                     textAnchor="end"
                     height={40}
                   />
-                  <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <YAxis stroke="#7a7a7a" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
@@ -1262,20 +1262,20 @@ function ExecutiveRealDashboard({
                         const overdueCount = payload[0]?.payload?.overdue || 0;
                         return (
                           <div className="bg-popover border border-border rounded-xl p-3 shadow-2xl text-xs space-y-1.5 min-w-[160px]">
-                            <div className="font-bold text-foreground border-b border-border pb-1.5 flex items-center justify-between">
+                            <div className="font-semibold text-foreground border-b border-border pb-1.5 flex items-center justify-between">
                               <span>{full}</span>
                               <span className="text-[10px] text-muted-foreground font-normal">({tot} tasks)</span>
                             </div>
                             {payload.map((entry: any, i: number) => (
                               <div key={i} className="flex items-center justify-between gap-3">
                                 <span style={{ color: entry.color }} className="font-medium">{entry.name}:</span>
-                                <span className="font-mono font-bold text-foreground">{entry.value}</span>
+                                <span className="font-mono font-semibold text-foreground">{entry.value}</span>
                               </div>
                             ))}
                             {overdueCount > 0 && (
                               <div className="flex items-center justify-between gap-3 pt-1 border-t border-border/60 text-rose-400 font-medium">
                                 <span>Overdue:</span>
-                                <span className="font-mono font-bold">{overdueCount}</span>
+                                <span className="font-mono font-semibold">{overdueCount}</span>
                               </div>
                             )}
                           </div>
@@ -1284,37 +1284,37 @@ function ExecutiveRealDashboard({
                       return null;
                     }}
                   />
-                  <Bar dataKey="Completed" fill="#10b981" stackId="a" radius={[0, 0, 0, 0]} barSize={18} />
-                  <Bar dataKey="InProgress" fill="#3b82f6" stackId="a" radius={[0, 0, 0, 0]} barSize={18} />
-                  <Bar dataKey="InReview" fill="#b4a9f0" stackId="a" radius={[0, 0, 0, 0]} barSize={18} />
-                  <Bar dataKey="Pending" fill="#f59e0b" stackId="a" radius={[0, 0, 0, 0]} barSize={18} />
-                  <Bar dataKey="Blocked" fill="#f43f5e" stackId="a" radius={[2, 2, 0, 0]} barSize={18} />
+                  <Bar dataKey="Completed" fill="#27a644" stackId="a" radius={[0, 0, 0, 0]} barSize={18} />
+                  <Bar dataKey="InProgress" fill="#d0d0d0" stackId="a" radius={[0, 0, 0, 0]} barSize={18} />
+                  <Bar dataKey="InReview" fill="#7d7d7d" stackId="a" radius={[0, 0, 0, 0]} barSize={18} />
+                  <Bar dataKey="Pending" fill="#d2ab5c" stackId="a" radius={[0, 0, 0, 0]} barSize={18} />
+                  <Bar dataKey="Blocked" fill="#e5707a" stackId="a" radius={[2, 2, 0, 0]} barSize={18} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           </div>
 
           {/* Team Completion Velocity Line Chart */}
-          <div className="lg:col-span-5 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-sm space-y-3">
+          <div className="lg:col-span-5 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none space-y-3">
             <div>
-              <h4 className="text-sm font-bold text-foreground tracking-tight">Team Completion Velocity</h4>
+              <h4 className="text-sm font-semibold text-foreground tracking-tight">Team Completion Velocity</h4>
               <p className="text-xs text-muted-foreground">Daily task completions over {RANGE_LABEL[range as RangeKey]}</p>
             </div>
 
             <div className="h-[250px] w-full pt-1">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={completionTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <XAxis dataKey="date" stroke="#64748b" fontSize={11} tickLine={false} axisLine={{ stroke: "#25273e" }} />
-                  <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <XAxis dataKey="date" stroke="#7a7a7a" fontSize={11} tickLine={false} axisLine={{ stroke: "#242424" }} />
+                  <YAxis stroke="#7a7a7a" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
                         return (
                           <div className="bg-popover border border-border rounded-lg p-2.5 shadow-xl text-xs space-y-1">
-                            <div className="font-bold text-foreground border-b border-border pb-1">{label}</div>
+                            <div className="font-semibold text-foreground border-b border-border pb-1">{label}</div>
                             <div className="flex items-center justify-between gap-4 font-semibold text-emerald-400">
                               <span>Completed:</span>
-                              <span className="font-mono font-bold">{payload[0]?.value}</span>
+                              <span className="font-mono font-semibold">{payload[0]?.value}</span>
                             </div>
                           </div>
                         );
@@ -1325,10 +1325,10 @@ function ExecutiveRealDashboard({
                   <Line
                     type="monotone"
                     dataKey="completed"
-                    stroke="#10b981"
+                    stroke="#27a644"
                     strokeWidth={2.5}
-                    dot={{ r: 3, fill: "#10b981" }}
-                    activeDot={{ r: 5, strokeWidth: 2, stroke: "#161726" }}
+                    dot={{ r: 3, fill: "#27a644" }}
+                    activeDot={{ r: 5, strokeWidth: 2, stroke: "#121212" }}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -1339,23 +1339,23 @@ function ExecutiveRealDashboard({
         {/* Row 2: Planned vs Actual Hours & Task Aging & Workload Distribution */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Planned vs Actual Hours BarChart */}
-          <div className="lg:col-span-5 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-sm space-y-3">
+          <div className="lg:col-span-5 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none space-y-3">
             <div className="flex items-center justify-between">
               <div>
-                <h4 className="text-sm font-bold text-foreground tracking-tight flex items-center gap-1.5">
+                <h4 className="text-sm font-semibold text-foreground tracking-tight flex items-center gap-1.5">
                   <BarChart2 className="h-3.5 w-3.5 text-primary" /> Hours Breakdown per Member
                 </h4>
                 <p className="text-xs text-muted-foreground">User logged vs auto-tracked vs planned hours</p>
               </div>
               <div className="flex items-center gap-2 text-xs">
                 <span className="flex items-center gap-1 text-indigo-400 font-medium">
-                  <span className="h-2 w-2 rounded-sm bg-[#6366f1]" /> Plan
+                  <span className="h-2 w-2 rounded-sm bg-primary" /> Plan
                 </span>
                 <span className="flex items-center gap-1 text-emerald-400 font-medium">
-                  <span className="h-2 w-2 rounded-sm bg-[#10b981]" /> User
+                  <span className="h-2 w-2 rounded-sm bg-emerald-500" /> User
                 </span>
                 <span className="flex items-center gap-1 text-amber-400 font-medium">
-                  <span className="h-2 w-2 rounded-sm bg-[#f59e0b]" /> Auto
+                  <span className="h-2 w-2 rounded-sm bg-amber-500" /> Auto
                 </span>
               </div>
             </div>
@@ -1363,19 +1363,19 @@ function ExecutiveRealDashboard({
             <div className="h-[220px] w-full pt-1">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={planVsActualData} margin={{ top: 10, right: 10, left: -20, bottom: 20 }}>
-                  <XAxis dataKey="name" stroke="#64748b" fontSize={10} tickLine={false} axisLine={{ stroke: "#25273e" }} interval={0} angle={-20} textAnchor="end" />
-                  <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} />
+                  <XAxis dataKey="name" stroke="#7a7a7a" fontSize={10} tickLine={false} axisLine={{ stroke: "#242424" }} interval={0} angle={-20} textAnchor="end" />
+                  <YAxis stroke="#7a7a7a" fontSize={11} tickLine={false} axisLine={false} />
                   <Tooltip
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
                         const full = payload[0]?.payload?.fullName || label;
                         return (
                           <div className="bg-popover border border-border rounded-xl p-2.5 shadow-xl text-xs space-y-1 min-w-[150px]">
-                            <div className="font-bold text-foreground border-b border-border pb-1">{full}</div>
+                            <div className="font-semibold text-foreground border-b border-border pb-1">{full}</div>
                             {payload.map((entry: any, i: number) => (
                               <div key={i} className="flex items-center justify-between gap-3">
                                 <span style={{ color: entry.color }} className="font-medium">{entry.name}:</span>
-                                <span className="font-mono font-bold text-foreground">{entry.value}h</span>
+                                <span className="font-mono font-semibold text-foreground">{entry.value}h</span>
                               </div>
                             ))}
                           </div>
@@ -1387,7 +1387,7 @@ function ExecutiveRealDashboard({
                   <Bar
                     dataKey="planned"
                     name="Plan"
-                    fill="#6366f1"
+                    fill="#a3a3a3"
                     radius={[2, 2, 0, 0]}
                     barSize={10}
                     className="cursor-pointer hover:opacity-80 transition-opacity"
@@ -1398,7 +1398,7 @@ function ExecutiveRealDashboard({
                   <Bar
                     dataKey="actual"
                     name="User Act"
-                    fill="#10b981"
+                    fill="#27a644"
                     radius={[2, 2, 0, 0]}
                     barSize={10}
                     className="cursor-pointer hover:opacity-80 transition-opacity"
@@ -1409,7 +1409,7 @@ function ExecutiveRealDashboard({
                   <Bar
                     dataKey="auto"
                     name="Auto Tracked"
-                    fill="#f59e0b"
+                    fill="#d2ab5c"
                     radius={[2, 2, 0, 0]}
                     barSize={10}
                     className="cursor-pointer hover:opacity-80 transition-opacity"
@@ -1423,10 +1423,10 @@ function ExecutiveRealDashboard({
           </div>
 
           {/* Task Aging BarChart */}
-          <div className="lg:col-span-4 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-sm space-y-3">
+          <div className="lg:col-span-4 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h4 className="text-sm font-bold text-foreground tracking-tight flex items-center gap-1.5">
+                <h4 className="text-sm font-semibold text-foreground tracking-tight flex items-center gap-1.5">
                   <Hourglass className="h-3.5 w-3.5 text-amber-400" /> Task Aging
                 </h4>
                 <p className="text-xs text-muted-foreground">Open tasks age distribution</p>
@@ -1439,17 +1439,17 @@ function ExecutiveRealDashboard({
             <div className="h-[220px] w-full pt-1">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={taskAgingData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <XAxis dataKey="bucket" stroke="#64748b" fontSize={11} tickLine={false} axisLine={{ stroke: "#25273e" }} />
-                  <YAxis stroke="#64748b" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
+                  <XAxis dataKey="bucket" stroke="#7a7a7a" fontSize={11} tickLine={false} axisLine={{ stroke: "#242424" }} />
+                  <YAxis stroke="#7a7a7a" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip
                     content={({ active, payload, label }) => {
                       if (active && payload && payload.length) {
                         return (
                           <div className="bg-popover border border-border rounded-lg p-2.5 shadow-xl text-xs space-y-1">
-                            <div className="font-bold text-amber-400 border-b border-border pb-1">Bucket: {label}</div>
+                            <div className="font-semibold text-amber-400 border-b border-border pb-1">Bucket: {label}</div>
                             <div className="flex items-center justify-between gap-4 font-semibold text-foreground">
                               <span>Open Tasks:</span>
-                              <span className="font-mono font-bold text-amber-400">{payload[0]?.value}</span>
+                              <span className="font-mono font-semibold text-amber-400">{payload[0]?.value}</span>
                             </div>
                           </div>
                         );
@@ -1471,7 +1471,7 @@ function ExecutiveRealDashboard({
                     {taskAgingData.map((entry, index) => (
                       <Cell
                         key={`cell-${index}`}
-                        fill={selectedAgingBucket === entry.bucket ? "#fbbf24" : "#f59e0b"}
+                        fill={selectedAgingBucket === entry.bucket ? "#dfc07c" : "#d2ab5c"}
                         className="cursor-pointer hover:opacity-80 transition-all"
                       />
                     ))}
@@ -1482,9 +1482,9 @@ function ExecutiveRealDashboard({
           </div>
 
           {/* Workload Distribution Donut */}
-          <div className="lg:col-span-3 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-sm flex flex-col justify-between space-y-3">
+          <div className="lg:col-span-3 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none flex flex-col justify-between space-y-3">
             <div>
-              <h4 className="text-sm font-bold text-foreground tracking-tight">Workload Mix</h4>
+              <h4 className="text-sm font-semibold text-foreground tracking-tight">Workload Mix</h4>
               <p className="text-xs text-muted-foreground">Status proportion</p>
             </div>
 
@@ -1501,13 +1501,13 @@ function ExecutiveRealDashboard({
                     dataKey="value"
                   >
                     {donutData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} stroke="#161726" strokeWidth={2} />
+                      <Cell key={`cell-${index}`} fill={entry.color} stroke="#121212" strokeWidth={2} />
                     ))}
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>
               <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center">
-                <span className="text-xl font-black text-foreground font-mono">{metrics.total}</span>
+                <span className="text-xl font-semibold text-foreground font-mono">{metrics.total}</span>
                 <span className="text-[10px] font-medium text-muted-foreground">Total</span>
               </div>
             </div>
@@ -1516,7 +1516,7 @@ function ExecutiveRealDashboard({
               {donutData.map((item, idx) => (
                 <div key={idx} className="flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-sm shrink-0" style={{ backgroundColor: item.color }} />
-                  <span className="text-muted-foreground font-medium truncate">{item.name}: <span className="font-mono text-foreground font-bold">{item.value}</span></span>
+                  <span className="text-muted-foreground font-medium truncate">{item.name}: <span className="font-mono text-foreground font-semibold">{item.value}</span></span>
                 </div>
               ))}
             </div>
@@ -1601,7 +1601,7 @@ function MultiSelectFilterPopover({
         align="start"
       >
         <div className="flex items-center justify-between border-b border-border pb-1.5 mb-1.5 px-1">
-          <span className="text-[11px] font-bold text-muted-foreground uppercase">{pluralLabel}</span>
+          <span className="text-[11px] font-semibold text-muted-foreground normal-case">{pluralLabel}</span>
           {selectedValues.length > 0 && (
             <button
               type="button"
@@ -1822,7 +1822,7 @@ export function MemberDetailSheet({
 
   return (
     <div className="fixed inset-0 z-50 bg-background/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 animate-in fade-in duration-150">
-      <div className="w-full max-w-4xl max-h-[92vh] bg-card border border-border shadow-2xl rounded-2xl flex flex-col overflow-hidden text-foreground">
+      <div className="w-full max-w-4xl max-h-[92vh] bg-card border border-border shadow-2xl rounded-xl flex flex-col overflow-hidden text-foreground">
         {/* 1. TOP HEADER */}
         <div className="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-border bg-muted/40 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
@@ -1830,14 +1830,14 @@ export function MemberDetailSheet({
               {member.avatar_url ? (
                 <AvatarImage src={member.avatar_url} alt={member.display_name} />
               ) : (
-                <AvatarFallback className="bg-primary/20 text-foreground text-sm font-bold">
+                <AvatarFallback className="bg-primary/20 text-foreground text-sm font-semibold">
                   {member.display_name.slice(0, 2).toUpperCase()}
                 </AvatarFallback>
               )}
             </Avatar>
             <div className="min-w-0 space-y-0.5">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-base font-bold text-foreground truncate">
+                <h2 className="text-base font-semibold text-foreground truncate">
                   {member.display_name}
                 </h2>
                 {activeLeavesToday.some((l: any) => l.user_id === member.id && l.status !== "rejected" && l.status !== "cancelled" && l.status !== "tentative" && l.leave_type !== "wfh") ? (
@@ -1881,8 +1881,8 @@ export function MemberDetailSheet({
                 statusFilterTab === "all" ? "bg-primary/10 border-primary/40 ring-1 ring-primary/40" : "bg-muted/40 border-border/80 hover:bg-muted/70"
               )}
             >
-              <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Total Tasks</div>
-              <div className="text-lg font-bold text-foreground font-mono">{stats.total}</div>
+              <div className="text-[11px] font-medium text-muted-foreground normal-case">Total Tasks</div>
+              <div className="text-lg font-semibold text-foreground font-mono">{stats.total}</div>
             </div>
 
             <div
@@ -1892,15 +1892,15 @@ export function MemberDetailSheet({
                 statusFilterTab === "Completed" ? "bg-emerald-500/20 border-emerald-500/50 ring-1 ring-emerald-500/50" : "bg-muted/40 border-border/80 hover:bg-muted/70"
               )}
             >
-              <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Completed</div>
-              <div className="text-lg font-bold text-emerald-400 font-mono">
+              <div className="text-[11px] font-medium text-muted-foreground normal-case">Completed</div>
+              <div className="text-lg font-semibold text-emerald-400 font-mono">
                 {stats.completed} <span className="text-xs font-normal text-muted-foreground">({stats.completionPct}%)</span>
               </div>
             </div>
 
             <div className="bg-muted/40 border border-border/80 p-3 rounded-xl space-y-1">
-              <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Work Hours (User / Auto / Plan)</div>
-              <div className="text-xs font-bold text-foreground font-mono flex items-center gap-1.5 flex-wrap pt-0.5">
+              <div className="text-[11px] font-medium text-muted-foreground normal-case">Work Hours (User / Auto / Plan)</div>
+              <div className="text-xs font-semibold text-foreground font-mono flex items-center gap-1.5 flex-wrap pt-0.5">
                 <span className="text-emerald-400" title="User Logged">User: {formatHoursMins(stats.actualHours)}</span>
                 <span className="text-muted-foreground">|</span>
                 <span className="text-amber-400" title="System Auto-Tracked">Auto: {formatHoursMins(stats.systemHours)}</span>
@@ -1921,10 +1921,10 @@ export function MemberDetailSheet({
               )}
               title="Click to filter overdue tasks"
             >
-              <div className={cn("text-[11px] font-medium uppercase tracking-wider", stats.overdue > 0 ? "text-rose-400" : "text-muted-foreground")}>
+              <div className={cn("text-[11px] font-medium normal-case", stats.overdue > 0 ? "text-rose-400" : "text-muted-foreground")}>
                 Overdue
               </div>
-              <div className={cn("text-lg font-bold font-mono", stats.overdue > 0 ? "text-rose-400" : "text-foreground")}>
+              <div className={cn("text-lg font-semibold font-mono", stats.overdue > 0 ? "text-rose-400" : "text-foreground")}>
                 {stats.overdue}
               </div>
             </div>
@@ -1941,10 +1941,10 @@ export function MemberDetailSheet({
               )}
               title="Click to filter blocked tasks"
             >
-              <div className={cn("text-[11px] font-medium uppercase tracking-wider", stats.blocked > 0 ? "text-amber-400" : "text-muted-foreground")}>
+              <div className={cn("text-[11px] font-medium normal-case", stats.blocked > 0 ? "text-amber-400" : "text-muted-foreground")}>
                 Blockers
               </div>
-              <div className={cn("text-lg font-bold font-mono", stats.blocked > 0 ? "text-amber-400" : "text-foreground")}>
+              <div className={cn("text-lg font-semibold font-mono", stats.blocked > 0 ? "text-amber-400" : "text-foreground")}>
                 {stats.blocked}
               </div>
             </div>
@@ -1954,7 +1954,7 @@ export function MemberDetailSheet({
           {inProgressTasks.length > 0 ? (
             <div className="p-3.5 rounded-xl bg-blue-500/10 border border-blue-500/30 space-y-2">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-blue-400">
+                <div className="flex items-center gap-1.5 text-xs font-semibold text-blue-400">
                   <span className="h-2 w-2 rounded-full bg-blue-400 animate-pulse" />
                   Currently Working On Right Now ({inProgressTasks.length})
                 </div>
@@ -1973,7 +1973,7 @@ export function MemberDetailSheet({
                   >
                     <div className="min-w-0 space-y-0.5">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-primary font-bold text-[11px]">{t.task_code}</span>
+                        <span className="font-mono text-primary font-semibold text-[11px]">{t.task_code}</span>
                         <span className="font-semibold text-foreground truncate group-hover/activeTask:text-primary">{t.task_name}</span>
                       </div>
                       {t.remarks && (
@@ -1987,7 +1987,7 @@ export function MemberDetailSheet({
                           {t.project_name}
                         </Badge>
                       )}
-                      <span className="font-mono text-emerald-400 text-[11px] font-bold">
+                      <span className="font-mono text-emerald-400 text-[11px] font-semibold">
                         {t.actual_hours || 0}h / {t.planned_hours || 1}h
                       </span>
                     </div>
@@ -2023,8 +2023,8 @@ export function MemberDetailSheet({
                       "px-2.5 py-1 rounded-md font-medium transition-all flex items-center gap-1.5 whitespace-nowrap",
                       statusFilterTab === tab.id
                         ? tab.id === "Overdue"
-                          ? "bg-rose-600 text-white font-semibold shadow-xs"
-                          : "bg-primary text-primary-foreground font-semibold shadow-xs"
+                          ? "bg-rose-600 text-white font-semibold shadow-none"
+                          : "bg-primary text-primary-foreground font-semibold shadow-none"
                         : tab.id === "Overdue" && tab.count > 0
                         ? "text-rose-400 hover:bg-rose-500/10"
                         : "text-muted-foreground hover:text-foreground hover:bg-accent"
@@ -2036,7 +2036,7 @@ export function MemberDetailSheet({
                       statusFilterTab === tab.id
                         ? "bg-black/20 text-white"
                         : tab.id === "Overdue" && tab.count > 0
-                        ? "bg-rose-500/20 text-rose-400 font-bold"
+                        ? "bg-rose-500/20 text-rose-400 font-semibold"
                         : "bg-muted text-muted-foreground"
                     )}>
                       {tab.count}
@@ -2087,7 +2087,7 @@ export function MemberDetailSheet({
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2 font-medium text-foreground min-w-0">
-                          <span className="font-mono text-primary text-[11px] font-bold shrink-0">{t.task_code}</span>
+                          <span className="font-mono text-primary text-[11px] font-semibold shrink-0">{t.task_code}</span>
                           <span className="truncate font-semibold group-hover/taskRow:text-primary">{t.task_name}</span>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
@@ -2153,7 +2153,7 @@ export function MemberDetailSheet({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
             {/* Associated Projects */}
             <div className="p-3 rounded-xl bg-muted/30 border border-border/80 space-y-1.5 text-xs">
-              <span className="font-bold text-foreground flex items-center gap-1.5 text-[11px] uppercase tracking-wider">
+              <span className="font-semibold text-foreground flex items-center gap-1.5 text-[11px] normal-case">
                 <Briefcase className="h-3.5 w-3.5 text-primary" /> Associated Projects ({memberProjects.length})
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -2171,7 +2171,7 @@ export function MemberDetailSheet({
 
             {/* Recent EOD Check-ins */}
             <div className="p-3 rounded-xl bg-muted/30 border border-border/80 space-y-1.5 text-xs">
-              <span className="font-bold text-foreground flex items-center gap-1.5 text-[11px] uppercase tracking-wider">
+              <span className="font-semibold text-foreground flex items-center gap-1.5 text-[11px] normal-case">
                 <Clock className="h-3.5 w-3.5 text-primary" /> Recent EOD Activity ({memberCheckins.length})
               </span>
               <div className="space-y-1">
@@ -2256,7 +2256,7 @@ function ScopeSelect({
       <SelectContent className="bg-popover border-border text-xs text-popover-foreground z-[9999]">
         {canSeeOrg && (
           <SelectGroup>
-            <SelectLabel className="text-[10px] uppercase tracking-wide text-primary">Scope</SelectLabel>
+            <SelectLabel className="text-[10px] normal-case tracking-wide text-primary">Scope</SelectLabel>
             <SelectItem value="org" className="text-xs">
               Organization
             </SelectItem>
@@ -2264,7 +2264,7 @@ function ScopeSelect({
         )}
         {teams.length > 0 && (
           <SelectGroup>
-            <SelectLabel className="text-[10px] uppercase tracking-wide text-primary">Teams</SelectLabel>
+            <SelectLabel className="text-[10px] normal-case tracking-wide text-primary">Teams</SelectLabel>
             {boot.primaryTeamId && (
               <SelectItem value={`team:${boot.primaryTeamId}`} className="text-xs">
                 My Team · {boot.primaryTeamName ?? "—"}
@@ -2282,7 +2282,7 @@ function ScopeSelect({
         )}
         {managers.length > 0 && (
           <SelectGroup>
-            <SelectLabel className="text-[10px] uppercase tracking-wide text-primary">Managers</SelectLabel>
+            <SelectLabel className="text-[10px] normal-case tracking-wide text-primary">Managers</SelectLabel>
             {(boot.isManager || boot.isAdmin) && (
               <SelectItem value={`manager:${boot.userId}`} className="text-xs">
                 My Hierarchy
@@ -2346,7 +2346,7 @@ function Section({
   return (
     <section className="space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-sm font-semibold text-muted-foreground uppercase tracking-wide">
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-muted-foreground normal-case tracking-wide">
           {icon} {title}
         </h2>
         {action}
@@ -2379,7 +2379,7 @@ function Kpi({
           : "";
   const body = (
     <Card className={`p-3 md:p-4 h-full ${toneClass}`}>
-      <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="text-[11px] normal-case tracking-wide text-muted-foreground">{label}</div>
       <div className="mt-1 text-xl md:text-2xl font-semibold">{value}</div>
       {sub && <div className="mt-0.5 text-[11px] text-muted-foreground">{sub}</div>}
     </Card>
@@ -2474,7 +2474,7 @@ function DeliveryHealth({ s }: { s: ExecSummary }) {
     <Section title="Delivery Health" icon={<CheckCircle2 className="h-4 w-4 text-status-completed" />}>
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
         <Card className="p-3 md:p-4 space-y-2">
-          <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+          <div className="text-xs font-medium text-muted-foreground normal-case tracking-wide">
             Project Status
           </div>
           <div className="flex items-center gap-4 text-sm font-medium">
@@ -2490,7 +2490,7 @@ function DeliveryHealth({ s }: { s: ExecSummary }) {
           </div>
         </Card>
         <Card className="p-3 md:p-4 md:col-span-2 space-y-2">
-          <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
+          <div className="text-xs font-medium text-muted-foreground normal-case tracking-wide">
             Projects ({d.projects.length})
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-32 overflow-y-auto">
@@ -2910,7 +2910,7 @@ function StatusDetailSheet({
               <IconComp className="h-4 w-4" />
             </div>
             <div>
-              <h1 className="text-base md:text-lg font-bold text-foreground flex items-center gap-2">
+              <h1 className="text-base md:text-lg font-semibold text-foreground flex items-center gap-2">
                 {headerConfig.title}
                 <Badge variant="outline" className={cn("text-[10px]", headerConfig.badgeCls)}>
                   {headerConfig.badge}
@@ -2935,37 +2935,37 @@ function StatusDetailSheet({
 
       {/* KPI Cards Row (Full Page Width) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 shrink-0">
-        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-xs">
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Total Tasks</div>
-          <div className="text-xl font-bold font-mono text-foreground">{summary.total}</div>
+        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-none">
+          <div className="text-[11px] font-medium text-muted-foreground normal-case">Total Tasks</div>
+          <div className="text-xl font-semibold font-mono text-foreground">{summary.total}</div>
           <div className="text-[10px] text-muted-foreground">Filtered items count</div>
         </div>
-        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-xs">
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Work Hours</div>
-          <div className="text-xl font-bold font-mono text-primary">
+        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-none">
+          <div className="text-[11px] font-medium text-muted-foreground normal-case">Work Hours</div>
+          <div className="text-xl font-semibold font-mono text-primary">
             {summary.actualHours}h <span className="text-xs text-muted-foreground font-normal">/ {summary.plannedHours}h</span>
           </div>
           <div className="text-[10px] text-muted-foreground">Actual vs Planned logged</div>
         </div>
-        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-xs">
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Assigned Team</div>
-          <div className="text-xl font-bold font-mono text-emerald-400">{summary.uniqueMembers}</div>
+        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-none">
+          <div className="text-[11px] font-medium text-muted-foreground normal-case">Assigned Team</div>
+          <div className="text-xl font-semibold font-mono text-emerald-400">{summary.uniqueMembers}</div>
           <div className="text-[10px] text-muted-foreground">Active team members</div>
         </div>
-        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-xs">
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Projects</div>
-          <div className="text-xl font-bold font-mono text-purple-400">{summary.uniqueProjects}</div>
+        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-none">
+          <div className="text-[11px] font-medium text-muted-foreground normal-case">Projects</div>
+          <div className="text-xl font-semibold font-mono text-purple-400">{summary.uniqueProjects}</div>
           <div className="text-[10px] text-muted-foreground">Active projects</div>
         </div>
-        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-xs">
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">High Priority</div>
-          <div className="text-xl font-bold font-mono text-rose-400">{summary.highPriorityCount}</div>
+        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-none">
+          <div className="text-[11px] font-medium text-muted-foreground normal-case">High Priority</div>
+          <div className="text-xl font-semibold font-mono text-rose-400">{summary.highPriorityCount}</div>
           <div className="text-[10px] text-muted-foreground">High urgency items</div>
         </div>
       </div>
 
       {/* Advanced Filters & View Mode Switcher Toolbar */}
-      <div className="bg-card border border-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-xs shrink-0">
+      <div className="bg-card border border-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-none shrink-0">
         <div className="flex flex-wrap items-center gap-2.5 flex-1">
           <div className="relative min-w-[240px] flex-1">
             <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
@@ -3061,11 +3061,11 @@ function StatusDetailSheet({
 
       {/* Main Full Page Task Details Content */}
       {viewMode === "table" ? (
-        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs flex-1 mb-6">
+        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-none flex-1 mb-6">
           <div className="max-h-[62vh] overflow-y-auto overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead className="sticky top-0 bg-muted/80 backdrop-blur-xs z-10">
-                <tr className="border-b border-border text-muted-foreground uppercase tracking-wider text-[11px]">
+                <tr className="border-b border-border text-muted-foreground normal-case text-[11px]">
                   <th className="py-3 px-3.5 font-semibold">Code</th>
                   <th className="py-3 px-3.5 font-semibold">Task Name & Details</th>
                   <th className="py-3 px-3.5 font-semibold">Assigned Member</th>
@@ -3086,7 +3086,7 @@ function StatusDetailSheet({
                       className="hover:bg-muted/40 transition-colors cursor-pointer group/row"
                       title="Click to inspect task details"
                     >
-                      <td className="py-3 px-3.5 font-mono font-bold text-primary">
+                      <td className="py-3 px-3.5 font-mono font-semibold text-primary">
                         {t.task_code}
                       </td>
                       <td className="py-3 px-3.5 font-medium text-foreground max-w-xs">
@@ -3106,7 +3106,7 @@ function StatusDetailSheet({
                               {profile.avatar_url ? (
                                 <AvatarImage src={profile.avatar_url} alt={profile.display_name} />
                               ) : (
-                                <AvatarFallback className="bg-primary/20 text-foreground text-[10px] font-bold">
+                                <AvatarFallback className="bg-primary/20 text-foreground text-[10px] font-semibold">
                                   {profile.display_name.slice(0, 2).toUpperCase()}
                                 </AvatarFallback>
                               )}
@@ -3138,7 +3138,7 @@ function StatusDetailSheet({
                         </Badge>
                       </td>
                       <td className="py-3 px-3.5 font-mono text-[11px]">
-                        <span className="text-emerald-400 font-bold">{t.actual_hours ?? 0}h</span>
+                        <span className="text-emerald-400 font-semibold">{t.actual_hours ?? 0}h</span>
                         <span className="text-muted-foreground"> / {t.planned_hours ?? 0}h</span>
                       </td>
                       <td className="py-3 px-3.5 text-muted-foreground font-mono text-[11px]">
@@ -3175,11 +3175,11 @@ function StatusDetailSheet({
               <div
                 key={t.id}
                 onClick={() => setInspectedTask(t)}
-                className="bg-card border border-border hover:border-primary/50 rounded-xl p-4 space-y-3 shadow-xs hover:shadow-md transition-all flex flex-col justify-between cursor-pointer group/card"
+                className="bg-card border border-border hover:border-primary/50 rounded-xl p-4 space-y-3 shadow-none hover:shadow-none transition-all flex flex-col justify-between cursor-pointer group/card"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-primary font-bold text-xs px-2 py-0.5 bg-primary/10 rounded-md border border-primary/20">
+                    <span className="font-mono text-primary font-semibold text-xs px-2 py-0.5 bg-primary/10 rounded-md border border-primary/20">
                       {t.task_code}
                     </span>
                     <Badge
@@ -3203,7 +3203,7 @@ function StatusDetailSheet({
                   </div>
                   {t.status === "Blocked" && t.blocker_reason && (
                     <div className="bg-rose-500/10 border border-rose-500/30 rounded-lg p-2.5 text-xs text-rose-400 space-y-0.5">
-                      <div className="font-bold flex items-center gap-1.5">
+                      <div className="font-semibold flex items-center gap-1.5">
                         <AlertOctagon className="h-3.5 w-3.5 shrink-0" /> Blocker Reason:
                       </div>
                       <p>{t.blocker_reason}</p>
@@ -3224,7 +3224,7 @@ function StatusDetailSheet({
                         {profile.avatar_url ? (
                           <AvatarImage src={profile.avatar_url} alt={profile.display_name} />
                         ) : (
-                          <AvatarFallback className="bg-primary/20 text-foreground text-[10px] font-bold">
+                          <AvatarFallback className="bg-primary/20 text-foreground text-[10px] font-semibold">
                             {profile.display_name.slice(0, 2).toUpperCase()}
                           </AvatarFallback>
                         )}
@@ -3408,7 +3408,7 @@ function TaskAgingDetailSheet({
               <Hourglass className="h-4 w-4" />
             </div>
             <div>
-              <h1 className="text-base md:text-lg font-bold text-foreground flex items-center gap-2">
+              <h1 className="text-base md:text-lg font-semibold text-foreground flex items-center gap-2">
                 {bucketConfig.title}
                 <Badge variant="outline" className={cn("text-[10px] font-semibold", bucketConfig.badgeCls)}>
                   {bucketConfig.badge}
@@ -3433,37 +3433,37 @@ function TaskAgingDetailSheet({
 
       {/* KPI Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 shrink-0">
-        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-xs">
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Open Tasks</div>
-          <div className="text-xl font-bold font-mono text-primary">{summary.total}</div>
+        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-none">
+          <div className="text-[11px] font-medium text-muted-foreground normal-case">Open Tasks</div>
+          <div className="text-xl font-semibold font-mono text-primary">{summary.total}</div>
           <div className="text-[10px] text-muted-foreground">In bucket {bucket}</div>
         </div>
-        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-xs">
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Logged / Plan</div>
-          <div className="text-xl font-bold font-mono text-foreground">
+        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-none">
+          <div className="text-[11px] font-medium text-muted-foreground normal-case">Logged / Plan</div>
+          <div className="text-xl font-semibold font-mono text-foreground">
             {summary.actualHours}h <span className="text-xs text-muted-foreground font-normal">/ {summary.plannedHours}h</span>
           </div>
           <div className="text-[10px] text-muted-foreground">Actual vs planned hours</div>
         </div>
-        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-xs">
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Assigned Members</div>
-          <div className="text-xl font-bold font-mono text-emerald-400">{summary.uniqueMembers}</div>
+        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-none">
+          <div className="text-[11px] font-medium text-muted-foreground normal-case">Assigned Members</div>
+          <div className="text-xl font-semibold font-mono text-emerald-400">{summary.uniqueMembers}</div>
           <div className="text-[10px] text-muted-foreground">Team members assigned</div>
         </div>
-        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-xs">
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">High Priority</div>
-          <div className="text-xl font-bold font-mono text-rose-400">{summary.highPriorityCount}</div>
+        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-none">
+          <div className="text-[11px] font-medium text-muted-foreground normal-case">High Priority</div>
+          <div className="text-xl font-semibold font-mono text-rose-400">{summary.highPriorityCount}</div>
           <div className="text-[10px] text-muted-foreground">High priority tasks</div>
         </div>
-        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-xs">
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">Blocked Tasks</div>
-          <div className="text-xl font-bold font-mono text-amber-400">{summary.blockedCount}</div>
+        <div className="bg-card border border-border rounded-xl p-3.5 space-y-1 shadow-none">
+          <div className="text-[11px] font-medium text-muted-foreground normal-case">Blocked Tasks</div>
+          <div className="text-xl font-semibold font-mono text-amber-400">{summary.blockedCount}</div>
           <div className="text-[10px] text-muted-foreground">Tasks with blocker</div>
         </div>
       </div>
 
       {/* Filters & View Toggle Bar */}
-      <div className="bg-card border border-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-xs shrink-0">
+      <div className="bg-card border border-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-none shrink-0">
         <div className="flex flex-wrap items-center gap-2.5 flex-1">
           <div className="relative min-w-[240px] flex-1">
             <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
@@ -3550,11 +3550,11 @@ function TaskAgingDetailSheet({
 
       {/* Main Content Area */}
       {viewMode === "table" ? (
-        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-xs mb-6 flex-1">
+        <div className="bg-card border border-border rounded-xl overflow-hidden shadow-none mb-6 flex-1">
           <div className="max-h-[62vh] overflow-y-auto overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead className="sticky top-0 bg-muted/80 backdrop-blur-xs z-10">
-                <tr className="border-b border-border text-muted-foreground uppercase tracking-wider text-[11px]">
+                <tr className="border-b border-border text-muted-foreground normal-case text-[11px]">
                   <th className="py-3 px-3.5 font-semibold">Code</th>
                   <th className="py-3 px-3.5 font-semibold">Task Name & Details</th>
                   <th className="py-3 px-3.5 font-semibold">Age</th>
@@ -3578,7 +3578,7 @@ function TaskAgingDetailSheet({
                       className="hover:bg-muted/40 transition-colors cursor-pointer group/row"
                       title="Click to inspect task details"
                     >
-                      <td className="py-3 px-3.5 font-mono font-bold text-primary">
+                      <td className="py-3 px-3.5 font-mono font-semibold text-primary">
                         {t.task_code}
                       </td>
                       <td className="py-3 px-3.5 font-medium text-foreground max-w-xs">
@@ -3586,7 +3586,7 @@ function TaskAgingDetailSheet({
                         {t.remarks && <div className="text-[11px] text-muted-foreground truncate mt-0.5">{t.remarks}</div>}
                       </td>
                       <td className="py-3 px-3.5">
-                        <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 text-[10px] font-mono font-bold">
+                        <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 text-[10px] font-mono font-semibold">
                           {ageDays}d old
                         </Badge>
                       </td>
@@ -3618,7 +3618,7 @@ function TaskAgingDetailSheet({
                               {profile.avatar_url ? (
                                 <AvatarImage src={profile.avatar_url} alt={profile.display_name} />
                               ) : (
-                                <AvatarFallback className="bg-primary/20 text-foreground text-[10px] font-bold">
+                                <AvatarFallback className="bg-primary/20 text-foreground text-[10px] font-semibold">
                                   {profile.display_name.slice(0, 2).toUpperCase()}
                                 </AvatarFallback>
                               )}
@@ -3650,7 +3650,7 @@ function TaskAgingDetailSheet({
                         </Badge>
                       </td>
                       <td className="py-3 px-3.5 font-mono text-[11px]">
-                        <span className="text-emerald-400 font-bold">{t.actual_hours ?? 0}h</span>
+                        <span className="text-emerald-400 font-semibold">{t.actual_hours ?? 0}h</span>
                         <span className="text-muted-foreground"> / {t.planned_hours ?? 0}h</span>
                       </td>
                       <td className="py-3 px-3.5 text-muted-foreground font-mono text-[11px]">
@@ -3688,15 +3688,15 @@ function TaskAgingDetailSheet({
               <div
                 key={t.id}
                 onClick={() => setInspectedTask(t)}
-                className="bg-card border border-border hover:border-primary/50 rounded-xl p-4 space-y-3 shadow-xs hover:shadow-md transition-all flex flex-col justify-between cursor-pointer group/card"
+                className="bg-card border border-border hover:border-primary/50 rounded-xl p-4 space-y-3 shadow-none hover:shadow-none transition-all flex flex-col justify-between cursor-pointer group/card"
               >
                 <div className="space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-primary font-bold text-xs px-2 py-0.5 bg-primary/10 rounded-md border border-primary/20">
+                    <span className="font-mono text-primary font-semibold text-xs px-2 py-0.5 bg-primary/10 rounded-md border border-primary/20">
                       {t.task_code}
                     </span>
                     <div className="flex items-center gap-1.5">
-                      <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 text-[10px] font-mono font-bold">
+                      <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 text-[10px] font-mono font-semibold">
                         {ageDays}d old
                       </Badge>
                       <Badge
@@ -3719,7 +3719,7 @@ function TaskAgingDetailSheet({
                   </div>
                   {t.status === "Blocked" && t.blocker_reason && (
                     <div className="bg-rose-500/10 border border-rose-500/30 rounded-lg p-2.5 text-xs text-rose-400 space-y-0.5">
-                      <div className="font-bold flex items-center gap-1.5">
+                      <div className="font-semibold flex items-center gap-1.5">
                         <AlertOctagon className="h-3.5 w-3.5 shrink-0" /> Blocker Reason:
                       </div>
                       <p>{t.blocker_reason}</p>
@@ -3740,7 +3740,7 @@ function TaskAgingDetailSheet({
                         {profile.avatar_url ? (
                           <AvatarImage src={profile.avatar_url} alt={profile.display_name} />
                         ) : (
-                          <AvatarFallback className="bg-primary/20 text-foreground text-[10px] font-bold">
+                          <AvatarFallback className="bg-primary/20 text-foreground text-[10px] font-semibold">
                             {profile.display_name.slice(0, 2).toUpperCase()}
                           </AvatarFallback>
                         )}
@@ -3753,7 +3753,7 @@ function TaskAgingDetailSheet({
                     <span className="text-muted-foreground italic">Unassigned</span>
                   )}
                   <div className="text-right font-mono text-[11px]">
-                    <div className="font-bold text-foreground">{t.actual_hours ?? 0}h / {t.planned_hours ?? 0}h</div>
+                    <div className="font-semibold text-foreground">{t.actual_hours ?? 0}h / {t.planned_hours ?? 0}h</div>
                     <div className="text-[10px] text-muted-foreground">Logged / Plan</div>
                   </div>
                 </div>

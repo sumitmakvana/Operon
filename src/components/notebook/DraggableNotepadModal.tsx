@@ -206,7 +206,7 @@ export function DraggableNotepadModal({
         height: isMaximized || isMobile ? "100dvh" : "520px",
       }}
       className={cn(
-        "fixed z-50 flex flex-col bg-[#141824] border border-border/80 shadow-2xl transition-shadow overflow-hidden select-none",
+        "fixed z-50 flex flex-col bg-secondary border border-border/80 shadow-2xl transition-shadow overflow-hidden select-none",
         isMobile ? "rounded-none" : "rounded-xl",
         isDragging && "cursor-grabbing opacity-95 shadow-2xl scale-[1.01]"
       )}
@@ -214,7 +214,7 @@ export function DraggableNotepadModal({
       {/* Header Bar - ClickUp Style Draggable Header */}
       <div
         onMouseDown={handleMouseDown}
-        className="flex items-center justify-between px-3.5 py-2.5 bg-[#1a2030] border-b border-border/70 cursor-grab active:cursor-grabbing text-foreground"
+        className="flex items-center justify-between px-3.5 py-2.5 bg-accent border-b border-border/70 cursor-grab active:cursor-grabbing text-foreground"
       >
         {/* Left Side: Back / Switch Note */}
         <div className="flex items-center gap-1.5 flex-1 min-w-0">
@@ -292,7 +292,7 @@ export function DraggableNotepadModal({
       </div>
 
       {/* Editor Body */}
-      <div className="flex-1 overflow-y-auto bg-[#10141f] p-3">
+      <div className="flex-1 overflow-y-auto bg-card p-3">
         <NoteEditor
           compact
           value={{ title, content: contentHtml, images, tags: [], color: "slate", isPinned: false }}
@@ -308,7 +308,7 @@ export function DraggableNotepadModal({
       </div>
 
       {/* Footer Toolbar - Matching ClickUp Bottom Toolbar Controls */}
-      <div className="px-3 py-2 bg-[#1a2030] border-t border-border/70 flex items-center justify-between text-xs text-muted-foreground">
+      <div className="px-3 py-2 bg-accent border-t border-border/70 flex items-center justify-between text-xs text-muted-foreground">
         <div className="flex items-center gap-1">
           <NoteActions note={{ title, content: contentHtml, updatedAt: "", color: "slate" }} onExport={false} />
 

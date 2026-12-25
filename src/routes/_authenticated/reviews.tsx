@@ -97,7 +97,7 @@ function ReviewsPage() {
                 className={cn(
                   "px-3 py-1.5 rounded-md font-medium transition-colors",
                   scope === s
-                    ? "bg-background shadow-sm text-foreground"
+                    ? "bg-background shadow-none text-foreground"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >

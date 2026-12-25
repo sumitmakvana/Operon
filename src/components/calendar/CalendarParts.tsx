@@ -86,7 +86,7 @@ export function EventChip({
         {event.label}
       </span>
       {event.tag && (
-        <span className="ml-auto shrink-0 pl-1 text-[9px] font-semibold uppercase opacity-80">{event.tag}</span>
+        <span className="ml-auto shrink-0 pl-1 text-[9px] font-semibold normal-case opacity-80">{event.tag}</span>
       )}
     </div>
   );
@@ -119,7 +119,7 @@ export function CalendarSidebar({
     { key: "filters", label: "Filters", icon: Filter },
   ];
   return (
-    <aside className="hidden min-h-0 flex-col gap-4 overflow-y-auto rounded-2xl border border-border bg-card p-3 xl:flex xl:h-full">
+    <aside className="hidden min-h-0 flex-col gap-4 overflow-y-auto rounded-xl border border-border bg-card p-3 xl:flex xl:h-full">
       <nav className="space-y-0.5">
         {items.map(({ key, label, icon: Icon }) => (
           <button
@@ -141,7 +141,7 @@ export function CalendarSidebar({
       </nav>
 
       <div className="space-y-2 border-t border-border pt-3">
-        <div className="px-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Calendars</div>
+        <div className="px-1 text-[10px] font-semibold normal-case text-muted-foreground">Calendars</div>
         <LayerToggles layers={layers} onToggle={onToggleLayer} />
       </div>
     </aside>
@@ -194,7 +194,7 @@ export function MonthGrid({
   const todayStr = toLocalISO(new Date());
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="grid grid-cols-7 border-b border-border bg-muted text-center text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+      <div className="grid grid-cols-7 border-b border-border bg-muted text-center text-[11px] font-semibold normal-case text-muted-foreground">
         {WEEKDAYS.map((d, i) => (
           <div key={d} className={cn("py-2", i === 0 && "text-rose-400")}>
             <span className="hidden sm:inline">{d}</span>
@@ -450,7 +450,7 @@ export function MiniCalendar({
 }) {
   const todayStr = toLocalISO(new Date());
   return (
-    <div className="rounded-2xl border border-border bg-card p-3">
+    <div className="rounded-xl border border-border bg-card p-3">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-sm font-semibold text-foreground">{title}</span>
         <span className="flex items-center gap-1">
@@ -477,7 +477,7 @@ export function MiniCalendar({
               onClick={() => onPick(date)}
               className={cn(
                 "relative mx-auto flex h-7 w-7 items-center justify-center rounded-full text-[11px] transition-colors",
-                isToday ? "bg-primary font-bold text-primary-foreground" : "text-foreground hover:bg-accent",
+                isToday ? "bg-primary font-semibold text-primary-foreground" : "text-foreground hover:bg-accent",
                 !isCurrentMonth && !isToday && "text-muted-foreground/50",
                 isCurrentMonth && i % 7 === 0 && !isToday && "text-rose-400"
               )}
@@ -509,7 +509,7 @@ export function TodayPanel({
     .filter(Boolean)
     .join(" · ");
   return (
-    <div className="rounded-2xl border border-border bg-card p-3">
+    <div className="rounded-xl border border-border bg-card p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <button onClick={onOpen} className="text-sm font-semibold text-foreground hover:text-primary">
           Today · {date.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}
@@ -548,7 +548,7 @@ export function LegendPanel({
   onToggleLayer: (l: CalLayer) => void;
 }) {
   return (
-    <div className="rounded-2xl border border-border bg-card p-3">
+    <div className="rounded-xl border border-border bg-card p-3">
       <div className="mb-2 text-sm font-semibold text-foreground">Legend</div>
       <ul className="space-y-0.5">
         {(Object.keys(KIND_META) as EventKind[]).map((k) => {

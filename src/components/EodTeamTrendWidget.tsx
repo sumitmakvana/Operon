@@ -48,25 +48,25 @@ const CustomBarTooltip = ({ active, payload, label }: any) => {
 
     return (
       <div className="bg-slate-900/95 border border-slate-700/80 rounded-xl p-3 text-xs shadow-2xl text-white backdrop-blur-md space-y-2 min-w-[170px]">
-        <div className="font-bold text-sm text-indigo-300 flex items-center gap-1.5 border-b border-slate-700/60 pb-1.5">
+        <div className="font-semibold text-sm text-indigo-300 flex items-center gap-1.5 border-b border-slate-700/60 pb-1.5">
           <User className="w-3.5 h-3.5 text-indigo-400" /> {label}
         </div>
         <div className="space-y-1 font-medium">
           <div className="flex items-center justify-between text-emerald-400">
-            <span>✅ Completed:</span> <span className="font-bold">{completed}</span>
+            <span>✅ Completed:</span> <span className="font-semibold">{completed}</span>
           </div>
           <div className="flex items-center justify-between text-blue-400">
-            <span>⏳ In Progress:</span> <span className="font-bold">{inProgress}</span>
+            <span>⏳ In Progress:</span> <span className="font-semibold">{inProgress}</span>
           </div>
           <div className="flex items-center justify-between text-rose-400">
-            <span>🚨 Blocked:</span> <span className="font-bold">{blocked}</span>
+            <span>🚨 Blocked:</span> <span className="font-semibold">{blocked}</span>
           </div>
           <div className="flex items-center justify-between text-amber-400">
-            <span>📌 Pending:</span> <span className="font-bold">{pending}</span>
+            <span>📌 Pending:</span> <span className="font-semibold">{pending}</span>
           </div>
         </div>
         <div className="border-t border-slate-700/60 pt-1.5 flex items-center justify-between text-[11px] text-slate-300 font-semibold">
-          <span>Total Assigned:</span> <span className="text-white font-bold">{total}</span>
+          <span>Total Assigned:</span> <span className="text-white font-semibold">{total}</span>
         </div>
       </div>
     );
@@ -79,11 +79,11 @@ const CustomLineTooltip = ({ active, payload, label }: any) => {
     const val = payload[0]?.value || 0;
     return (
       <div className="bg-slate-900/95 border border-emerald-500/40 rounded-xl p-3 text-xs shadow-2xl text-white backdrop-blur-md space-y-1.5 min-w-[150px]">
-        <div className="font-bold text-slate-300 border-b border-slate-700/60 pb-1 flex items-center gap-1.5">
+        <div className="font-semibold text-slate-300 border-b border-slate-700/60 pb-1 flex items-center gap-1.5">
           <Calendar className="w-3.5 h-3.5 text-emerald-400" /> {label}
         </div>
-        <div className="flex items-center justify-between gap-3 text-emerald-400 font-bold pt-0.5">
-          <span>Tasks Completed:</span> <span className="text-sm font-extrabold">{val}</span>
+        <div className="flex items-center justify-between gap-3 text-emerald-400 font-semibold pt-0.5">
+          <span>Tasks Completed:</span> <span className="text-sm font-semibold">{val}</span>
         </div>
       </div>
     );
@@ -288,7 +288,7 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
   return (
     <div className="space-y-4">
       {/* Header Banner */}
-      <div className="flex items-center justify-between flex-wrap gap-3 p-4 rounded-xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-lg border border-slate-800">
+      <div className="flex items-center justify-between flex-wrap gap-3 p-4 rounded-xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-none border border-slate-800">
         <div>
           <div className="flex items-center gap-2">
             <Badge className="bg-indigo-500/30 text-indigo-200 border-indigo-400/30 px-2.5 py-0.5 text-xs font-semibold">
@@ -302,18 +302,18 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
               })}
             </span>
           </div>
-          <h2 className="text-xl font-bold mt-1">Today's Team Status & Performance Trends</h2>
+          <h2 className="text-xl font-semibold mt-1">Today's Team Status & Performance Trends</h2>
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
           <div className="text-right">
-            <div className="text-2xl font-black text-emerald-400">{completionPct}%</div>
+            <div className="text-2xl font-semibold text-emerald-400">{completionPct}%</div>
             <div className="text-[11px] text-slate-300 font-medium">Team Completion Rate</div>
           </div>
           <Button
             size="sm"
             onClick={handleDownloadPdf}
-            className="bg-indigo-600 hover:bg-indigo-700 text-white gap-1.5 shadow-sm text-xs font-semibold"
+            className="bg-indigo-600 hover:bg-indigo-700 text-white gap-1.5 shadow-none text-xs font-semibold"
           >
             <Download className="w-4 h-4" /> Download PDF/HTML Report
           </Button>
@@ -324,13 +324,13 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Card
           onClick={() => setStatusFilter("Completed")}
-          className="p-3.5 border-emerald-500/30 bg-emerald-500/5 cursor-pointer hover:border-emerald-500/60 transition-all shadow-xs"
+          className="p-3.5 border-emerald-500/30 bg-emerald-500/5 cursor-pointer hover:border-emerald-500/60 transition-all shadow-none"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">Completed Today</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
           </div>
-          <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
+          <div className="text-2xl font-semibold text-emerald-600 dark:text-emerald-400 mt-1">
             {completedToday.length}
           </div>
           <p className="text-[11px] text-muted-foreground mt-0.5 font-medium">
@@ -341,13 +341,13 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
 
         <Card
           onClick={() => setStatusFilter("In Progress")}
-          className="p-3.5 border-blue-500/30 bg-blue-500/5 cursor-pointer hover:border-blue-500/60 transition-all shadow-xs"
+          className="p-3.5 border-blue-500/30 bg-blue-500/5 cursor-pointer hover:border-blue-500/60 transition-all shadow-none"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">In Progress</span>
             <Clock className="w-4 h-4 text-blue-500" />
           </div>
-          <div className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">
+          <div className="text-2xl font-semibold text-blue-600 dark:text-blue-400 mt-1">
             {inProgressToday.length}
           </div>
           <p className="text-[11px] text-muted-foreground mt-0.5 font-medium">Active work items</p>
@@ -355,13 +355,13 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
 
         <Card
           onClick={() => setStatusFilter("Blocked")}
-          className="p-3.5 border-rose-500/30 bg-rose-500/5 cursor-pointer hover:border-rose-500/60 transition-all shadow-xs"
+          className="p-3.5 border-rose-500/30 bg-rose-500/5 cursor-pointer hover:border-rose-500/60 transition-all shadow-none"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">Blocked / Stuck</span>
             <AlertOctagon className="w-4 h-4 text-rose-500" />
           </div>
-          <div className="text-2xl font-black text-rose-600 dark:text-rose-400 mt-1">
+          <div className="text-2xl font-semibold text-rose-600 dark:text-rose-400 mt-1">
             {blockedToday.length}
           </div>
           <p className="text-[11px] text-muted-foreground mt-0.5 font-medium">
@@ -371,13 +371,13 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
 
         <Card
           onClick={() => setStatusFilter("Pending")}
-          className="p-3.5 border-amber-500/30 bg-amber-500/5 cursor-pointer hover:border-amber-500/60 transition-all shadow-xs"
+          className="p-3.5 border-amber-500/30 bg-amber-500/5 cursor-pointer hover:border-amber-500/60 transition-all shadow-none"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-muted-foreground">Pending Tasks</span>
             <Calendar className="w-4 h-4 text-amber-500" />
           </div>
-          <div className="text-2xl font-black text-amber-600 dark:text-amber-400 mt-1">
+          <div className="text-2xl font-semibold text-amber-600 dark:text-amber-400 mt-1">
             {pendingToday.length}
           </div>
           <p className="text-[11px] text-muted-foreground mt-0.5 font-medium">Not started yet</p>
@@ -387,9 +387,9 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
       {/* Recharts Graphs Section */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Member Breakdown Stacked Bar Chart */}
-        <Card className="p-4 border-slate-800/60 shadow-sm">
+        <Card className="p-4 border-slate-800/60 shadow-none">
           <CardHeader className="p-0 pb-3">
-            <CardTitle className="text-sm font-bold flex items-center justify-between">
+            <CardTitle className="text-sm font-semibold flex items-center justify-between">
               <span className="flex items-center gap-2">
                 <Users className="w-4 h-4 text-indigo-500" /> Member-wise Task Status
               </span>
@@ -412,22 +412,22 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
                   <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
                   <XAxis
                     dataKey="name"
-                    tick={{ fontSize: 10, fill: "#94a3b8" }}
+                    tick={{ fontSize: 10, fill: "#8b8b8b" }}
                     interval={0}
                     angle={-15}
                     textAnchor="end"
                   />
-                  <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "#94a3b8" }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 10, fill: "#8b8b8b" }} />
                   <Tooltip
                     wrapperStyle={{ outline: "none" }}
                     content={<CustomBarTooltip />}
                     cursor={{ fill: "rgba(255,255,255,0.05)" }}
                   />
                   <Legend wrapperStyle={{ fontSize: 11, paddingTop: "10px" }} />
-                  <Bar dataKey="Completed" stackId="a" fill="#10b981" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="InProgress" stackId="a" fill="#3b82f6" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="Blocked" stackId="a" fill="#f43f5e" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="Pending" stackId="a" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                  <Bar dataKey="Completed" stackId="a" fill="#27a644" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="InProgress" stackId="a" fill="#d0d0d0" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="Blocked" stackId="a" fill="#e5707a" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="Pending" stackId="a" fill="#d2ab5c" radius={[4, 4, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             )}
@@ -435,9 +435,9 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
         </Card>
 
         {/* 7-Day Velocity Line Chart */}
-        <Card className="p-4 border-slate-800/60 shadow-sm">
+        <Card className="p-4 border-slate-800/60 shadow-none">
           <CardHeader className="p-0 pb-3">
-            <CardTitle className="text-sm font-bold flex items-center justify-between">
+            <CardTitle className="text-sm font-semibold flex items-center justify-between">
               <span className="flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-emerald-500" /> 7-Day Team Completion Trend
               </span>
@@ -448,8 +448,8 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={velocityData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#94a3b8" }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#94a3b8" }} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#8b8b8b" }} />
+                <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#8b8b8b" }} />
                 <Tooltip
                   wrapperStyle={{ outline: "none" }}
                   content={<CustomLineTooltip />}
@@ -459,10 +459,10 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
                   type="monotone"
                   dataKey="completed"
                   name="Tasks Completed"
-                  stroke="#10b981"
+                  stroke="#27a644"
                   strokeWidth={3}
-                  dot={{ r: 4, fill: "#10b981", strokeWidth: 2, stroke: "#0f172a" }}
-                  activeDot={{ r: 7, fill: "#34d399" }}
+                  dot={{ r: 4, fill: "#27a644", strokeWidth: 2, stroke: "#0f172a" }}
+                  activeDot={{ r: 7, fill: "#54bb69" }}
                 />
               </LineChart>
             </ResponsiveContainer>
@@ -471,9 +471,9 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
       </div>
 
       {/* Member-wise Summary Table Card */}
-      <Card className="p-4 space-y-3 border-indigo-500/20 bg-indigo-500/5 shadow-sm">
+      <Card className="p-4 space-y-3 border-indigo-500/20 bg-indigo-500/5 shadow-none">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <div className="text-sm font-bold flex items-center gap-2 text-foreground">
+          <div className="text-sm font-semibold flex items-center gap-2 text-foreground">
             <UserCheck className="w-4 h-4 text-indigo-500" /> Member-wise Performance Breakdown (
             {memberDetailedList.length} Members)
           </div>
@@ -489,9 +489,9 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
           )}
         </div>
 
-        <div className="border border-border/60 rounded-xl overflow-hidden bg-background/80 shadow-xs">
+        <div className="border border-border/60 rounded-xl overflow-hidden bg-background/80 shadow-none">
           <table className="w-full text-xs text-left">
-            <thead className="bg-muted/70 text-muted-foreground uppercase text-[10px] font-extrabold border-b border-border/50">
+            <thead className="bg-muted/70 text-muted-foreground normal-case text-[10px] font-semibold border-b border-border/50">
               <tr>
                 <th className="p-3">Team Member</th>
                 <th className="p-3 text-center text-emerald-600 dark:text-emerald-400">
@@ -500,7 +500,7 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
                 <th className="p-3 text-center text-blue-600 dark:text-blue-400">In Progress</th>
                 <th className="p-3 text-center text-rose-600 dark:text-rose-400">Blocked</th>
                 <th className="p-3 text-center text-amber-600 dark:text-amber-400">Pending</th>
-                <th className="p-3 text-center font-bold">Total Work</th>
+                <th className="p-3 text-center font-semibold">Total Work</th>
                 <th className="p-3 text-right">Inspect Tasks</th>
               </tr>
             </thead>
@@ -518,7 +518,7 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
                   >
                     <td className="p-3 font-medium">
                       <div className="flex items-center gap-2.5">
-                        <div className="w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold text-[11px] shrink-0 border border-indigo-500/30">
+                        <div className="w-7 h-7 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-semibold text-[11px] shrink-0 border border-indigo-500/30">
                           {m.fullName.slice(0, 2).toUpperCase()}
                         </div>
                         <div>
@@ -534,33 +534,33 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
                     </td>
                     <td className="p-3 text-center">
                       <span
-                        className={`px-2 py-0.5 rounded font-extrabold ${m.Completed > 0 ? "bg-emerald-500/20 text-emerald-500" : "text-muted-foreground/60"}`}
+                        className={`px-2 py-0.5 rounded font-semibold ${m.Completed > 0 ? "bg-emerald-500/20 text-emerald-500" : "text-muted-foreground/60"}`}
                       >
                         {m.Completed}
                       </span>
                     </td>
                     <td className="p-3 text-center">
                       <span
-                        className={`px-2 py-0.5 rounded font-extrabold ${m.InProgress > 0 ? "bg-blue-500/20 text-blue-500" : "text-muted-foreground/60"}`}
+                        className={`px-2 py-0.5 rounded font-semibold ${m.InProgress > 0 ? "bg-blue-500/20 text-blue-500" : "text-muted-foreground/60"}`}
                       >
                         {m.InProgress}
                       </span>
                     </td>
                     <td className="p-3 text-center">
                       <span
-                        className={`px-2 py-0.5 rounded font-extrabold ${m.Blocked > 0 ? "bg-rose-500/20 text-rose-500" : "text-muted-foreground/60"}`}
+                        className={`px-2 py-0.5 rounded font-semibold ${m.Blocked > 0 ? "bg-rose-500/20 text-rose-500" : "text-muted-foreground/60"}`}
                       >
                         {m.Blocked}
                       </span>
                     </td>
                     <td className="p-3 text-center">
                       <span
-                        className={`px-2 py-0.5 rounded font-extrabold ${m.Pending > 0 ? "bg-amber-500/20 text-amber-500" : "text-muted-foreground/60"}`}
+                        className={`px-2 py-0.5 rounded font-semibold ${m.Pending > 0 ? "bg-amber-500/20 text-amber-500" : "text-muted-foreground/60"}`}
                       >
                         {m.Pending}
                       </span>
                     </td>
-                    <td className="p-3 text-center font-black text-foreground">{m.Total}</td>
+                    <td className="p-3 text-center font-semibold text-foreground">{m.Total}</td>
                     <td className="p-3 text-right">
                       <Button
                         size="sm"
@@ -586,14 +586,14 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
       {/* Executive Live Task Breakdown Cards Grid on Page UI */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Today's Completed Tasks */}
-        <Card className="p-4 border-emerald-500/25 bg-emerald-500/5 space-y-3 shadow-xs">
-          <div className="flex items-center justify-between font-bold text-sm text-emerald-600 dark:text-emerald-400">
+        <Card className="p-4 border-emerald-500/25 bg-emerald-500/5 space-y-3 shadow-none">
+          <div className="flex items-center justify-between font-semibold text-sm text-emerald-600 dark:text-emerald-400">
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4" /> Tasks Completed Today ({completedToday.length})
             </span>
             <Badge
               variant="outline"
-              className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-bold"
+              className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-[10px] font-semibold"
             >
               Today
             </Badge>
@@ -607,10 +607,10 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
               completedToday.map((t) => (
                 <div
                   key={t.id}
-                  className="p-2.5 rounded-lg bg-background border border-emerald-500/20 flex items-center justify-between gap-2 shadow-xs hover:border-emerald-500/40 transition-colors"
+                  className="p-2.5 rounded-lg bg-background border border-emerald-500/20 flex items-center justify-between gap-2 shadow-none hover:border-emerald-500/40 transition-colors"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono font-bold text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded text-[10px] shrink-0">
+                    <span className="font-mono font-semibold text-emerald-600 bg-emerald-500/10 px-1.5 py-0.5 rounded text-[10px] shrink-0">
                       {t.task_code}
                     </span>
                     <span className="font-semibold text-foreground truncate">{t.task_name}</span>
@@ -626,14 +626,14 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
         </Card>
 
         {/* Today's Active In Progress Work */}
-        <Card className="p-4 border-blue-500/25 bg-blue-500/5 space-y-3 shadow-xs">
-          <div className="flex items-center justify-between font-bold text-sm text-blue-600 dark:text-blue-400">
+        <Card className="p-4 border-blue-500/25 bg-blue-500/5 space-y-3 shadow-none">
+          <div className="flex items-center justify-between font-semibold text-sm text-blue-600 dark:text-blue-400">
             <span className="flex items-center gap-1.5">
               <Clock className="w-4 h-4" /> Active In-Progress Tasks ({inProgressToday.length})
             </span>
             <Badge
               variant="outline"
-              className="border-blue-500/30 text-blue-600 dark:text-blue-400 text-[10px] font-bold"
+              className="border-blue-500/30 text-blue-600 dark:text-blue-400 text-[10px] font-semibold"
             >
               Active Work
             </Badge>
@@ -647,10 +647,10 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
               inProgressToday.map((t) => (
                 <div
                   key={t.id}
-                  className="p-2.5 rounded-lg bg-background border border-blue-500/20 flex items-center justify-between gap-2 shadow-xs hover:border-blue-500/40 transition-colors"
+                  className="p-2.5 rounded-lg bg-background border border-blue-500/20 flex items-center justify-between gap-2 shadow-none hover:border-blue-500/40 transition-colors"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono font-bold text-blue-600 bg-blue-500/10 px-1.5 py-0.5 rounded text-[10px] shrink-0">
+                    <span className="font-mono font-semibold text-blue-600 bg-blue-500/10 px-1.5 py-0.5 rounded text-[10px] shrink-0">
                       {t.task_code}
                     </span>
                     <span className="font-semibold text-foreground truncate">{t.task_name}</span>
@@ -667,9 +667,9 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
       </div>
 
       {/* Interactive Task Inspection Drawer with Filter Tabs */}
-      <Card className="p-4 space-y-3 border-slate-800 shadow-sm">
+      <Card className="p-4 space-y-3 border-slate-800 shadow-none">
         <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-border/50">
-          <div className="text-sm font-bold flex items-center gap-2 text-foreground">
+          <div className="text-sm font-semibold flex items-center gap-2 text-foreground">
             <ListFilter className="w-4 h-4 text-indigo-500" /> Interactive Task Inspection List (
             {filteredTasks.length})
           </div>
@@ -762,14 +762,14 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="font-mono font-bold px-1.5 py-0.5 rounded text-[10px] bg-muted shrink-0">
+                      <span className="font-mono font-semibold px-1.5 py-0.5 rounded text-[10px] bg-muted shrink-0">
                         {t.task_code}
                       </span>
-                      <span className="font-bold text-foreground truncate">{t.task_name}</span>
+                      <span className="font-semibold text-foreground truncate">{t.task_name}</span>
                     </div>
                     <Badge
                       variant={isDone ? "default" : isBlocked ? "destructive" : "secondary"}
-                      className="text-[10px] h-5 px-2 shrink-0 font-bold"
+                      className="text-[10px] h-5 px-2 shrink-0 font-semibold"
                     >
                       {t.status}
                     </Badge>
@@ -780,7 +780,7 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
                       <User className="w-3 h-3 text-indigo-400" /> {uName}
                     </span>
                     {isBlocked && (
-                      <span className="text-rose-500 font-bold truncate max-w-[220px]">
+                      <span className="text-rose-500 font-semibold truncate max-w-[220px]">
                         ⚠️ {t.blocker_reason || t.remarks || "Stuck"}
                       </span>
                     )}
@@ -794,8 +794,8 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
 
       {/* Blocked / Stuck Alert Banner */}
       {blockedToday.length > 0 && (
-        <Card className="p-4 border-rose-500/40 bg-rose-500/10 shadow-sm">
-          <div className="flex items-center gap-2 font-bold text-rose-600 dark:text-rose-400 text-sm">
+        <Card className="p-4 border-rose-500/40 bg-rose-500/10 shadow-none">
+          <div className="flex items-center gap-2 font-semibold text-rose-600 dark:text-rose-400 text-sm">
             <AlertTriangle className="w-4 h-4" /> Blocked Tasks Requiring Manager Attention (
             {blockedToday.length})
           </div>
@@ -805,16 +805,16 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
               return (
                 <div
                   key={t.id}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-background border border-rose-500/30 shadow-xs"
+                  className="flex items-center justify-between p-2.5 rounded-lg bg-background border border-rose-500/30 shadow-none"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="font-mono font-bold text-rose-600 bg-rose-500/10 px-1.5 py-0.5 rounded text-[10px]">
+                    <span className="font-mono font-semibold text-rose-600 bg-rose-500/10 px-1.5 py-0.5 rounded text-[10px]">
                       {t.task_code}
                     </span>
                     <span className="font-semibold truncate text-foreground">{t.task_name}</span>
                     <span className="text-muted-foreground font-medium">({uName})</span>
                   </div>
-                  <div className="text-rose-500 font-bold truncate ml-2 text-[11px]">
+                  <div className="text-rose-500 font-semibold truncate ml-2 text-[11px]">
                     ⚠️ {t.blocker_reason || t.remarks || "No blocker details provided"}
                   </div>
                 </div>

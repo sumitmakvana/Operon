@@ -156,7 +156,7 @@ export function RichNoteEditor({
       onImagesChange(imagesRef.current);
     } else if (editorRef.current) {
       editorRef.current.focus();
-      const imgHtml = `<img src="${imageUrl}" alt="Uploaded image" class="max-w-full rounded-md my-2 border border-border shadow-sm max-h-96 object-contain" />`;
+      const imgHtml = `<img src="${imageUrl}" alt="Uploaded image" class="max-w-full rounded-md my-2 border border-border shadow-none max-h-96 object-contain" />`;
       document.execCommand("insertHTML", false, imgHtml);
       handleInput();
     }
@@ -179,7 +179,7 @@ export function RichNoteEditor({
           onImagesChange(imagesRef.current);
           } else if (editorRef.current) {
             editorRef.current.focus();
-            const imgHtml = `<img src="${result}" alt="${file.name}" class="max-w-full rounded-md my-2 border border-border shadow-sm max-h-96 object-contain" />`;
+            const imgHtml = `<img src="${result}" alt="${file.name}" class="max-w-full rounded-md my-2 border border-border shadow-none max-h-96 object-contain" />`;
             document.execCommand("insertHTML", false, imgHtml);
             handleInput();
           }
@@ -206,7 +206,7 @@ export function RichNoteEditor({
   return (
     <div
       className={cn(
-        "rounded-lg border border-border bg-card shadow-sm transition-all focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40",
+        "rounded-lg border border-border bg-card shadow-none transition-all focus-within:border-primary/60 focus-within:ring-1 focus-within:ring-primary/40",
         className
       )}
     >
@@ -218,8 +218,8 @@ export function RichNoteEditor({
           onClick={() => execCmd("bold")}
           title="Bold (Ctrl+B)"
           className={cn(
-            "h-7 w-7 inline-flex items-center justify-center rounded text-sm font-bold transition-colors hover:bg-accent hover:text-accent-foreground",
-            activeFormats.bold ? "bg-accent text-primary font-extrabold" : "text-foreground/80"
+            "h-7 w-7 inline-flex items-center justify-center rounded text-sm font-semibold transition-colors hover:bg-accent hover:text-accent-foreground",
+            activeFormats.bold ? "bg-accent text-primary font-semibold" : "text-foreground/80"
           )}
         >
           <Bold className="w-3.5 h-3.5" />
@@ -464,7 +464,7 @@ export function RichNoteEditor({
 
             <div className="relative flex items-center justify-center my-2">
               <div className="border-t border-border w-full" />
-              <span className="bg-card px-2 text-[10px] uppercase font-mono text-muted-foreground absolute">
+              <span className="bg-card px-2 text-[10px] normal-case font-mono text-muted-foreground absolute">
                 OR
               </span>
             </div>

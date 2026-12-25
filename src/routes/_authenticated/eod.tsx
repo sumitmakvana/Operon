@@ -277,10 +277,10 @@ function EodBoardPage() {
   return (
     <div className="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-5">
       {/* Header & Evening Sign-Off Hero Bar */}
-      <div className="bg-card border border-border rounded-2xl p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-card border border-border rounded-xl p-4 sm:p-5 shadow-none flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-semibold text-foreground tracking-tight flex items-center gap-2">
               <Calendar className="h-6 w-6 text-primary" /> End-of-Day (EOD) Sign-Off
             </h1>
             <Badge variant="outline" className="text-xs px-2.5 py-0.5 bg-primary/10 text-primary border-primary/30 font-mono font-semibold">
@@ -307,7 +307,7 @@ function EodBoardPage() {
               size="sm"
               onClick={runCarryForwardAll}
               disabled={busy}
-              className="h-9 text-xs font-semibold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm px-3.5"
+              className="h-9 text-xs font-semibold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-none px-3.5"
             >
               <ArrowRightCircle className="h-4 w-4" /> Carry Forward All Tasks
             </Button>
@@ -317,12 +317,12 @@ function EodBoardPage() {
 
       {/* Progress & Quick Stats Ribbon */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-card border border-border rounded-xl p-3.5 shadow-xs space-y-1">
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-card border border-border rounded-xl p-3.5 shadow-none space-y-1">
+          <div className="text-[11px] font-medium text-muted-foreground normal-case flex items-center justify-between">
             <span>EOD Progress</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-mono text-emerald-400">
+          <div className="text-xl sm:text-2xl font-semibold font-mono text-emerald-400">
             {kpis.submittedCount} <span className="text-xs text-muted-foreground font-normal">/ {kpis.totalMembers}</span>
           </div>
           <div className="text-[10px] text-muted-foreground">
@@ -330,37 +330,37 @@ function EodBoardPage() {
           </div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-3.5 shadow-xs space-y-1">
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-card border border-border rounded-xl p-3.5 shadow-none space-y-1">
+          <div className="text-[11px] font-medium text-muted-foreground normal-case flex items-center justify-between">
             <span>Tasks Done Today</span>
             <CheckCircle className="h-4 w-4 text-blue-400" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-mono text-blue-400">
+          <div className="text-xl sm:text-2xl font-semibold font-mono text-blue-400">
             {kpis.completedCount}
           </div>
           <div className="text-[10px] text-muted-foreground">Completed today</div>
         </div>
 
-        <div className="bg-card border border-border rounded-xl p-3.5 shadow-xs space-y-1">
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider flex items-center justify-between">
+        <div className="bg-card border border-border rounded-xl p-3.5 shadow-none space-y-1">
+          <div className="text-[11px] font-medium text-muted-foreground normal-case flex items-center justify-between">
             <span>Incomplete Tasks</span>
             <Hourglass className="h-4 w-4 text-amber-400" />
           </div>
-          <div className="text-xl sm:text-2xl font-bold font-mono text-amber-400">
+          <div className="text-xl sm:text-2xl font-semibold font-mono text-amber-400">
             {kpis.totalActiveTasks}
           </div>
           <div className="text-[10px] text-muted-foreground">Pending / In Progress</div>
         </div>
 
         <div className={cn(
-          "border rounded-xl p-3.5 shadow-xs space-y-1",
+          "border rounded-xl p-3.5 shadow-none space-y-1",
           kpis.totalBlockers > 0 ? "bg-rose-500/10 border-rose-500/30" : "bg-card border-border"
         )}>
-          <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider flex items-center justify-between">
-            <span className={kpis.totalBlockers > 0 ? "text-rose-400 font-bold" : ""}>Blockers</span>
+          <div className="text-[11px] font-medium text-muted-foreground normal-case flex items-center justify-between">
+            <span className={kpis.totalBlockers > 0 ? "text-rose-400 font-semibold" : ""}>Blockers</span>
             <AlertOctagon className="h-4 w-4 text-rose-400" />
           </div>
-          <div className={cn("text-xl sm:text-2xl font-bold font-mono", kpis.totalBlockers > 0 ? "text-rose-400" : "text-foreground")}>
+          <div className={cn("text-xl sm:text-2xl font-semibold font-mono", kpis.totalBlockers > 0 ? "text-rose-400" : "text-foreground")}>
             {kpis.totalBlockers}
           </div>
           <div className={cn("text-[10px]", kpis.totalBlockers > 0 ? "text-rose-400" : "text-muted-foreground")}>
@@ -370,7 +370,7 @@ function EodBoardPage() {
       </div>
 
       {/* Toolbar: Search & View Toggle */}
-      <div className="bg-card border border-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-xs">
+      <div className="bg-card border border-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-none">
         <div className="relative w-full max-w-sm flex-1">
           <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
           <Input
@@ -409,7 +409,7 @@ function EodBoardPage() {
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
                 <div className="h-3 w-3 rounded-full bg-amber-400 ring-4 ring-amber-400/20" />
-                <h2 className="text-sm font-bold text-foreground">
+                <h2 className="text-sm font-semibold text-foreground">
                   Pending EOD Check-in ({pendingMembers.length})
                 </h2>
               </div>
@@ -428,7 +428,7 @@ function EodBoardPage() {
                   <div
                     key={p.id}
                     onClick={() => setSelectedMemberId(p.id)}
-                    className="bg-card border border-border hover:border-primary/40 rounded-xl p-3.5 space-y-3 shadow-xs hover:shadow-md transition-all cursor-pointer group/card"
+                    className="bg-card border border-border hover:border-primary/40 rounded-xl p-3.5 space-y-3 shadow-none hover:shadow-none transition-all cursor-pointer group/card"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2.5">
@@ -436,7 +436,7 @@ function EodBoardPage() {
                           {p.avatar_url ? (
                             <AvatarImage src={p.avatar_url} alt={p.display_name} />
                           ) : (
-                            <AvatarFallback className="bg-primary/20 text-foreground text-xs font-bold">
+                            <AvatarFallback className="bg-primary/20 text-foreground text-xs font-semibold">
                               {p.display_name.slice(0, 2).toUpperCase()}
                             </AvatarFallback>
                           )}
@@ -458,15 +458,15 @@ function EodBoardPage() {
                     <div className="grid grid-cols-3 gap-2 bg-muted/30 p-2 rounded-lg text-center text-xs">
                       <div>
                         <div className="text-muted-foreground text-[10px]">Open Tasks</div>
-                        <div className="font-mono font-bold text-foreground">{pendingTasks.length}</div>
+                        <div className="font-mono font-semibold text-foreground">{pendingTasks.length}</div>
                       </div>
                       <div>
                         <div className="text-muted-foreground text-[10px]">Est. Hours</div>
-                        <div className="font-mono font-bold text-foreground">{u?.planned_hours ?? 0}h</div>
+                        <div className="font-mono font-semibold text-foreground">{u?.planned_hours ?? 0}h</div>
                       </div>
                       <div>
                         <div className="text-muted-foreground text-[10px]">Blockers</div>
-                        <div className={cn("font-mono font-bold", blockerTasks.length > 0 ? "text-rose-400" : "text-muted-foreground")}>
+                        <div className={cn("font-mono font-semibold", blockerTasks.length > 0 ? "text-rose-400" : "text-muted-foreground")}>
                           {blockerTasks.length}
                         </div>
                       </div>
@@ -523,7 +523,7 @@ function EodBoardPage() {
             <div className="flex items-center justify-between px-1">
               <div className="flex items-center gap-2">
                 <div className="h-3 w-3 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20" />
-                <h2 className="text-sm font-bold text-foreground">
+                <h2 className="text-sm font-semibold text-foreground">
                   Submitted EOD Reports ({submittedMembers.length})
                 </h2>
               </div>
@@ -541,7 +541,7 @@ function EodBoardPage() {
                   <div
                     key={p.id}
                     onClick={() => setSelectedMemberId(p.id)}
-                    className="bg-card border border-border hover:border-emerald-500/40 rounded-xl p-3.5 space-y-3 shadow-xs hover:shadow-md transition-all cursor-pointer group/card"
+                    className="bg-card border border-border hover:border-emerald-500/40 rounded-xl p-3.5 space-y-3 shadow-none hover:shadow-none transition-all cursor-pointer group/card"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-center gap-2.5">
@@ -549,7 +549,7 @@ function EodBoardPage() {
                           {p.avatar_url ? (
                             <AvatarImage src={p.avatar_url} alt={p.display_name} />
                           ) : (
-                            <AvatarFallback className="bg-emerald-500/20 text-emerald-400 text-xs font-bold">
+                            <AvatarFallback className="bg-emerald-500/20 text-emerald-400 text-xs font-semibold">
                               {p.display_name.slice(0, 2).toUpperCase()}
                             </AvatarFallback>
                           )}
@@ -579,15 +579,15 @@ function EodBoardPage() {
                     <div className="grid grid-cols-3 gap-2 bg-muted/30 p-2 rounded-lg text-center text-xs">
                       <div>
                         <div className="text-muted-foreground text-[10px]">Done Today</div>
-                        <div className="font-mono font-bold text-emerald-400">{c?.completed_count ?? completedToday.length}</div>
+                        <div className="font-mono font-semibold text-emerald-400">{c?.completed_count ?? completedToday.length}</div>
                       </div>
                       <div>
                         <div className="text-muted-foreground text-[10px]">Remaining</div>
-                        <div className="font-mono font-bold text-foreground">{c?.pending_count ?? u?.active ?? 0} ({c?.remaining_hours ?? u?.planned_hours ?? 0}h)</div>
+                        <div className="font-mono font-semibold text-foreground">{c?.pending_count ?? u?.active ?? 0} ({c?.remaining_hours ?? u?.planned_hours ?? 0}h)</div>
                       </div>
                       <div>
                         <div className="text-muted-foreground text-[10px]">Blockers</div>
-                        <div className={cn("font-mono font-bold", (c?.blocker_count ?? 0) > 0 ? "text-rose-400" : "text-muted-foreground")}>
+                        <div className={cn("font-mono font-semibold", (c?.blocker_count ?? 0) > 0 ? "text-rose-400" : "text-muted-foreground")}>
                           {c?.blocker_count ?? 0}
                         </div>
                       </div>
@@ -639,11 +639,11 @@ function EodBoardPage() {
         </div>
       ) : (
         /* Full Table View */
-        <Card className="p-0 overflow-hidden border border-border shadow-xs">
+        <Card className="p-0 overflow-hidden border border-border shadow-none">
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-border bg-muted/40 text-muted-foreground uppercase tracking-wider text-[11px]">
+                <tr className="border-b border-border bg-muted/40 text-muted-foreground normal-case text-[11px]">
                   <th className="text-left py-3 px-4 font-semibold">Team Member</th>
                   <th className="text-left py-3 px-3.5 font-semibold">EOD Status</th>
                   <th className="text-center py-3 px-3.5 font-semibold">Done Today</th>
@@ -679,7 +679,7 @@ function EodBoardPage() {
                               {p.avatar_url ? (
                                 <AvatarImage src={p.avatar_url} alt={p.display_name} />
                               ) : (
-                                <AvatarFallback className="bg-primary/20 text-foreground text-xs font-bold">
+                                <AvatarFallback className="bg-primary/20 text-foreground text-xs font-semibold">
                                   {p.display_name.slice(0, 2).toUpperCase()}
                                 </AvatarFallback>
                               )}
@@ -705,15 +705,15 @@ function EodBoardPage() {
                           )}
                         </td>
 
-                        <td className="py-3 px-3.5 text-center font-mono font-bold text-emerald-400">
+                        <td className="py-3 px-3.5 text-center font-mono font-semibold text-emerald-400">
                           {c?.completed_count ?? (u?.completed ?? 0) + (olderCompleted?.[p.id] ?? 0)}
                         </td>
 
-                        <td className="py-3 px-3.5 text-center font-mono font-bold text-amber-400">
+                        <td className="py-3 px-3.5 text-center font-mono font-semibold text-amber-400">
                           {c?.pending_count ?? u?.active ?? 0}
                         </td>
 
-                        <td className="py-3 px-3.5 text-center font-mono font-bold">
+                        <td className="py-3 px-3.5 text-center font-mono font-semibold">
                           {(c?.blocker_count ?? u?.blocked ?? 0) > 0 ? (
                             <span className="text-rose-400 bg-rose-500/10 border border-rose-500/30 px-1.5 py-0.5 rounded text-[11px]">
                               {c?.blocker_count ?? u?.blocked}

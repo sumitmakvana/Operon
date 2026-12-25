@@ -451,11 +451,11 @@ function CalendarPage() {
   return (
     <div className="max-w-[1800px] mx-auto px-4 pt-4 pb-24 lg:pb-14 overflow-x-hidden">
       {/* Desktop: all columns share one viewport-high row and scroll internally */}
-      <div className="grid gap-4 lg:h-[calc(100dvh-14.5rem)] lg:min-h-[520px] lg:grid-cols-[minmax(0,1fr)_230px] xl:grid-cols-[160px_minmax(0,1fr)_230px]">
+      <div className="grid gap-4 lg:h-[calc(100dvh-9.5rem)] lg:min-h-[520px] lg:grid-cols-[minmax(0,1fr)_230px] xl:grid-cols-[160px_minmax(0,1fr)_230px]">
         <CalendarSidebar active="calendar" onNav={handleSidebarNav} layers={layerVisible} onToggleLayer={handleToggleLayer} />
 
         {/* Main calendar */}
-        <section className="flex min-h-0 min-w-0 flex-col gap-3 rounded-2xl border border-border bg-card p-2.5 sm:p-3 lg:h-full">
+        <section className="flex min-h-0 min-w-0 flex-col gap-3 rounded-xl border border-border bg-card p-2.5 sm:p-3 lg:h-full">
           {/* Toolbar */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-1.5">
@@ -467,16 +467,16 @@ function CalendarPage() {
                   {/* Custom Month-Year Popover Picker */}
                   <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                     <PopoverTrigger asChild>
-                      <Button variant="ghost" className="h-9 text-sm sm:text-base font-bold px-2 flex items-center gap-1 hover:bg-accent/50 cursor-pointer">
+                      <Button variant="ghost" className="h-9 text-sm sm:text-base font-semibold px-2 flex items-center gap-1 hover:bg-accent/50 cursor-pointer">
                         {MONTHS[month]} {year} <ChevronDown className="h-3.5 w-3.5 opacity-60" />
                       </Button>
                     </PopoverTrigger>
-                    <PopoverContent className="w-[280px] p-3 bg-card text-foreground border border-border rounded-xl shadow-lg z-50">
+                    <PopoverContent className="w-[280px] p-3 bg-card text-foreground border border-border rounded-xl shadow-none z-50">
                       {/* Popover Header */}
                       <div className="flex items-center justify-between border-b border-border pb-2 mb-2">
                         <button
                           onClick={() => setPickerMode(pickerMode === "months" ? "years" : "months")}
-                          className="text-xs font-bold text-foreground hover:text-primary transition-colors flex items-center gap-1 cursor-pointer"
+                          className="text-xs font-semibold text-foreground hover:text-primary transition-colors flex items-center gap-1 cursor-pointer"
                         >
                           {pickerMode === "months" ? (
                             <>
@@ -554,7 +554,7 @@ function CalendarPage() {
                                 className={cn(
                                   "h-10 text-xs rounded-lg transition-all flex items-center justify-center font-medium cursor-pointer",
                                   isActive 
-                                    ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                                    ? "bg-primary text-primary-foreground font-semibold shadow-none"
                                     : mObj.isCurrent
                                       ? "hover:bg-accent text-foreground"
                                       : "text-muted-foreground/30 hover:bg-accent/40"
@@ -582,7 +582,7 @@ function CalendarPage() {
                                 className={cn(
                                   "h-10 text-xs rounded-lg transition-all flex items-center justify-center font-medium cursor-pointer",
                                   isActive
-                                    ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                                    ? "bg-primary text-primary-foreground font-semibold shadow-none"
                                     : isOutOfDecade
                                       ? "text-muted-foreground/30 hover:bg-accent/40"
                                       : "hover:bg-accent text-foreground"
@@ -598,7 +598,7 @@ function CalendarPage() {
                   </Popover>
                 </div>
               ) : (
-                <span className="px-2 text-base font-bold text-foreground whitespace-nowrap">{viewTitle}</span>
+                <span className="px-2 text-base font-semibold text-foreground whitespace-nowrap">{viewTitle}</span>
               )}
               <Button variant="outline" size="icon" className="h-8 w-8 cursor-pointer" onClick={() => shift(1)}>
                 <ChevronRight className="h-4 w-4" />
@@ -617,7 +617,7 @@ function CalendarPage() {
                   onClick={() => setView(v)}
                   className={cn(
                     "h-8 rounded-md px-2.5 text-xs font-medium capitalize transition-colors sm:px-3",
-                    view === v ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
+                    view === v ? "bg-primary text-primary-foreground shadow-none" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {v}
@@ -767,7 +767,7 @@ function CalendarPage() {
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
         <SheetContent className="sm:max-w-md w-full overflow-y-auto bg-card border-border">
           <SheetHeader className="border-b border-border pb-4">
-            <SheetTitle className="text-lg font-bold flex items-center gap-2 text-foreground">
+            <SheetTitle className="text-lg font-semibold flex items-center gap-2 text-foreground">
               <CalendarIcon className="h-5 w-5 text-primary" />
               {selectedDate && selectedDate.toLocaleDateString("en-US", { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
             </SheetTitle>
@@ -806,17 +806,17 @@ function CalendarPage() {
                   return (
                     <div
                       key={l.id}
-                      className="p-3 rounded-xl border border-border bg-card/90 hover:bg-muted/30 text-xs flex items-start justify-between gap-3 shadow-xs transition-colors"
+                      className="p-3 rounded-xl border border-border bg-card/90 hover:bg-muted/30 text-xs flex items-start justify-between gap-3 shadow-none transition-colors"
                     >
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
                           <span className={cn("w-2 h-2 rounded-full shrink-0", dotClass)} />
                           <span className="font-semibold text-xs text-foreground truncate">{empName}</span>
-                          <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-muted text-muted-foreground border border-border/80 font-semibold uppercase tracking-wider">
+                          <span className="text-[10px] px-1.5 py-0.2 rounded-md bg-muted text-muted-foreground border border-border/80 font-semibold normal-case">
                             {l.leave_type === "wfh" ? "WFH" : l.leave_type.replace("_", " ")}
                           </span>
                           {l.status === "tentative" && (
-                            <span className="text-[10px] px-1.5 py-0.2 rounded-md border border-dashed border-orange-500/50 text-orange-400 font-semibold uppercase tracking-wider">
+                            <span className="text-[10px] px-1.5 py-0.2 rounded-md border border-dashed border-orange-500/50 text-orange-400 font-semibold normal-case">
                               Not approved
                             </span>
                           )}
@@ -1020,8 +1020,8 @@ function CalendarPage() {
 
           <div className="space-y-3 pt-2">
             {customHolidays.length > 0 ? (
-              <div className="rounded-xl border border-border/60 overflow-hidden bg-background/50 text-xs shadow-sm">
-                <div className="grid grid-cols-12 bg-muted/40 px-3.5 py-2 font-semibold text-muted-foreground uppercase text-[10px] tracking-wider border-b border-border/40">
+              <div className="rounded-xl border border-border/60 overflow-hidden bg-background/50 text-xs shadow-none">
+                <div className="grid grid-cols-12 bg-muted/40 px-3.5 py-2 font-semibold text-muted-foreground normal-case text-[10px] normal-case border-b border-border/40">
                   <div className="col-span-4">Date</div>
                   <div className="col-span-3">Day</div>
                   <div className="col-span-5">Holiday Name</div>

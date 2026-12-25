@@ -142,10 +142,10 @@ function EodTasksPage() {
           </p>
         </div>
         <div className="flex items-center gap-2 text-xs">
-          <Badge variant="outline" className="bg-indigo-500/10 text-indigo-400 border-indigo-500/30 font-bold px-2.5 py-1">
+          <Badge variant="outline" className="bg-indigo-500/10 text-indigo-400 border-indigo-500/30 font-semibold px-2.5 py-1">
             🎯 Planned Today: {totalPlanned}h
           </Badge>
-          <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 font-bold px-2.5 py-1">
+          <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 font-semibold px-2.5 py-1">
             ⏱️ Logged Today: {totalLoggedToday}h
           </Badge>
         </div>
@@ -195,7 +195,7 @@ function EodTasksPage() {
             <Card key={row.task_id} className="p-3.5 space-y-3 border-border hover:border-indigo-500/30 transition-all">
               <div className="flex items-start justify-between gap-2 flex-wrap">
                 <div className="min-w-0 space-y-1">
-                  <div className="text-xs font-mono font-bold text-indigo-400">{row.task_code}</div>
+                  <div className="text-xs font-mono font-semibold text-indigo-400">{row.task_code}</div>
                   <div className="font-semibold text-sm leading-snug">{row.task_name}</div>
                   <div className="text-[11px] text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
                     <span>Status: <strong className="text-foreground">{row.status}</strong></span>
@@ -205,10 +205,10 @@ function EodTasksPage() {
                         <Clock className="h-3 w-3" /> Due {row.due_date}
                       </span>
                     )}
-                    <Badge variant="outline" className="bg-indigo-500/10 text-indigo-400 border-indigo-500/30 text-[10px] font-bold">
+                    <Badge variant="outline" className="bg-indigo-500/10 text-indigo-400 border-indigo-500/30 text-[10px] font-semibold">
                       🎯 Planned: {plannedHrs}h
                     </Badge>
-                    <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[10px] font-bold">
+                    <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[10px] font-semibold">
                       ⏱️ Logged: {totalActualHrs}h
                     </Badge>
                   </div>
@@ -240,7 +240,7 @@ function EodTasksPage() {
                           type="button"
                           onClick={() => handleStatusChange(row, opt.value)}
                           disabled={d.busy}
-                          className={`h-8 font-medium ${active ? "bg-indigo-600 hover:bg-indigo-500 text-white font-bold" : ""}`}
+                          className={`h-8 font-medium ${active ? "bg-indigo-600 hover:bg-indigo-500 text-white font-semibold" : ""}`}
                         >
                           <Icon className="h-3.5 w-3.5 mr-1" /> {opt.label}
                         </Button>
@@ -259,7 +259,7 @@ function EodTasksPage() {
                       step="0.25"
                       min="0"
                       max="24"
-                      className="h-8 w-24 font-bold text-right text-indigo-400 bg-background border-indigo-500/40 focus:border-indigo-500"
+                      className="h-8 w-24 font-semibold text-right text-indigo-400 bg-background border-indigo-500/40 focus:border-indigo-500"
                       value={d.actual_hours}
                       onChange={(e) => updateDraft(row.task_id, { actual_hours: e.target.value })}
                       disabled={d.busy}
@@ -305,7 +305,7 @@ function EodTasksPage() {
                   size="sm" 
                   onClick={() => submit(row)} 
                   disabled={d.busy || (!hasChanges && !!submission)}
-                  className={hasChanges ? "bg-indigo-600 hover:bg-indigo-500 text-white font-bold" : ""}
+                  className={hasChanges ? "bg-indigo-600 hover:bg-indigo-500 text-white font-semibold" : ""}
                   variant={hasChanges ? "default" : "outline"}
                 >
                   {d.busy ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : null}

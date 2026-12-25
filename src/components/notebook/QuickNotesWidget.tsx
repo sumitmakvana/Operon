@@ -167,12 +167,12 @@ export function QuickNotesWidget() {
         <Button
           type="button"
           onClick={() => setOpen(true)}
-          className="h-11 px-3.5 rounded-full bg-primary text-primary-foreground font-semibold text-xs shadow-lg hover:shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2 border border-primary/20"
+          className="h-11 px-3.5 rounded-full bg-primary text-primary-foreground font-semibold text-xs shadow-none hover:shadow-xl hover:scale-105 active:scale-95 transition-all flex items-center gap-2 border border-primary/20"
         >
           <BookOpen className="w-4 h-4" />
           <span className="hidden sm:inline">Quick Notes</span>
           {notes.length > 0 && (
-            <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-primary-foreground/20 text-primary-foreground text-[10px] font-mono font-bold">
+            <span className="ml-0.5 px-1.5 py-0.2 rounded-full bg-primary-foreground/20 text-primary-foreground text-[10px] font-mono font-semibold">
               {notes.length}
             </span>
           )}
@@ -189,7 +189,7 @@ export function QuickNotesWidget() {
                 <BookOpen className="w-4 h-4" />
               </div>
               <div>
-                <SheetTitle className="text-sm font-bold text-foreground">
+                <SheetTitle className="text-sm font-semibold text-foreground">
                   Quick Notes Pad
                 </SheetTitle>
                 <SheetDescription className="text-[11px] text-muted-foreground">
@@ -264,7 +264,7 @@ export function QuickNotesWidget() {
                         key={note.id}
                         onClick={() => handleEdit(note)}
                         className={cn(
-                          "group relative p-3 rounded-lg border transition-all cursor-pointer hover:shadow-xs",
+                          "group relative p-3 rounded-lg border transition-all cursor-pointer hover:shadow-none",
                           note.isPinned
                             ? "bg-amber-950/20 border-amber-500/30"
                             : "bg-card border-border/70 hover:border-primary/40 hover:bg-accent/30"

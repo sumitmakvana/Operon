@@ -53,7 +53,7 @@ export function NoteCard({
         }
       }}
       className={cn(
-        "group relative cursor-pointer flex flex-col justify-between p-3.5 border rounded-xl transition-all duration-200 shadow-sm hover:shadow-md",
+        "group relative cursor-pointer flex flex-col justify-between p-3.5 border rounded-xl transition-all duration-200 shadow-none hover:shadow-none",
         style.bg,
         style.border
       )}

@@ -217,10 +217,10 @@ export function TeamMemberLeavesPage() {
       {/* Top Banner & Header matching screenshot */}
       <div className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-border">
         <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary tracking-wider uppercase">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary normal-case">
             <Users className="h-3.5 w-3.5" /> Team Member Leaves
           </div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
+          <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
             Leave & WFH Management
           </h1>
           <p className="text-xs text-muted-foreground">
@@ -270,12 +270,12 @@ export function TeamMemberLeavesPage() {
           { label: "WFH Today", value: metrics.wfhToday, icon: Home, tint: "bg-status-progress/15", text: "text-status-progress" },
           { label: "Total Records", value: metrics.total, icon: Calendar, tint: "bg-primary/15", text: "text-primary" },
         ].map((m) => (
-          <div key={m.label} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 shadow-xs">
+          <div key={m.label} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 shadow-none">
             <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", m.tint)}>
               <m.icon className={cn("h-5 w-5", m.text)} />
             </span>
             <div className="min-w-0">
-              <div className={cn("text-2xl font-bold leading-none", m.text)}>{m.value}</div>
+              <div className={cn("text-2xl font-semibold leading-none", m.text)}>{m.value}</div>
               <div className="mt-1 truncate text-xs font-medium text-muted-foreground">{m.label}</div>
             </div>
           </div>
@@ -288,7 +288,7 @@ export function TeamMemberLeavesPage() {
           const tone = CARD_TONE[t.id] ?? CARD_TONE.planned;
           const Icon = t.icon;
           return (
-            <div key={t.id} className="rounded-xl border border-border bg-card p-3 text-center shadow-xs">
+            <div key={t.id} className="rounded-xl border border-border bg-card p-3 text-center shadow-none">
               <div className="truncate text-xs font-semibold text-foreground">{t.label}</div>
               <span className={cn("mx-auto my-2.5 flex h-10 w-10 items-center justify-center rounded-xl", tone.bubble)}>
                 <Icon className={cn("h-5 w-5", tone.icon)} />
@@ -296,11 +296,11 @@ export function TeamMemberLeavesPage() {
               <div className="space-y-1 border-t border-border/60 pt-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Records</span>
-                  <span className="font-bold tabular-nums text-foreground">{t.records}</span>
+                  <span className="font-semibold tabular-nums text-foreground">{t.records}</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="text-muted-foreground">Days</span>
-                  <span className="font-bold tabular-nums text-foreground">{Number.isInteger(t.days) ? t.days : t.days.toFixed(1)}</span>
+                  <span className="font-semibold tabular-nums text-foreground">{Number.isInteger(t.days) ? t.days : t.days.toFixed(1)}</span>
                 </div>
               </div>
             </div>
@@ -309,7 +309,7 @@ export function TeamMemberLeavesPage() {
       </div>
 
       {/* Main Table Card */}
-      <div className="rounded-xl border border-border bg-card shadow-xs overflow-hidden">
+      <div className="rounded-xl border border-border bg-card shadow-none overflow-hidden">
         {/* Table Top Controls Bar (entries, status tabs, type filter & search) */}
         <div className="p-3 sm:p-4 border-b border-border flex flex-col gap-3 bg-muted/20 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-3">
@@ -346,13 +346,13 @@ export function TeamMemberLeavesPage() {
                   className={cn(
                     "shrink-0 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer",
                     statusFilter === tab.id
-                      ? "bg-primary text-primary-foreground font-semibold shadow-sm"
+                      ? "bg-primary text-primary-foreground font-semibold shadow-none"
                       : "text-muted-foreground hover:bg-muted"
                   )}
                 >
                   {tab.label}
                   {tab.id === "pending" && metrics.pending > 0 && (
-                    <span className="ml-1.5 px-1.5 py-0.2 rounded-full bg-status-hold/30 text-status-hold text-[10px] font-bold">
+                    <span className="ml-1.5 px-1.5 py-0.2 rounded-full bg-status-hold/30 text-status-hold text-[10px] font-semibold">
                       {metrics.pending}
                     </span>
                   )}
@@ -406,7 +406,7 @@ export function TeamMemberLeavesPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-border bg-muted/40 text-muted-foreground uppercase text-[10px] tracking-wider font-semibold">
+              <tr className="border-b border-border bg-muted/40 text-muted-foreground normal-case text-[10px] normal-case font-semibold">
                 <th className="py-3 px-3 sm:px-4 w-12 text-center">Sr.</th>
                 <th className="py-3 px-3 sm:px-4">Employee</th>
                 <th className="py-3 px-3 sm:px-4">Apply Date</th>
@@ -463,7 +463,7 @@ export function TeamMemberLeavesPage() {
                       {/* Name & Type */}
                       <td className="py-3.5 px-3 sm:px-4">
                         <div className="flex items-center gap-2.5">
-                          <div className="h-7 w-7 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-bold text-primary shrink-0">
+                          <div className="h-7 w-7 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-semibold text-primary shrink-0">
                             {initials}
                           </div>
                           <div>
@@ -527,23 +527,23 @@ export function TeamMemberLeavesPage() {
                       {/* Status Column */}
                       <td className="py-3.5 px-3 sm:px-4 text-center whitespace-nowrap">
                         {l.status === "pending" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-status-hold/15 text-status-hold border border-status-hold/40 shadow-xs">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-status-hold/15 text-status-hold border border-status-hold/40 shadow-none">
                             <Clock3 className="h-3 w-3 animate-pulse" /> Pending
                           </span>
                         ) : l.status === "approved" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-status-completed/15 text-status-completed border border-status-completed/40 shadow-xs">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-status-completed/15 text-status-completed border border-status-completed/40 shadow-none">
                             <CheckCircle2 className="h-3 w-3" /> Approved
                           </span>
                         ) : l.status === "tentative" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-orange-500/10 text-orange-400 border border-dashed border-orange-500/50 shadow-xs">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-orange-500/10 text-orange-400 border border-dashed border-orange-500/50 shadow-none">
                             <Clock3 className="h-3 w-3" /> Tentative
                           </span>
                         ) : l.status === "rejected" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-status-blocked/15 text-status-blocked border border-status-blocked/40 shadow-xs">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-status-blocked/15 text-status-blocked border border-status-blocked/40 shadow-none">
                             <XCircle className="h-3 w-3" /> Rejected
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-muted text-muted-foreground border border-border/80 shadow-xs">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-muted text-muted-foreground border border-border/80 shadow-none">
                             <Ban className="h-3 w-3" /> Cancelled
                           </span>
                         )}
@@ -562,7 +562,7 @@ export function TeamMemberLeavesPage() {
                                 setEditingLeave(l);
                                 setLeaveDialogOpen(true);
                               }}
-                              className="h-7 px-2 text-[11px] font-medium text-foreground bg-background hover:bg-muted/80 border-border rounded-md cursor-pointer gap-1 transition-colors shadow-xs"
+                              className="h-7 px-2 text-[11px] font-medium text-foreground bg-background hover:bg-muted/80 border-border rounded-md cursor-pointer gap-1 transition-colors shadow-none"
                             >
                               <Pencil className="h-3 w-3 text-muted-foreground" /> Edit
                             </Button>
@@ -574,7 +574,7 @@ export function TeamMemberLeavesPage() {
                                 size="sm"
                                 onClick={() => handleApprove(l.id)}
                                 disabled={actionLoadingId === l.id}
-                                className="h-7 px-2.5 text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-md cursor-pointer shadow-xs gap-1"
+                                className="h-7 px-2.5 text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-md cursor-pointer shadow-none gap-1"
                               >
                                 <Check className="h-3.5 w-3.5" /> Approve
                               </Button>
@@ -583,7 +583,7 @@ export function TeamMemberLeavesPage() {
                                 variant="outline"
                                 onClick={() => handleReject(l.id)}
                                 disabled={actionLoadingId === l.id}
-                                className="h-7 px-2.5 text-[11px] font-bold text-destructive border-destructive/40 hover:bg-destructive/15 rounded-md cursor-pointer shadow-xs gap-1"
+                                className="h-7 px-2.5 text-[11px] font-semibold text-destructive border-destructive/40 hover:bg-destructive/15 rounded-md cursor-pointer shadow-none gap-1"
                               >
                                 <X className="h-3.5 w-3.5" /> Reject
                               </Button>
@@ -594,7 +594,7 @@ export function TeamMemberLeavesPage() {
                               variant="outline"
                               onClick={() => handleCancel(l.id)}
                               disabled={actionLoadingId === l.id}
-                              className="h-7 px-2.5 text-[11px] font-medium text-muted-foreground hover:text-amber-400 hover:bg-amber-400/10 border-border hover:border-amber-400/30 rounded-md cursor-pointer transition-colors shadow-xs"
+                              className="h-7 px-2.5 text-[11px] font-medium text-muted-foreground hover:text-amber-400 hover:bg-amber-400/10 border-border hover:border-amber-400/30 rounded-md cursor-pointer transition-colors shadow-none"
                             >
                               Cancel
                             </Button>
@@ -605,7 +605,7 @@ export function TeamMemberLeavesPage() {
                               variant="outline"
                               onClick={() => handleApprove(l.id)}
                               disabled={actionLoadingId === l.id}
-                              className="h-7 px-2 text-[11px] font-medium text-emerald-400 hover:bg-emerald-400/10 border-emerald-400/30 rounded-md cursor-pointer gap-1 shadow-xs"
+                              className="h-7 px-2 text-[11px] font-medium text-emerald-400 hover:bg-emerald-400/10 border-emerald-400/30 rounded-md cursor-pointer gap-1 shadow-none"
                             >
                               <Check className="h-3 w-3" /> Re-approve
                             </Button>

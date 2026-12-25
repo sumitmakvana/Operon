@@ -71,3 +71,8 @@ tests/services/workload.test.ts :: services/workload.snapshotToday upserts rows
 ## Phase 4 – My Day, Tasks, Team Capacity (gate passed)
 - Hex colors replaced with theme tokens; tabs are round pills; KPI cards are one thin-lined strip; Tasks height fits the new header.
 - Seen, not changed: in narrow board columns, task titles are cut short because the card reserves room for its hover buttons (existing layout).
+
+## Phase 5 – Executive, Calendar, Notebook, Team Leaves, EOD, My EOD, Blockers, Reviews (gate passed)
+- Hex colors replaced with theme tokens. Chart series are grays, with green (done), amber (pending) and red (blocked).
+- Calendar height adjusted to the new header.
+- Not visually verified: Executive charts (no data in the fake setup), Notebook notes and Reviews list (need server calls the fake setup does not answer).

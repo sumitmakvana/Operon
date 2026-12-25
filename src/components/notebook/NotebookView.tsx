@@ -142,7 +142,7 @@ export function NotebookView() {
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+              <h1 className="text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
                 Notebook & Keep Notes
               </h1>
               <p className="text-xs text-muted-foreground">
@@ -181,7 +181,7 @@ export function NotebookView() {
           <Button
             size="sm"
             onClick={handleNewNote}
-            className="h-8 text-xs gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-sm"
+            className="h-8 text-xs gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-none"
           >
             <Plus className="w-4 h-4" />
             New Note
@@ -190,7 +190,7 @@ export function NotebookView() {
       </div>
 
       {/* Quick Search & Filter Controls */}
-      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-card p-3 rounded-xl border border-border shadow-sm">
+      <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 bg-card p-3 rounded-xl border border-border shadow-none">
         {/* Search Bar */}
         <div className="relative flex-1">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -259,7 +259,7 @@ export function NotebookView() {
               onClick={() => setViewMode("grid")}
               className={cn(
                 "p-1.5 rounded-md transition-colors text-xs flex items-center gap-1",
-                viewMode === "grid" ? "bg-card text-foreground shadow-xs font-medium" : "text-muted-foreground hover:text-foreground"
+                viewMode === "grid" ? "bg-card text-foreground shadow-none font-medium" : "text-muted-foreground hover:text-foreground"
               )}
               title="Grid View"
             >
@@ -270,7 +270,7 @@ export function NotebookView() {
               onClick={() => setViewMode("list")}
               className={cn(
                 "p-1.5 rounded-md transition-colors text-xs flex items-center gap-1",
-                viewMode === "list" ? "bg-card text-foreground shadow-xs font-medium" : "text-muted-foreground hover:text-foreground"
+                viewMode === "list" ? "bg-card text-foreground shadow-none font-medium" : "text-muted-foreground hover:text-foreground"
               )}
               title="List View"
             >
@@ -341,7 +341,7 @@ export function NotebookView() {
           {/* Pinned Notes Section */}
           {pinnedNotes.length > 0 && (
             <div className="space-y-3">
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-400 uppercase tracking-wider font-mono">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-400 normal-case font-mono">
                 <Pin className="w-3.5 h-3.5 fill-amber-400" />
                 Pinned Notes ({pinnedNotes.length})
               </div>
@@ -370,7 +370,7 @@ export function NotebookView() {
           {otherNotes.length > 0 && (
             <div className="space-y-3">
               {pinnedNotes.length > 0 && (
-                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider font-mono pt-2 border-t border-border/40">
+                <div className="text-xs font-semibold text-muted-foreground normal-case font-mono pt-2 border-t border-border/40">
                   Other Notes ({otherNotes.length})
                 </div>
               )}
