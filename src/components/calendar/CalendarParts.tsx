@@ -119,7 +119,7 @@ export function CalendarSidebar({
     { key: "filters", label: "Filters", icon: Filter },
   ];
   return (
-    <aside className="hidden min-h-0 flex-col gap-4 overflow-y-auto rounded-xl border border-border bg-card p-3 xl:flex xl:h-full">
+    <aside className="hidden min-h-0 flex-col gap-4 overflow-y-auto border-r border-border p-3 xl:flex xl:h-full">
       <nav className="space-y-0.5">
         {items.map(({ key, label, icon: Icon }) => (
           <button
@@ -193,7 +193,7 @@ export function MonthGrid({
 }) {
   const todayStr = toLocalISO(new Date());
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
+    <div className="overflow-hidden rounded-lg border border-border">
       <div className="grid grid-cols-7 border-b border-border bg-muted text-center text-[11px] font-semibold normal-case text-muted-foreground">
         {WEEKDAYS.map((d, i) => (
           <div key={d} className={cn("py-2", i === 0 && "text-rose-400")}>
@@ -357,7 +357,7 @@ export function DayView({
   onEventClick: EventClickHandler;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-lg border border-border bg-card p-4">
       <div className="mb-3 flex items-center justify-between gap-2">
         <h3 className="text-sm font-semibold text-foreground">
           {date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}
@@ -393,7 +393,7 @@ export function ListView({
   const rows = days.map((d) => ({ d, events: eventsFor(d) })).filter((r) => r.events.length > 0);
   if (rows.length === 0) return <EmptyState text="No events in this month." />;
   return (
-    <div className="divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
+    <div className="divide-y divide-border overflow-hidden rounded-lg border border-border">
       {rows.map(({ d, events }) => (
         <div
           key={d.toISOString()}
@@ -450,7 +450,7 @@ export function MiniCalendar({
 }) {
   const todayStr = toLocalISO(new Date());
   return (
-    <div className="rounded-xl border border-border bg-card p-3">
+    <div className="rounded-lg border border-border bg-card p-3">
       <div className="mb-2 flex items-center justify-between">
         <span className="text-sm font-semibold text-foreground">{title}</span>
         <span className="flex items-center gap-1">
@@ -509,7 +509,7 @@ export function TodayPanel({
     .filter(Boolean)
     .join(" · ");
   return (
-    <div className="rounded-xl border border-border bg-card p-3">
+    <div className="rounded-lg border border-border bg-card p-3">
       <div className="mb-2 flex items-center justify-between gap-2">
         <button onClick={onOpen} className="text-sm font-semibold text-foreground hover:text-primary">
           Today · {date.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" })}
@@ -548,7 +548,7 @@ export function LegendPanel({
   onToggleLayer: (l: CalLayer) => void;
 }) {
   return (
-    <div className="rounded-xl border border-border bg-card p-3">
+    <div className="rounded-lg border border-border bg-card p-3">
       <div className="mb-2 text-sm font-semibold text-foreground">Legend</div>
       <ul className="space-y-0.5">
         {(Object.keys(KIND_META) as EventKind[]).map((k) => {

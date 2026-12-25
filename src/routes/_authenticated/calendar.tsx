@@ -449,13 +449,13 @@ function CalendarPage() {
   };
 
   return (
-    <div className="max-w-[1800px] mx-auto px-4 pt-4 pb-24 lg:pb-14 overflow-x-hidden">
+    <div className="pb-24 lg:pb-0 overflow-x-hidden">
       {/* Desktop: all columns share one viewport-high row and scroll internally */}
-      <div className="grid gap-4 lg:h-[calc(100dvh-9.5rem)] lg:min-h-[520px] lg:grid-cols-[minmax(0,1fr)_230px] xl:grid-cols-[160px_minmax(0,1fr)_230px]">
+      <div className="grid gap-4 lg:gap-0 lg:h-[calc(100dvh-93px)] lg:min-h-[520px] lg:grid-cols-[minmax(0,1fr)_230px] xl:grid-cols-[160px_minmax(0,1fr)_230px]">
         <CalendarSidebar active="calendar" onNav={handleSidebarNav} layers={layerVisible} onToggleLayer={handleToggleLayer} />
 
         {/* Main calendar */}
-        <section className="flex min-h-0 min-w-0 flex-col gap-3 rounded-xl border border-border bg-card p-2.5 sm:p-3 lg:h-full">
+        <section className="flex min-h-0 min-w-0 flex-col gap-3 p-2.5 sm:p-3 lg:h-full lg:border-r lg:border-border">
           {/* Toolbar */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <div className="flex items-center gap-1.5">
@@ -721,7 +721,7 @@ function CalendarPage() {
         </section>
 
         {/* Right panel */}
-        <div className="grid min-w-0 gap-4 md:grid-cols-3 lg:h-full lg:grid-cols-1 lg:content-start lg:overflow-y-auto lg:pr-0.5">
+        <div className="grid min-w-0 gap-3 px-3 md:grid-cols-3 lg:h-full lg:grid-cols-1 lg:content-start lg:overflow-y-auto lg:p-3">
           <MiniCalendar
             cells={calendarCells}
             title={`${MONTHS[month]} ${year}`}
@@ -933,7 +933,7 @@ function CalendarPage() {
           </div>
 
           {/* List of Tasks */}
-          <div className="py-4 space-y-3.5">
+          <div className="py-4 space-y-2">
             <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
               <span>Scheduled Tasks ({selectedDateTasks.length})</span>
             </div>
@@ -951,6 +951,7 @@ function CalendarPage() {
                       canManage={isManager}
                       onChanged={load}
                       compact
+                      variant="row"
                     />
                   </div>
                 );

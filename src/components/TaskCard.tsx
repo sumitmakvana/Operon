@@ -58,7 +58,8 @@ import {
   UserCheck,
 } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
-import { PriorityBadge } from "./PriorityBadge";
+import { StatusGlyph } from "./StatusGlyph";
+import { PriorityBadge, PriorityBars } from "./PriorityBadge";
 import { BlockerDialog } from "./BlockerDialog";
 import { OnHoldDialog } from "./OnHoldDialog";
 import { BlockerAge } from "./BlockerAge";
@@ -98,6 +99,7 @@ export function TaskCard({
   selected = false,
   onSelectToggle,
   hideStatusBadge = false,
+  variant = "card",
 }: {
   task: Task;
   rank?: number;
@@ -112,6 +114,8 @@ export function TaskCard({
   selected?: boolean;
   onSelectToggle?: () => void;
   hideStatusBadge?: boolean;
+  /** "row" is the compact one-line list layout; it uses the same controls as the card. */
+  variant?: "card" | "row";
 }) {
   const [blockOpen, setBlockOpen] = useState(false);
   const [onHoldOpen, setOnHoldOpen] = useState(false);
@@ -297,29 +301,14 @@ export function TaskCard({
     }
   };
 
-  return (
-    <>
-      <Card
-        className={cn(
-          "group relative p-3 bg-secondary hover:bg-accent border border-border hover:border-input rounded-xl transition-all flex flex-col gap-2.5 items-stretch cursor-pointer shadow-none",
-          overdue && "border-priority-high/40 bg-priority-high/[0.02]",
-          // a thin lavender edge marks cards that are waiting on reviewers, in the board and the list
-          task.status === "In Review" && "border-review/30 border-l-2 border-l-review/60",
-          needsSplit && "border-amber-500/80 bg-amber-500/[0.06] ring-1 ring-amber-500/40 shadow-[0_0_12px_rgba(245,158,11,0.15)]"
-        )}
-        onClick={(e) => {
-          const target = e.target as HTMLElement;
-          if (target.closest('button, input, a, [role="button"], [role="menuitem"], label, [data-radix-popper-content-wrapper]')) {
-            return;
-          }
-          setDetailModalOpen(true);
-        }}
-      >
-        {/* Top-Right Hover Quick Action Bar (Matching Screenshots 1, 4, 5) */}
+  const row = variant === "row";
+
+  const quickActions = (
         <div
           className={cn(
-            "absolute right-2 top-2 flex items-center gap-1 bg-accent p-1 rounded-lg border border-input shadow-none z-20 transition-opacity duration-150",
-            completeModalOpen ? "opacity-100 pointer-events-auto" : "opacity-100 pointer-events-auto md:opacity-0 md:pointer-events-none md:group-hover:opacity-100 md:group-hover:pointer-events-auto"
+            "flex items-center gap-1 rounded-lg z-20 transition-opacity duration-150",
+            row ? "sm:absolute sm:right-full sm:mr-2 sm:top-1/2 sm:-translate-y-1/2 sm:bg-popover sm:border sm:border-border sm:p-0.5" : "absolute right-2 top-2 p-1 bg-popover border border-border",
+            completeModalOpen ? "opacity-100 pointer-events-auto" : "opacity-100 pointer-events-auto md:opacity-0 md:pointer-events-none md:group-hover:opacity-100 md:group-hover:pointer-events-auto md:focus-within:opacity-100 md:focus-within:pointer-events-auto"
           )}
         >
           <TooltipProvider delayDuration={100}>
@@ -506,123 +495,9 @@ export function TaskCard({
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+  );
 
-        <div className="flex gap-2.5 items-start">
-          {onSelectToggle && (
-            <div
-              className={cn(
-                "pt-0.5 shrink-0 transition-opacity duration-150 cursor-pointer select-none",
-                selected ? "opacity-100" : "opacity-100 md:opacity-0 md:group-hover:opacity-100"
-              )}
-              onClick={(e) => {
-                e.stopPropagation();
-                onSelectToggle();
-              }}
-            >
-              <div
-                className={cn(
-                  "h-4 w-4 rounded-md flex items-center justify-center transition-all cursor-pointer",
-                  selected
-                    ? "bg-primary border border-ring text-primary-foreground shadow-none shadow-none scale-105"
-                    : "border border-input bg-card hover:border-ring hover:bg-accent"
-                )}
-                title={selected ? "Deselect task" : "Select task"}
-              >
-                {selected && <Check className="h-3 w-3 text-primary-foreground stroke-[3]" />}
-              </div>
-            </div>
-          )}
-          
-          {/* Main Content Area */}
-          <div className="min-w-0 flex-1">
-            {/* Header Row: Title */}
-            <div className="flex items-start justify-between gap-2 pr-[7.5rem] md:pr-32 transition-all">
-              <div className="min-w-0 flex-1 cursor-pointer" onClick={() => setDetailModalOpen(true)}>
-                <div className="flex items-start gap-1.5">
-                  <div className="min-w-0 flex-1">
-                    <div
-                      // Native tooltip with the full title, only when the 2-line clamp is truncating it
-                      onMouseEnter={(e) => {
-                        const el = e.currentTarget;
-                        el.title = el.scrollHeight > el.clientHeight + 1 ? task.task_name : "";
-                      }}
-                      className="font-semibold text-slate-100 leading-snug hover:text-foreground transition-colors text-xs md:text-sm line-clamp-2"
-                    >
-                      {task.task_name}
-                    </div>
-
-                    {!compact && (task.client || task.project_name) && (
-                      <div className="mt-0.5 text-[11px] text-slate-400 truncate">
-                        {task.client}{task.client && task.project_name ? " · " : ""}{task.project_name}
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Description lines indicator (ClickUp style ≡) with Rich Popover Preview on Hover & Click */}
-            {task.remarks && (
-              <div
-                className="inline-block"
-                onMouseEnter={handleDescEnter}
-                onMouseLeave={handleDescLeave}
-              >
-                <Popover open={descOpen} onOpenChange={setDescOpen}>
-                  <PopoverTrigger asChild>
-                    <button
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setDescOpen((prev) => !prev);
-                      }}
-                      className={cn(
-                        "mt-1 flex items-center gap-1.5 text-[11px] select-none group/desc cursor-pointer py-0.5 px-1 rounded transition-colors",
-                        descOpen ? "bg-accent text-foreground" : "text-slate-400 hover:text-slate-200"
-                      )}
-                    >
-                      <span className="font-semibold tracking-tighter text-slate-400 group-hover/desc:text-foreground">≡</span>
-                      <span className="text-[10px] text-slate-400/80 line-clamp-1 group-hover/desc:text-slate-200 transition-colors max-w-[200px]">
-                        {task.remarks.slice(0, 45)}{task.remarks.length > 45 ? "..." : ""}
-                      </span>
-                    </button>
-                  </PopoverTrigger>
-                  <PopoverContent
-                    align="start"
-                    side="bottom"
-                    sideOffset={6}
-                    onMouseEnter={handleDescEnter}
-                    onMouseLeave={handleDescLeave}
-                    onClick={(e) => e.stopPropagation()}
-                    className="w-96 max-w-[90vw] p-3.5 bg-card border border-border shadow-2xl rounded-xl text-slate-100 text-xs space-y-3 z-50"
-                  >
-                    <div className="font-semibold text-slate-200 flex items-center justify-between border-b border-slate-800 pb-2">
-                      <span className="flex items-center gap-1.5 text-slate-300 font-semibold text-xs">
-                        <FileText className="h-3.5 w-3.5 text-foreground" /> Description
-                      </span>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDescOpen(false);
-                          setDetailModalOpen(true);
-                        }}
-                        className="text-[11px] text-foreground hover:text-blue-400 hover:underline font-medium cursor-pointer"
-                      >
-                        Full Details ↗
-                      </button>
-                    </div>
-                    <div className="p-3 rounded-lg bg-secondary border border-border text-slate-200 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto font-sans text-xs select-text tracking-normal">
-                      {task.remarks}
-                    </div>
-                  </PopoverContent>
-                </Popover>
-              </div>
-            )}
-
-            {/* Bottom Metadata Row (User Profile Popover, Due Date Tooltip, Priority Flag Popover) */}
-            <div className="mt-2 flex items-center justify-between gap-1.5 flex-wrap pt-1.5 border-t border-slate-800/60">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                {/* User Profile Card Popover */}
+  const avatarControl = (
                 <Popover>
                   <PopoverTrigger asChild>
                     <button
@@ -749,18 +624,21 @@ export function TaskCard({
                     </div>
                   </PopoverContent>
                 </Popover>
+  );
 
-                {/* Interactive Status Selector Popover */}
-                {!hideStatusBadge && (
+  const statusControl = (
+    <>
+                {(row || !hideStatusBadge) && (
                   <Popover>
                     <PopoverTrigger asChild>
                       <button
                         type="button"
                         onClick={(e) => e.stopPropagation()}
-                        className="cursor-pointer transition-transform active:scale-95 shrink-0"
-                        title="Click to change task status"
+                        className={cn("cursor-pointer transition-transform active:scale-95 shrink-0", row && "grid h-6 w-6 place-items-center rounded hover:bg-accent text-muted-foreground")}
+                        title={row ? `${task.status}. Click to change task status` : "Click to change task status"}
+                        aria-label={row ? `Change status: ${task.status}` : undefined}
                       >
-                        <StatusBadge status={task.status} timerRunning={!!task.started_at} />
+                        {row ? <StatusGlyph status={task.status} className="h-3.5 w-3.5" /> : <StatusBadge status={task.status} timerRunning={!!task.started_at} />}
                       </button>
                     </PopoverTrigger>
                     <PopoverContent align="start" className="w-48 p-1.5 bg-secondary border border-border shadow-2xl rounded-xl space-y-1 z-50 text-xs">
@@ -807,29 +685,20 @@ export function TaskCard({
                     </PopoverContent>
                   </Popover>
                 )}
-                {!hideStatusBadge && <CompletionBadges task={task} />}
+    </>
+  );
 
-                {/* ClickUp Date Picker Popover (Image 1) */}
-                <ClickUpDatePickerPopover
-                  task={task}
-                  userId={userId}
-                  overdue={overdue}
-                  onChanged={onChanged}
-                />
-
-                {/* Interactive Priority Flag Popover (Screenshot 3) */}
+  const priorityControl = (
                 <Popover>
                   <PopoverTrigger asChild>
                     <button
                       type="button"
                       onClick={(e) => e.stopPropagation()}
-                      className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium border bg-accent text-slate-300 border-slate-700/60 hover:bg-accent transition-colors cursor-pointer"
+                      className={cn("cursor-pointer transition-colors hover:bg-accent", row ? "grid h-6 w-6 shrink-0 place-items-center rounded" : "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium border border-border text-muted-foreground")}
+                      title={`Priority: ${task.priority}`}
                     >
-                      <Flag className={cn(
-                        "h-3 w-3",
-                        task.priority === "High" ? "text-amber-400 fill-amber-400/20" : task.priority === "Low" ? "text-slate-400" : "text-blue-400 fill-blue-400/20"
-                      )} />
-                      <span>{task.priority}</span>
+                      <PriorityBars priority={task.priority} className="h-3.5 w-3.5" />
+                      <span className={row ? "sr-only" : undefined}>{task.priority}</span>
                     </button>
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-56 p-2 bg-secondary border border-border shadow-2xl rounded-xl space-y-1 z-50">
@@ -880,7 +749,10 @@ export function TaskCard({
                     </button>
                   </PopoverContent>
                 </Popover>
+  );
 
+  const carryControl = (
+    <>
                 {canCarryWithTimer && (
                   <button
                     type="button"
@@ -895,14 +767,13 @@ export function TaskCard({
                     Carry to tomorrow
                   </button>
                 )}
-              </div>
+    </>
+  );
 
-              <div className="flex items-center gap-1 ml-auto min-w-0 max-w-full">
-                <TaskHoursBadges task={task} className="whitespace-nowrap" onToggleTimer={handleStartOrResumeWithCheck} />
-              </div>
-            </div>
-          </div>
-        </div>
+  const datePicker = <ClickUpDatePickerPopover task={task} userId={userId} overdue={overdue} onChanged={onChanged} row={row} />;
+
+  const extras = (
+    <>
         {/* In Review: one aligned panel (submitted / waiting / logged / timer gap / reviewers) */}
         {task.status === "In Review" && (
           <div onClick={(e) => e.stopPropagation()}>
@@ -1008,7 +879,237 @@ export function TaskCard({
             </div>
           </div>
         )}
+    </>
+  );
+
+  const openDetail = (e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('button, input, a, [role="button"], [role="menuitem"], label, [data-radix-popper-content-wrapper]')) {
+      return;
+    }
+    setDetailModalOpen(true);
+  };
+
+  const selectBox = onSelectToggle && (
+    <div
+      className={cn(
+        "shrink-0 transition-opacity duration-150 cursor-pointer select-none",
+        selected ? "opacity-100" : "opacity-100 md:opacity-0 md:group-hover:opacity-100"
+      )}
+      onClick={(e) => {
+        e.stopPropagation();
+        onSelectToggle();
+      }}
+    >
+      <div
+        className={cn(
+          "h-4 w-4 rounded-md flex items-center justify-center transition-all",
+          selected ? "bg-primary border border-ring text-primary-foreground" : "border border-input hover:border-ring hover:bg-accent"
+        )}
+        title={selected ? "Deselect task" : "Select task"}
+      >
+        {selected && <Check className="h-3 w-3 text-primary-foreground stroke-[3]" />}
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {row ? (
+        <div
+          className={cn(
+            "group relative cursor-pointer transition-colors hover:bg-raised",
+            selected && "bg-raised",
+            task.status === "In Review" && "shadow-[inset_2px_0_0_var(--review)]",
+            needsSplit && "bg-amber-500/[0.06]"
+          )}
+          onClick={openDetail}
+        >
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-h-11 px-3 py-1.5 sm:flex-nowrap md:px-4">
+            {selectBox}
+            {priorityControl}
+            {task.task_code && (
+              <span className="hidden w-[4.75rem] shrink-0 truncate text-xs tabular-nums text-muted-foreground lg:block">{task.task_code}</span>
+            )}
+            {statusControl}
+            <button
+              type="button"
+              onClick={() => setDetailModalOpen(true)}
+              title={task.task_name}
+              className="min-w-0 flex-1 text-left text-[13px] md:text-sm font-medium leading-snug text-foreground line-clamp-2 break-words cursor-pointer"
+            >
+              {task.task_name}
+            </button>
+            <div className="relative flex w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:w-auto sm:flex-nowrap">
+              {quickActions}
+              <CompletionBadges task={task} />
+              {carryControl}
+              <div className="hidden 2xl:flex min-w-0">
+                <TaskHoursBadges task={task} className="whitespace-nowrap" onToggleTimer={handleStartOrResumeWithCheck} />
+              </div>
+              {!compact && (task.project_name || task.client) && (
+                <span className="hidden md:inline-block max-w-[10rem] truncate rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground" title={[task.client, task.project_name].filter(Boolean).join(" · ")}>
+                  {task.project_name || task.client}
+                </span>
+              )}
+              {avatarControl}
+              <div className="flex shrink-0 justify-end sm:w-[6.5rem]">{datePicker}</div>
+            </div>
+          </div>
+          {(task.status === "In Review" || task.status === "In Progress" || completeModalOpen) && (
+            <div className="px-3 pb-2 empty:hidden md:px-4 sm:pl-11 space-y-2">{extras}</div>
+          )}
+        </div>
+      ) : (
+      <Card
+        className={cn(
+          "group relative p-3 bg-card hover:bg-raised border border-border hover:border-input rounded-xl transition-all flex flex-col gap-2.5 items-stretch cursor-pointer shadow-none",
+          overdue && "border-priority-high/40 bg-priority-high/[0.02]",
+          // a thin lavender edge marks cards that are waiting on reviewers, in the board and the list
+          task.status === "In Review" && "border-review/30 border-l-2 border-l-review/60",
+          needsSplit && "border-amber-500/80 bg-amber-500/[0.06] ring-1 ring-amber-500/40 shadow-[0_0_12px_rgba(245,158,11,0.15)]"
+        )}
+        onClick={(e) => {
+          const target = e.target as HTMLElement;
+          if (target.closest('button, input, a, [role="button"], [role="menuitem"], label, [data-radix-popper-content-wrapper]')) {
+            return;
+          }
+          setDetailModalOpen(true);
+        }}
+      >
+        {quickActions}
+        <div className="flex gap-2.5 items-start">
+          {onSelectToggle && (
+            <div
+              className={cn(
+                "pt-0.5 shrink-0 transition-opacity duration-150 cursor-pointer select-none",
+                selected ? "opacity-100" : "opacity-100 md:opacity-0 md:group-hover:opacity-100"
+              )}
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectToggle();
+              }}
+            >
+              <div
+                className={cn(
+                  "h-4 w-4 rounded-md flex items-center justify-center transition-all cursor-pointer",
+                  selected
+                    ? "bg-primary border border-ring text-primary-foreground shadow-none shadow-none scale-105"
+                    : "border border-input bg-card hover:border-ring hover:bg-accent"
+                )}
+                title={selected ? "Deselect task" : "Select task"}
+              >
+                {selected && <Check className="h-3 w-3 text-primary-foreground stroke-[3]" />}
+              </div>
+            </div>
+          )}
+          
+          {/* Main Content Area */}
+          <div className="min-w-0 flex-1">
+            {/* Header Row: Title */}
+            <div className="flex items-start justify-between gap-2 pr-[7.5rem] md:pr-0">
+              <div className="min-w-0 flex-1 cursor-pointer" onClick={() => setDetailModalOpen(true)}>
+                <div className="flex items-start gap-1.5">
+                  <div className="min-w-0 flex-1">
+                    <div
+                      // Native tooltip with the full title, only when the 2-line clamp is truncating it
+                      onMouseEnter={(e) => {
+                        const el = e.currentTarget;
+                        el.title = el.scrollHeight > el.clientHeight + 1 ? task.task_name : "";
+                      }}
+                      className="font-medium text-foreground leading-snug text-[13px] md:text-sm line-clamp-3 break-words"
+                    >
+                      {task.task_name}
+                    </div>
+
+                    {!compact && (task.client || task.project_name) && (
+                      <div className="mt-0.5 text-[11px] text-slate-400 truncate">
+                        {task.client}{task.client && task.project_name ? " · " : ""}{task.project_name}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Description lines indicator (ClickUp style ≡) with Rich Popover Preview on Hover & Click */}
+            {task.remarks && (
+              <div
+                className="inline-block"
+                onMouseEnter={handleDescEnter}
+                onMouseLeave={handleDescLeave}
+              >
+                <Popover open={descOpen} onOpenChange={setDescOpen}>
+                  <PopoverTrigger asChild>
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setDescOpen((prev) => !prev);
+                      }}
+                      className={cn(
+                        "mt-1 flex items-center gap-1.5 text-[11px] select-none group/desc cursor-pointer py-0.5 px-1 rounded transition-colors",
+                        descOpen ? "bg-accent text-foreground" : "text-slate-400 hover:text-slate-200"
+                      )}
+                    >
+                      <span className="font-semibold tracking-tighter text-slate-400 group-hover/desc:text-foreground">≡</span>
+                      <span className="text-[10px] text-slate-400/80 line-clamp-1 group-hover/desc:text-slate-200 transition-colors max-w-[200px]">
+                        {task.remarks.slice(0, 45)}{task.remarks.length > 45 ? "..." : ""}
+                      </span>
+                    </button>
+                  </PopoverTrigger>
+                  <PopoverContent
+                    align="start"
+                    side="bottom"
+                    sideOffset={6}
+                    onMouseEnter={handleDescEnter}
+                    onMouseLeave={handleDescLeave}
+                    onClick={(e) => e.stopPropagation()}
+                    className="w-96 max-w-[90vw] p-3.5 bg-card border border-border shadow-2xl rounded-xl text-slate-100 text-xs space-y-3 z-50"
+                  >
+                    <div className="font-semibold text-slate-200 flex items-center justify-between border-b border-slate-800 pb-2">
+                      <span className="flex items-center gap-1.5 text-slate-300 font-semibold text-xs">
+                        <FileText className="h-3.5 w-3.5 text-foreground" /> Description
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDescOpen(false);
+                          setDetailModalOpen(true);
+                        }}
+                        className="text-[11px] text-foreground hover:text-blue-400 hover:underline font-medium cursor-pointer"
+                      >
+                        Full Details ↗
+                      </button>
+                    </div>
+                    <div className="p-3 rounded-lg bg-secondary border border-border text-slate-200 whitespace-pre-wrap leading-relaxed max-h-72 overflow-y-auto font-sans text-xs select-text tracking-normal">
+                      {task.remarks}
+                    </div>
+                  </PopoverContent>
+                </Popover>
+              </div>
+            )}
+
+            {/* Bottom Metadata Row (User Profile Popover, Due Date Tooltip, Priority Flag Popover) */}
+            <div className="mt-2 flex items-center justify-between gap-1.5 flex-wrap pt-1.5 border-t border-slate-800/60">
+              <div className="flex items-center gap-1.5 flex-wrap">
+                {avatarControl}
+                {statusControl}
+                {!hideStatusBadge && <CompletionBadges task={task} />}
+                {datePicker}
+                {priorityControl}
+                {carryControl}
+              </div>
+
+              <div className="flex items-center gap-1 ml-auto min-w-0 max-w-full">
+                <TaskHoursBadges task={task} className="whitespace-nowrap" onToggleTimer={handleStartOrResumeWithCheck} />
+              </div>
+            </div>
+          </div>
+        </div>
+        {extras}
       </Card>
+      )}
 
       <BlockerDialog
         open={blockOpen}
@@ -1106,11 +1207,13 @@ function ClickUpDatePickerPopover({
   userId,
   overdue,
   onChanged,
+  row = false,
 }: {
   task: Task;
   userId: string;
   overdue: boolean;
   onChanged: () => void;
+  row?: boolean;
 }) {
   const initialDate = parseLocalYYYYMMDD(task.due_date) || new Date();
   const [viewDate, setViewDate] = useState<Date>(initialDate);
@@ -1190,14 +1293,13 @@ function ClickUpDatePickerPopover({
           type="button"
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            "inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium border transition-colors cursor-pointer",
-            overdue
-              ? "bg-rose-500/15 text-rose-400 border-rose-500/30"
-              : "bg-accent text-slate-300 border-slate-700/60 hover:bg-accent"
+            "inline-flex items-center gap-1 whitespace-nowrap rounded-md text-xs tabular-nums transition-colors cursor-pointer",
+            row ? "px-1 py-0.5 hover:bg-accent" : "px-2 py-0.5 rounded-full border",
+            overdue ? "text-rose-400 border-rose-500/30" : "text-muted-foreground border-border"
           )}
         >
-          <Clock className="h-3 w-3 opacity-70" />
-          <span>{task.due_date ? formatDate(task.due_date) : "Due Date"}</span>
+          {!row && <Clock className="h-3 w-3" />}
+          <span>{task.due_date ? formatDate(task.due_date) : row ? "No date" : "Due Date"}</span>
         </button>
       </PopoverTrigger>
       <PopoverContent

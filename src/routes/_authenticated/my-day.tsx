@@ -124,6 +124,7 @@ function TaskSection({
             userId={userId}
             canManage={isManager}
             onChanged={onChanged}
+            variant="row"
           />
         ))
       )}
@@ -444,12 +445,12 @@ function MyDayPage() {
   const activeWorkTodayCount = today.length + blocked.length + pending.length;
 
   return (
-    <div className="p-3 md:p-6 max-w-7xl mx-auto space-y-4">
+    <div className="px-3 py-5 md:px-6 md:py-8 max-w-6xl mx-auto space-y-5">
       {/* Header Bar */}
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
         <div className="min-w-0">
-          <h1 className="truncate text-base sm:text-lg md:text-xl font-semibold tracking-tight text-slate-100">{greeting}</h1>
-          <p className="text-[11px] text-slate-400 mt-0.5">
+          <h1 className="truncate text-xl md:text-2xl font-semibold tracking-tight text-foreground">{greeting}</h1>
+          <p className="text-xs text-muted-foreground mt-1">
             {new Date().toLocaleDateString(undefined, {
               weekday: "long",
               month: "long",
@@ -609,7 +610,7 @@ function MyDayPage() {
                     text="Nothing on your plate. Enjoy the calm."
                   />
                 ) : (
-                  <div className="p-3 space-y-2.5">
+                  <div className="divide-y divide-border">
                     {d.priorities.map((item, idx) => {
                       const rawTask = tasks.find((t) => t.id === item.id);
                       if (rawTask) {
@@ -623,6 +624,7 @@ function MyDayPage() {
                             userId={user?.id || ""}
                             canManage={isManager}
                             onChanged={handleRealtimeChange}
+                            variant="row"
                           />
                         );
                       }
@@ -643,7 +645,7 @@ function MyDayPage() {
 
           {/* Inline mini-risks card if there are overdue items */}
           {d && d.risks.overdue.length > 0 && (
-            <Card className="border-destructive/30 bg-destructive/5 shadow-none">
+            <Card className="border-border bg-card shadow-none">
               <CardHeader className="pb-2">
                 <CardTitle className="text-xs font-semibold text-destructive flex items-center gap-1.5">
                   <AlertOctagon className="h-3.5 w-3.5" /> Overdue Tasks Requiring Immediate Action

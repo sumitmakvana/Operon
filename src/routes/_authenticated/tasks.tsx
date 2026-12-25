@@ -648,7 +648,7 @@ function TasksPage() {
       key={t.id}
       id={`task-card-${t.id}`}
       className={[
-        "rounded-lg transition-all duration-300",
+        "transition-all duration-300",
         activeHighlight === t.id
           ? "ring-2 ring-primary ring-offset-2 ring-offset-background"
           : "",
@@ -660,6 +660,7 @@ function TasksPage() {
         profiles={profiles}
         userId={user.id}
         canManage={isManager}
+        variant="row"
         onChanged={() => load(true)}
         selected={selectedTaskIds.has(t.id)}
         onSelectToggle={() => handleToggleSelect(t.id)}
@@ -672,25 +673,16 @@ function TasksPage() {
     if (groups.length === 0) return null;
 
     return (
-      <div className="space-y-6">
+      <div className="space-y-3">
         {groups.map((group) => (
-          <div key={group.key} className="space-y-3">
-            <div className="flex items-center gap-3 my-3 select-none">
-              <div className="h-[1px] flex-1 bg-border/60" />
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/90 text-foreground text-xs font-semibold shadow-none border border-border/70">
-                <Calendar className="h-3.5 w-3.5 text-foreground shrink-0" />
-                <span>{group.label}</span>
-                <span className="text-[10px] text-primary-foreground font-semibold px-1.5 py-0.2 rounded-full bg-primary">
-                  {group.tasks.length}
-                </span>
-              </div>
-              <div className="h-[1px] flex-1 bg-border/60" />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-              {group.tasks.map(renderTaskCard)}
-            </div>
-          </div>
+          <section key={group.key}>
+            <h2 className="flex h-9 select-none items-center gap-2 rounded-lg bg-raised px-3 text-[13px] font-medium text-foreground md:px-4">
+              <Calendar className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+              <span>{group.label}</span>
+              <span className="text-xs tabular-nums text-muted-foreground">{group.tasks.length}</span>
+            </h2>
+            <div className="divide-y divide-border">{group.tasks.map(renderTaskCard)}</div>
+          </section>
         ))}
       </div>
     );
@@ -698,25 +690,13 @@ function TasksPage() {
 
   // Render skeleton rows for fast initial loading UX
   const renderSkeletons = () => (
-    <div className="space-y-3 py-2">
-      {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="rounded-xl border border border-slate-800/80 bg-card p-4 space-y-3 animate-pulse">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <Skeleton className="h-4 w-4 rounded bg-slate-800" />
-              <Skeleton className="h-4 w-40 sm:w-60 rounded bg-slate-800" />
-              <Skeleton className="h-5 w-16 rounded bg-slate-800" />
-              <Skeleton className="h-5 w-16 rounded bg-slate-800" />
-            </div>
-            <Skeleton className="h-5 w-24 rounded bg-slate-800" />
-          </div>
-          <div className="flex items-center justify-between pt-1">
-            <div className="flex items-center gap-2">
-              <Skeleton className="h-6 w-6 rounded-full bg-slate-800" />
-              <Skeleton className="h-3 w-28 rounded bg-slate-800" />
-            </div>
-            <Skeleton className="h-3 w-20 rounded bg-slate-800" />
-          </div>
+    <div className="divide-y divide-border">
+      {Array.from({ length: 10 }).map((_, i) => (
+        <div key={i} className="flex h-11 items-center gap-3 px-4 animate-pulse">
+          <Skeleton className="h-3.5 w-3.5 rounded-full" />
+          <Skeleton className="h-3 w-1/3" />
+          <Skeleton className="ml-auto h-6 w-6 rounded-full" />
+          <Skeleton className="h-3 w-16" />
         </div>
       ))}
     </div>
@@ -909,53 +889,36 @@ function TasksPage() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 py-1.5 sm:py-2 text-slate-100 flex flex-col h-full lg:h-[calc(100vh-93px)] overflow-y-auto lg:overflow-hidden w-full pb-16 md:pb-4">
+    <div className="px-3 md:px-4 py-3 text-foreground flex flex-col h-full lg:h-[calc(100vh-93px)] overflow-y-auto lg:overflow-hidden w-full pb-16 md:pb-4">
       
       {/* Top Header Row & KPI Metric Cards */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 select-none shrink-0 mb-1.5 sm:mb-2">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-white leading-tight">Tasks</h1>
-            <span className="text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-accent text-foreground border border-input">
-              {header?.total ?? 0}
-            </span>
-          </div>
-          <p className="text-[10px] sm:text-[11px] text-muted-foreground font-medium leading-tight">Plan, track and get things done</p>
-        </div>
+      <div className="flex justify-end select-none shrink-0 mb-2">
+        <h1 className="sr-only">Tasks</h1>
 
         {/* KPI Summary Cards - compact micro-cards on mobile */}
-        <div className={cn("grid grid-cols-2 gap-1.5 shrink-0", canSeeAll ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
-          <div className="bg-secondary border border-border rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center gap-2">
-            <div className="h-6 w-6 sm:h-7 sm:w-7 rounded-md bg-primary/15 flex items-center justify-center shrink-0">
-              <User className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-foreground" />
-            </div>
+        <div className={"flex flex-wrap items-center gap-x-4 gap-y-1"}>
+          <div className="flex flex-row-reverse items-baseline gap-1.5">
             <div>
-              <p className="text-xs sm:text-base font-semibold text-white leading-none">
+              <p className="text-[13px] font-medium tabular-nums text-foreground">
                 {header?.mine ?? 0}
               </p>
-              <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 font-medium">My Tasks</p>
+              <p className="text-xs text-muted-foreground">My Tasks</p>
             </div>
           </div>
 
-          <div className={cn("bg-secondary border border-border rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center gap-2", !canSeeAll && "hidden")}>
-            <div className="h-6 w-6 sm:h-7 sm:w-7 rounded-md bg-emerald-500/15 flex items-center justify-center shrink-0">
-              <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-400" />
-            </div>
+          <div className={cn("flex flex-row-reverse items-baseline gap-1.5", !canSeeAll && "hidden")}>
             <div>
-              <p className="text-xs sm:text-base font-semibold text-white leading-none">
+              <p className="text-[13px] font-medium tabular-nums text-foreground">
                 {canSeeAll ? Math.max(0, (header?.total ?? 0) - (header?.mine ?? 0)) : 0}
               </p>
-              <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 font-medium">Team Tasks</p>
+              <p className="text-xs text-muted-foreground">Team Tasks</p>
             </div>
           </div>
 
-          <div className="bg-secondary border border-border rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center gap-2">
-            <div className="h-6 w-6 sm:h-7 sm:w-7 rounded-md bg-rose-500/15 flex items-center justify-center shrink-0">
-              <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-400" />
-            </div>
+          <div className="flex flex-row-reverse items-baseline gap-1.5">
             <div>
               <p className="text-xs sm:text-base font-semibold text-rose-400 leading-none">{overdueCount}</p>
-              <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 font-medium">Overdue</p>
+              <p className="text-xs text-muted-foreground">Overdue</p>
             </div>
           </div>
         </div>
@@ -965,7 +928,7 @@ function TasksPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 min-h-0 flex flex-col overflow-hidden">
         
         {/* Navigation Bar with Tabs & Actions */}
-        <div className="bg-secondary border border-border p-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0 mb-1.5 sm:mb-2">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0 mb-1.5 sm:mb-2">
           
           {/* Tabs List */}
           <TabsList className="bg-transparent border-none flex overflow-x-auto justify-start scrollbar-none gap-1 sm:gap-2 h-auto p-0 w-full sm:w-auto">
