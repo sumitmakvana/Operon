@@ -19,6 +19,8 @@ import {
 import type { Profile, Team, Task } from "@/lib/types";
 import { TaskFormDialog } from "@/components/TaskFormDialog";
 import { downloadCSV } from "@/lib/csv";
+import { customRangeError, isTaskInReportRange, MIN_REPORT_DATE, MAX_REPORT_DATE } from "@/lib/report-range";
+import { reportHours } from "@/lib/task-reporting-config";
 import {
   Dialog,
   DialogContent,
@@ -226,6 +228,9 @@ function ExportsPage() {
 
   const [loading, setLoading] = useState(false);
   const [exportingSheets, setExportingSheets] = useState(false);
+  // Only the newest report request may update the page.
+  const latestRequest = useRef(0);
+  const rangeError = dateMode === "custom" ? customRangeError(customFrom, customTo) : null;
 
   // View-only filters for the Member Capacity table. They narrow the rows already loaded; the report
   // is not re-run, and the Total / FTE / Till Today figures and the exports are not affected.
@@ -309,6 +314,13 @@ function ExportsPage() {
   }, []);
 
   const fetchReport = async () => {
+    const requestId = ++latestRequest.current;
+    if (rangeError) {
+      // Clear the old report so it cannot be read or exported as the selected range.
+      setReportData(null);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const filters = dateMode === "month"
@@ -319,19 +331,21 @@ function ExportsPage() {
             projects: selectedProjects.length ? selectedProjects : undefined,
           }
         : {
-            from: customFrom || undefined,
-            to: customTo || undefined,
+            from: customFrom,
+            to: customTo,
             teamId: selectedTeamId,
             userIds: selectedUserIds.length ? selectedUserIds : undefined,
             projects: selectedProjects.length ? selectedProjects : undefined,
           };
 
       const res = await exportsService.getMonthlyCapacityReport(filters);
+      if (requestId !== latestRequest.current) return;
       setReportData(res);
     } catch (e) {
+      if (requestId !== latestRequest.current) return;
       toast.error("Failed to generate report: " + (e as Error).message);
     } finally {
-      setLoading(false);
+      if (requestId === latestRequest.current) setLoading(false);
     }
   };
 
@@ -446,6 +460,8 @@ function ExportsPage() {
       toast.success(`Exported Project Summary CSV (${filename})`);
     }
   };
+
+  const periodWord = dateMode === "month" ? "Month" : "Range";
 
   const isCurrentTabEmpty = activeTab === "member"
     ? !reportData?.rows.length
@@ -649,6 +665,8 @@ function ExportsPage() {
                 <Input
                   type="date"
                   value={customFrom}
+                  min={MIN_REPORT_DATE}
+                  max={customTo || MAX_REPORT_DATE}
                   onChange={(e) => setCustomFrom(e.target.value)}
                   onClick={(e) => {
                     try { e.currentTarget.showPicker(); } catch {}
@@ -662,6 +680,8 @@ function ExportsPage() {
                 <Input
                   type="date"
                   value={customTo}
+                  min={customFrom || MIN_REPORT_DATE}
+                  max={MAX_REPORT_DATE}
                   onChange={(e) => setCustomTo(e.target.value)}
                   onClick={(e) => {
                     try { e.currentTarget.showPicker(); } catch {}
@@ -709,6 +729,12 @@ function ExportsPage() {
             widthClass="w-52"
           />
         </div>
+
+        {rangeError && (
+          <p role="alert" className="text-xs font-medium text-amber-400">
+            {rangeError}
+          </p>
+        )}
       </Card>
 
       {/* Active Table Preview Card */}
@@ -720,7 +746,7 @@ function ExportsPage() {
               {activeTab === "member" ? "Member Capacity Breakdown" : "Project Hours & Resources"}
             </span>
             <span className="text-muted-foreground font-normal">•</span>
-            <span className="text-primary font-mono">{reportData?.meta.monthLabel ?? selectedMonth}</span>
+            <span className="text-primary font-mono">{reportData?.meta.monthLabel ?? (dateMode === "month" ? selectedMonth : "—")}</span>
           </div>
           {reportData?.meta && (
             <div className="flex flex-wrap items-center gap-2 md:gap-3 text-[11px] text-muted-foreground font-mono">
@@ -828,12 +854,12 @@ function ExportsPage() {
                     <th className="py-2.5 px-4 text-right w-36">Team Hours</th>
                     <th
                       className="py-2.5 px-4 text-right w-44"
-                      title="Working hours one member has in the month. It is the same for every project, so it does not add up down the column. The Total row shows team capacity (members x per-member hours)."
+                      title={`Working hours one member has in the ${periodWord.toLowerCase()}. It is the same for every project, so it does not add up down the column. The Total row shows team capacity (members x per-member hours).`}
                     >
-                      Per Member Month Hours
+                      Per Member {periodWord} Hours
                     </th>
                     <th className="py-2.5 px-4 text-right w-56">
-                      <div className="flex items-center justify-end gap-1.5 cursor-help" title="Resource FTE Formula = Team Hours / Total Working Hours in Month">
+                      <div className="flex items-center justify-end gap-1.5 cursor-help" title={`Resource FTE Formula = Team Hours / Total Working Hours in ${periodWord}`}>
                         <span>No of Resources worked on (FTE)</span>
                         <HelpCircle className="h-3.5 w-3.5 text-primary shrink-0" />
                       </div>
@@ -851,7 +877,7 @@ function ExportsPage() {
                   ) : !reportData?.projectSummary?.length ? (
                     <tr>
                       <td colSpan={4} className="py-12 text-center text-xs text-muted-foreground">
-                        No project activity found for the selected date range.
+                        {rangeError ?? "No project activity found for the selected date range."}
                       </td>
                     </tr>
                   ) : (
@@ -917,12 +943,14 @@ function ExportsPage() {
                   <HelpCircle className="h-3.5 w-3.5 text-primary shrink-0" />
                   <span>
                     <strong className="text-foreground font-sans font-medium">Resource FTE Formula:</strong>{" "}
-                    <code className="text-primary font-bold">Team Logged Hours ÷ Per Member Month Hours</code> (e.g. 40.4h ÷ 168h = <strong className="text-emerald-400">0.2 FTE</strong>)
+                    <code className="text-primary font-bold">Team Logged Hours ÷ Per Member {periodWord} Hours</code> (e.g. 40.4h ÷ 168h = <strong className="text-emerald-400">0.2 FTE</strong>)
                   </span>
                 </div>
-                <span className="text-[10px] text-muted-foreground/80 font-sans hidden sm:inline">
-                  Team Gross Capacity: <strong className="text-foreground font-mono">{reportData?.meta ? reportData.meta.totalMembers * reportData.meta.totalWorkingHours : 2016}h</strong> ({reportData?.meta.totalMembers ?? 12} members × {reportData?.meta.totalWorkingHours ?? 168}h)
-                </span>
+                {reportData?.meta && (
+                  <span className="text-[10px] text-muted-foreground/80 font-sans hidden sm:inline">
+                    Team Gross Capacity: <strong className="text-foreground font-mono">{reportData.meta.totalMembers * reportData.meta.totalWorkingHours}h</strong> ({reportData.meta.totalMembers} members × {reportData.meta.totalWorkingHours}h)
+                  </span>
+                )}
               </div>
             </>
           ) : (
@@ -935,7 +963,7 @@ function ExportsPage() {
                   <th className="py-2.5 px-3 w-1/4">Project</th>
                   <th className="py-2.5 px-3 text-right w-28 text-emerald-400">User Logged</th>
                   <th className="py-2.5 px-3 text-right w-28 text-amber-400">Auto Tracked</th>
-                  <th className="py-2.5 px-3 text-right w-44">Total Hours (working day in month)</th>
+                  <th className="py-2.5 px-3 text-right w-44">Total Hours (working days in {periodWord.toLowerCase()})</th>
                   <th className="py-2.5 px-3 text-right w-28">% Project</th>
                 </tr>
               </thead>
@@ -950,7 +978,7 @@ function ExportsPage() {
                 ) : !reportData?.rows.length ? (
                   <tr>
                     <td colSpan={7} className="py-12 text-center text-xs text-muted-foreground">
-                      No team member capacity records found for the selected filters.
+                      {rangeError ?? "No team member capacity records found for the selected filters."}
                     </td>
                   </tr>
                 ) : visibleRows.length === 0 ? (
@@ -2166,6 +2194,7 @@ function MemberTasksModal({
             created_at,
             completed_at,
             due_date,
+            updated_at,
             project_name
           `)
           .order("updated_at", { ascending: false });
@@ -2181,7 +2210,11 @@ function MemberTasksModal({
         const { data: tasks } = await taskQuery;
 
         if (!cancelled) {
-          setMemberTasks(tasks ?? []);
+          const from = reportData?.meta?.from;
+          const to = reportData?.meta?.to;
+          setMemberTasks(
+            (tasks ?? []).filter((t) => !from || !to || isTaskInReportRange(t, from, to)),
+          );
         }
       } catch (err) {
         console.warn("Failed to load member tasks:", err);
@@ -2332,7 +2365,7 @@ function MemberTasksModal({
                         </div>
                       </td>
                       <td className="py-2 px-3 text-right font-mono font-semibold text-emerald-400">
-                        {t.actual_hours ?? t.planned_hours ?? 0}h
+                        {t.status === "Completed" ? reportHours(t) : (t.actual_hours ?? t.planned_hours ?? 0)}h
                         {t.planned_hours ? (
                           <span className="text-[10px] text-muted-foreground font-normal ml-1">
                             / {t.planned_hours}h
