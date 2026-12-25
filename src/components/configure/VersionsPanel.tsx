@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { configSnapshotsService, type ConfigSnapshot } from "@/services/config-snapshots";
 import { toast } from "sonner";
+import { PanelHeader, EmptyState, ConfirmAction } from "./shared";
 import { Camera, Download, RotateCcw, Trash2, Loader2 } from "lucide-react";
 
 const KIND_LABEL: Record<ConfigSnapshot["kind"], string> = {
@@ -53,12 +54,10 @@ export function VersionsPanel() {
 
   return (
     <Card className="p-4 space-y-3">
-      <div>
-        <h2 className="text-base font-semibold">Configuration Versions</h2>
-        <p className="text-xs text-muted-foreground">
-          Snapshots capture your full configuration (types, workflows, fields, approvals, roles). Restore reverts to a past snapshot — your work items stay intact. A snapshot is taken automatically before each template install and import.
-        </p>
-      </div>
+      <PanelHeader
+        title="Configuration versions"
+        description="Snapshots hold types, statuses, workflows, fields, approvals and roles. One is taken automatically before each template install, import and restore."
+      />
 
       <div className="flex gap-2">
         <Input placeholder="Snapshot label (e.g. 'Before Pharma migration')" value={label} onChange={(e) => setLabel(e.target.value)} className="h-9 text-sm" />
@@ -89,7 +88,7 @@ export function VersionsPanel() {
                 <AlertDialogHeader>
                   <AlertDialogTitle>Restore this snapshot?</AlertDialogTitle>
                   <AlertDialogDescription>
-                    This will upsert your configuration to match "{s.label}". A safety snapshot will be taken first. Work items are not affected.
+                    This brings back the settings saved in "{s.label}". Anything added since then is kept, not removed. A safety snapshot is taken first. Work items are not affected.
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -98,12 +97,15 @@ export function VersionsPanel() {
                 </AlertDialogFooter>
               </AlertDialogContent>
             </AlertDialog>
-            <Button variant="ghost" size="sm" disabled={busy === s.id} onClick={() => remove(s)} title="Delete">
-              <Trash2 className="h-3 w-3" />
-            </Button>
+            <ConfirmAction
+              trigger={<Button variant="ghost" size="sm" disabled={busy === s.id} title="Delete" aria-label={`Delete snapshot ${s.label}`}><Trash2 className="h-3 w-3" /></Button>}
+              title="Delete this snapshot?"
+              description={`"${s.label}" can't be recovered afterwards.`}
+              onConfirm={() => remove(s)}
+            />
           </div>
         ))}
-        {snaps.length === 0 && <p className="text-xs text-muted-foreground py-6 text-center">No snapshots yet.</p>}
+        {snaps.length === 0 && <EmptyState title="No snapshots yet" hint="Take one before making a large change." />}
       </div>
     </Card>
   );

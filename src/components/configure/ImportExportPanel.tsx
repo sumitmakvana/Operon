@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { configIoService, type ConfigPayload, type ImportDiff } from "@/services/config-io";
 import { toast } from "sonner";
+import { PanelHeader, friendlyError } from "./shared";
 import { Download, Upload, Loader2, FileJson } from "lucide-react";
 
 export function ImportExportPanel() {
@@ -39,18 +40,16 @@ export function ImportExportPanel() {
       await configIoService.importConfig(pendingPayload);
       toast.success("Configuration imported");
       setPendingPayload(null); setDiff(null);
-    } catch (e) { toast.error((e as Error).message); }
+    } catch (e) { toast.error(friendlyError(e)); }
     finally { setBusy(false); }
   };
 
   return (
     <Card className="p-4 space-y-4">
-      <div>
-        <h2 className="text-base font-semibold">Export / Import</h2>
-        <p className="text-xs text-muted-foreground">
-          Export your full configuration as a JSON file (for backup, version control, or migrating to another tenant). Import to apply a saved configuration — a safety snapshot is taken automatically before any import.
-        </p>
-      </div>
+      <PanelHeader
+        title="Import / export"
+        description="Save the configuration as a JSON file, or apply a saved file. A safety snapshot is taken before any import."
+      />
 
       <div className="flex flex-wrap gap-2">
         <Button onClick={onExport} disabled={busy}>
@@ -75,8 +74,10 @@ export function ImportExportPanel() {
                 {diff && (
                   <ul className="text-xs space-y-1">
                     <li>• Work item types: <strong>{diff.types.added}</strong> new, <strong>{diff.types.updated}</strong> updated</li>
-                    <li>• Statuses: <strong>{diff.statuses.added}</strong> upserted</li>
-                    <li>• Fields: <strong>{diff.fields.added}</strong> upserted</li>
+                    <li>• Statuses: <strong>{diff.statuses.added}</strong> added or updated</li>
+                    <li>• Transitions: <strong>{diff.transitions}</strong> added or updated</li>
+                    <li>• Fields: <strong>{diff.fields.added}</strong> added or updated</li>
+                    <li>• Approvals: <strong>{diff.chains}</strong> chains, <strong>{diff.steps}</strong> steps</li>
                     <li>• Roles: <strong>{diff.roles.added}</strong> new, <strong>{diff.roles.updated}</strong> updated</li>
                   </ul>
                 )}

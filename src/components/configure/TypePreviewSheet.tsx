@@ -94,7 +94,7 @@ export function TypePreviewSheet({
                         <span className="h-5 w-5 rounded-full bg-muted flex items-center justify-center text-[10px]">{s.step_order}</span>
                         <span className="flex-1">{s.name}</span>
                         <Badge variant="outline" className="text-[10px] h-4">
-                          {s.approver_mode === "role" ? `role: ${s.approver_role}` :
+                          {s.approver_mode === "role" ? `role: ${s.approver_role_key ?? s.approver_role}` :
                            s.approver_mode === "user" ? "specific user" : "from item"}
                         </Badge>
                       </li>

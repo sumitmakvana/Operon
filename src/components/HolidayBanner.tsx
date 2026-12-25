@@ -173,7 +173,7 @@ const BANNER_LAYOUTS: Array<[string, string, string]> = [
   ["/settings/password", "max-w-xl", "px-3 md:px-4"],
   ["/settings", "max-w-3xl", "px-3 md:px-4"],
   ["/configure/new", "max-w-3xl", "px-3 md:px-4"],
-  ["/configure", "max-w-5xl", "px-3 md:px-4"],
+  ["/configure", "max-w-6xl", "px-3 md:px-4"],
   ["/blockers", "max-w-3xl", "px-3 md:px-4"],
   ["/eod-tasks", "max-w-3xl", "px-3 md:px-4"],
   ["/onboarding", "max-w-3xl", "px-3 md:px-4"],

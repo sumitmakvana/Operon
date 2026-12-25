@@ -12,6 +12,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toKey, isValidKey } from "@/lib/slug";
 import { UserPicker } from "./UserPicker";
 import { toast } from "sonner";
+import { PanelHeader } from "./shared";
 import { Plus, Archive, ArchiveRestore, Users, Network } from "lucide-react";
 
 type Profile = { id: string; display_name: string | null; email: string | null };
@@ -50,14 +51,7 @@ export function RolesPanel() {
 
   return (
     <Card className="p-4 space-y-3">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div>
-          <h2 className="text-base font-semibold">Roles</h2>
-          <p className="text-xs text-muted-foreground">
-            Custom role labels (Area Manager, Plant Head, Project Manager…). Used by approvals and workflows.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <PanelHeader title="Roles" description="Custom role names (Area Manager, Plant Head…) used by approvals and workflows.">
           <label className="flex items-center gap-1 text-xs text-muted-foreground">
             <Switch checked={showArchived} onCheckedChange={setShowArchived} />Archived
           </label>
@@ -65,17 +59,16 @@ export function RolesPanel() {
             <DialogTrigger asChild>
               <Button size="sm" onClick={() => setEditing(null)}><Plus className="h-3 w-3 mr-1" />New Role</Button>
             </DialogTrigger>
-            <RoleFormDialog editing={editing} onSaved={() => { setOpen(false); setEditing(null); load(); }} />
+            {open && <RoleFormDialog editing={editing} onSaved={() => { setOpen(false); setEditing(null); load(); }} />}
           </Dialog>
-        </div>
-      </div>
+      </PanelHeader>
 
       <div className="space-y-1">
         {visible.map((r) => {
           const parentId = parentOf(r.id);
           return (
-            <div key={r.id} className={`flex items-center gap-3 border-b border-border/40 py-2 last:border-0 ${!r.is_active ? "opacity-50" : ""}`}>
-              <div className="flex-1 min-w-0">
+            <div key={r.id} className={`flex items-center flex-wrap gap-x-3 gap-y-1 border-b border-border/40 py-2 last:border-0 ${!r.is_active ? "opacity-50" : ""}`}>
+              <div className="flex-1 min-w-[10rem]">
                 <div className="text-sm font-medium flex items-center gap-2">
                   {r.label}
                   {r.is_system && <Badge variant="outline" className="text-[10px] h-4">system</Badge>}
@@ -95,12 +88,12 @@ export function RolesPanel() {
                   </SelectContent>
                 </Select>
               </div>
-              <Button variant="ghost" size="sm" onClick={() => setMemberRole(r)} title="Members">
+              <Button variant="ghost" size="sm" onClick={() => setMemberRole(r)} title="Members" aria-label={`Members of ${r.label}`}>
                 <Users className="h-3 w-3" />
               </Button>
               <Button variant="ghost" size="sm" onClick={() => { setEditing(r); setOpen(true); }}>Edit</Button>
               {!r.is_system && (
-                <Button variant="ghost" size="sm" onClick={() => archive(r, !r.is_active)} title={r.is_active ? "Archive" : "Restore"}>
+                <Button variant="ghost" size="sm" onClick={() => archive(r, !r.is_active)} title={r.is_active ? "Archive" : "Restore"} aria-label={`${r.is_active ? "Archive" : "Restore"} ${r.label}`}>
                   {r.is_active ? <Archive className="h-3 w-3" /> : <ArchiveRestore className="h-3 w-3" />}
                 </Button>
               )}

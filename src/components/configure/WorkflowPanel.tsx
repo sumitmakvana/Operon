@@ -6,30 +6,24 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { workItemTypesService } from "@/services/work-item-types";
 import { workflowService, type WorkItemStatus, type WorkItemTransition } from "@/services/workflow";
 import { dynamicFieldsService, type WorkItemFieldDef } from "@/services/dynamic-fields";
 import { describeGuard, type GuardClause, type GuardOp } from "@/lib/guard";
 import { RoleSelect } from "./RoleSelect";
 import { supabase } from "@/integrations/supabase/client";
-import type { WorkItemType } from "@/lib/types";
 import { TypeSelector } from "./TypeSelector";
+import { useSelectedType, type SelectedTypeProps } from "./useSelectedType";
+import { PanelHeader, EmptyState, ConfirmAction, NotEnforcedNotice, friendlyError } from "./shared";
 import { toast } from "sonner";
 import { Plus, Trash2, Pencil, ArrowRight } from "lucide-react";
 
-export function WorkflowPanel() {
-  const [types, setTypes] = useState<WorkItemType[]>([]);
-  const [typeId, setTypeId] = useState<string | null>(null);
+export function WorkflowPanel(props: SelectedTypeProps) {
+  const { types, typeId, setTypeId } = useSelectedType(props);
   const [statuses, setStatuses] = useState<WorkItemStatus[]>([]);
   const [transitions, setTransitions] = useState<WorkItemTransition[]>([]);
   const [defs, setDefs] = useState<WorkItemFieldDef[]>([]);
   const [editing, setEditing] = useState<WorkItemTransition | { _new: true; from_status_id: string | null; to_status_id: string } | null>(null);
   const [addOpen, setAddOpen] = useState(false);
-
-  useEffect(() => {
-    workItemTypesService.list(true).then((ts) => { setTypes(ts); if (!typeId && ts[0]) setTypeId(ts[0].id); });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const load = async () => {
     if (!typeId) return;
@@ -45,7 +39,6 @@ export function WorkflowPanel() {
   useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [typeId]);
 
   const removeTransition = async (t: WorkItemTransition) => {
-    if (!confirm("Delete this transition?")) return;
     const { error } = await supabase.from("work_item_transitions").delete().eq("id", t.id);
     if (error) return toast.error(error.message);
     load();
@@ -55,25 +48,20 @@ export function WorkflowPanel() {
 
   return (
     <Card className="p-4 space-y-3">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div>
-          <h2 className="text-base font-semibold">Workflow Transitions</h2>
-          <p className="text-xs text-muted-foreground">
-            Allowed status moves. Add multiple transitions out of the same status to branch on a condition.
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
+      <PanelHeader title="Workflow transitions" description="Allowed status moves. Add several transitions out of one status to branch on a condition.">
           <TypeSelector types={types} value={typeId} onChange={setTypeId} />
           <Button size="sm" disabled={!typeId || statuses.length < 2} onClick={() => { setEditing({ _new: true, from_status_id: statuses[0]?.id ?? null, to_status_id: statuses[1]?.id ?? "" }); setAddOpen(true); }}>
             <Plus className="h-3 w-3 mr-1" />Transition
           </Button>
-        </div>
-      </div>
+      </PanelHeader>
+      <NotEnforcedNotice>
+        Transitions are saved, but the task screens do not restrict status changes by them yet.
+      </NotEnforcedNotice>
 
       {statuses.length < 2 ? (
-        <p className="text-xs text-muted-foreground py-6 text-center">Add at least two statuses to this type first.</p>
+        <EmptyState title="Add at least two statuses first" hint="Transitions connect one status to another." />
       ) : transitions.length === 0 ? (
-        <p className="text-xs text-muted-foreground py-6 text-center">No transitions yet. Click "Transition" to add one.</p>
+        <EmptyState title="No transitions yet" hint="Use the Transition button to add one." />
       ) : (
         <div className="space-y-1">
           {transitions.map((t) => (
@@ -84,8 +72,13 @@ export function WorkflowPanel() {
               {t.label && <Badge variant="secondary" className="text-[10px] h-4">{t.label}</Badge>}
               {t.required_role_key && <Badge variant="outline" className="text-[10px] h-4">requires {t.required_role_key}</Badge>}
               <span className="text-xs text-muted-foreground flex-1 truncate">{describeGuard(t.guard_expr)}</span>
-              <Button variant="ghost" size="sm" onClick={() => { setEditing(t); setAddOpen(true); }}><Pencil className="h-3 w-3" /></Button>
-              <Button variant="ghost" size="sm" onClick={() => removeTransition(t)}><Trash2 className="h-3 w-3" /></Button>
+              <Button variant="ghost" size="sm" aria-label="Edit transition" onClick={() => { setEditing(t); setAddOpen(true); }}><Pencil className="h-3 w-3" /></Button>
+              <ConfirmAction
+                trigger={<Button variant="ghost" size="sm" aria-label="Delete transition"><Trash2 className="h-3 w-3" /></Button>}
+                title="Delete this transition?"
+                description={`${statusLabel(t.from_status_id)} → ${statusLabel(t.to_status_id)}`}
+                onConfirm={() => removeTransition(t)}
+              />
             </div>
           ))}
         </div>
@@ -161,7 +154,7 @@ function TransitionDialog({
         if (error) throw error;
       }
       toast.success("Saved"); onSaved();
-    } catch (e) { toast.error((e as Error).message); }
+    } catch (e) { toast.error(friendlyError(e)); }
   };
 
   const guardableFields = defs.filter((d) =>

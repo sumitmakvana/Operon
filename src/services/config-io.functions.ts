@@ -49,7 +49,10 @@ export const importConfigFn = createServerFn({ method: "POST" })
       work_item_statuses?: Row[];
       work_item_transitions?: Row[];
       work_item_field_defs?: Row[];
+      approval_chains?: Row[];
+      approval_steps?: Row[];
       org_roles?: Row[];
+      org_role_hierarchy?: Row[];
     };
 
     await withUser(context.userId, async (client) => {
@@ -60,16 +63,30 @@ export const importConfigFn = createServerFn({ method: "POST" })
       );
 
       // 1. Roles
+      const roleIdByOldId = new Map<string, string>();
       for (const r of p.org_roles ?? []) {
-        await client.query(
+        const res = await client.query<{ id: string }>(
           `INSERT INTO public.org_roles (key, label, description, sort_order, is_active)
            VALUES ($1, $2, $3, $4, $5)
            ON CONFLICT (key) DO UPDATE SET
              label = EXCLUDED.label,
              description = EXCLUDED.description,
              sort_order = EXCLUDED.sort_order,
-             is_active = EXCLUDED.is_active`,
+             is_active = EXCLUDED.is_active
+           RETURNING id`,
           [r.key, r.label, r.description ?? null, r.sort_order ?? 100, r.is_active ?? true],
+        );
+        if (res.rows[0]) roleIdByOldId.set(r.id, res.rows[0].id);
+      }
+
+      for (const h of p.org_role_hierarchy ?? []) {
+        const parent = roleIdByOldId.get(h.parent_role_id);
+        const child = roleIdByOldId.get(h.child_role_id);
+        if (!parent || !child) continue;
+        await client.query(
+          `INSERT INTO public.org_role_hierarchy (parent_role_id, child_role_id)
+           VALUES ($1, $2) ON CONFLICT DO NOTHING`,
+          [parent, child],
         );
       }
 
@@ -186,7 +203,13 @@ export const importConfigFn = createServerFn({ method: "POST" })
           `INSERT INTO public.work_item_transitions
              (type_id, from_status_id, to_status_id, label, sort_order,
               guard_expr, required_role_key)
-           VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)`,
+           VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)
+           ON CONFLICT (type_id, COALESCE(from_status_id, '00000000-0000-0000-0000-000000000000'::uuid), to_status_id)
+           DO UPDATE SET
+             label = EXCLUDED.label,
+             sort_order = EXCLUDED.sort_order,
+             guard_expr = EXCLUDED.guard_expr,
+             required_role_key = EXCLUDED.required_role_key`,
           [
             newTypeId,
             newFrom,
@@ -195,6 +218,67 @@ export const importConfigFn = createServerFn({ method: "POST" })
             tr.sort_order ?? 0,
             JSON.stringify(tr.guard_expr ?? {}),
             tr.required_role_key ?? null,
+          ],
+        );
+      }
+
+      // 6. Approval chains: match on id, else on (type, name), else create
+      const chainIdByOldId = new Map<string, string>();
+      for (const c of p.approval_chains ?? []) {
+        const typeKey = oldTypeKeyById.get(c.type_id);
+        const newTypeId = typeKey ? typeIdByKey.get(typeKey) : undefined;
+        if (!newTypeId) continue;
+        const found = await client.query<{ id: string }>(
+          `SELECT id FROM public.approval_chains
+            WHERE type_id = $1 AND (id::text = $2 OR name = $3)
+            ORDER BY (id::text = $2) DESC LIMIT 1`,
+          [newTypeId, c.id, c.name],
+        );
+        let chainId = found.rows[0]?.id;
+        if (chainId) {
+          await client.query(
+            `UPDATE public.approval_chains SET name = $2, description = $3, is_active = $4 WHERE id = $1`,
+            [chainId, c.name, c.description ?? null, c.is_active ?? true],
+          );
+        } else {
+          const res = await client.query<{ id: string }>(
+            `INSERT INTO public.approval_chains (type_id, name, description, is_active)
+             VALUES ($1, $2, $3, $4) RETURNING id`,
+            [newTypeId, c.name, c.description ?? null, c.is_active ?? true],
+          );
+          chainId = res.rows[0]?.id;
+        }
+        if (chainId) chainIdByOldId.set(c.id, chainId);
+      }
+
+      // 7. Approval steps. A named approver who does not exist here is left empty.
+      for (const s of p.approval_steps ?? []) {
+        const chainId = chainIdByOldId.get(s.chain_id);
+        if (!chainId) continue;
+        await client.query(
+          `INSERT INTO public.approval_steps
+             (chain_id, step_order, name, approver_mode, approver_role,
+              approver_role_key, approver_user_id, required_count, allow_self)
+           VALUES ($1, $2, $3, $4, $5, $6,
+              (SELECT id FROM public.profiles WHERE id::text = $7), $8, $9)
+           ON CONFLICT (chain_id, step_order) DO UPDATE SET
+             name = EXCLUDED.name,
+             approver_mode = EXCLUDED.approver_mode,
+             approver_role = EXCLUDED.approver_role,
+             approver_role_key = EXCLUDED.approver_role_key,
+             approver_user_id = EXCLUDED.approver_user_id,
+             required_count = EXCLUDED.required_count,
+             allow_self = EXCLUDED.allow_self`,
+          [
+            chainId,
+            s.step_order,
+            s.name,
+            s.approver_mode,
+            s.approver_role ?? null,
+            s.approver_role_key ?? null,
+            s.approver_user_id ?? null,
+            s.required_count ?? 1,
+            s.allow_self ?? false,
           ],
         );
       }

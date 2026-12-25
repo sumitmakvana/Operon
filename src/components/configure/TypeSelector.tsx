@@ -14,9 +14,9 @@ export function TypeSelector({
 }) {
   return (
     <div className="flex items-center gap-2">
-      <span className="text-xs text-muted-foreground">{label}:</span>
+      <span className="text-xs text-muted-foreground hidden sm:inline">{label}:</span>
       <Select value={value ?? undefined} onValueChange={onChange}>
-        <SelectTrigger className="h-8 w-56 text-xs"><SelectValue placeholder="Select…" /></SelectTrigger>
+        <SelectTrigger className="h-8 w-44 sm:w-56 text-xs" aria-label={label}><SelectValue placeholder="Select…" /></SelectTrigger>
         <SelectContent>
           {types.map((t) => (
             <SelectItem key={t.id} value={t.id}>{t.name}</SelectItem>

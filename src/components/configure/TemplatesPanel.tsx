@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { templatesService, type IndustryTemplate } from "@/services/templates";
 import { TemplatePreviewDrawer } from "./TemplatePreviewDrawer";
 import { toast } from "sonner";
-import { Check, Download, Loader2, Eye, Sparkles } from "lucide-react";
+import { Check, Download, Loader2, Eye } from "lucide-react";
+import { PanelHeader, ConfirmAction, friendlyError } from "./shared";
 
 const INDUSTRY_LABEL: Record<IndustryTemplate["industry"], string> = {
   it: "IT", pharma: "Pharma", adhesives: "Adhesives",
@@ -39,7 +40,7 @@ export function TemplatesPanel() {
       toast.success(`Installed: ${t.name}`);
       setPreviewing(null);
       load();
-    } catch (e) { toast.error((e as Error).message); }
+    } catch (e) { toast.error(friendlyError(e)); }
     finally { setInstalling(null); }
   };
 
@@ -49,13 +50,7 @@ export function TemplatesPanel() {
 
   return (
     <Card className="p-4 space-y-4">
-      <div>
-        <h2 className="text-base font-semibold flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-primary" />
-          Industry Template Marketplace
-        </h2>
-        <p className="text-xs text-muted-foreground">Pre-built configurations for your industry. One click installs types, workflows, fields, roles, and approval chains.</p>
-      </div>
+      <PanelHeader title="Industry templates" description="Ready-made types, workflows, fields, roles and approval chains. A snapshot is taken before each install." />
       {Object.entries(grouped).map(([industry, list]) => (
         <div key={industry} className="space-y-2">
           <div className="text-xs uppercase tracking-wider text-muted-foreground">{INDUSTRY_LABEL[industry as IndustryTemplate["industry"]]}</div>
@@ -76,11 +71,18 @@ export function TemplatesPanel() {
                   <Button size="sm" variant="outline" className="flex-1" onClick={() => setPreviewing(t)}>
                     <Eye className="h-3 w-3 mr-1" />Preview
                   </Button>
-                  <Button size="sm" variant={t.is_installed ? "secondary" : "default"} className="flex-1"
-                          disabled={installing === t.id} onClick={() => install(t)}>
-                    {installing === t.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Download className="h-3 w-3 mr-1" />}
-                    {t.is_installed ? "Reinstall" : "Install"}
-                  </Button>
+                  <ConfirmAction
+                    trigger={
+                      <Button size="sm" variant={t.is_installed ? "secondary" : "default"} className="flex-1" disabled={installing === t.id}>
+                        {installing === t.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Download className="h-3 w-3 mr-1" />}
+                        {t.is_installed ? "Reinstall" : "Install"}
+                      </Button>
+                    }
+                    title={`${t.is_installed ? "Reinstall" : "Install"} "${t.name}"?`}
+                    description="Types, fields, roles and approval steps with the same names are overwritten by the template. A snapshot is taken first."
+                    confirmLabel={t.is_installed ? "Reinstall" : "Install"}
+                    onConfirm={() => install(t)}
+                  />
                 </div>
               </Card>
             ))}

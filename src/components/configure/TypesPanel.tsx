@@ -12,6 +12,7 @@ import { workflowService } from "@/services/workflow";
 import type { WorkItemType } from "@/lib/types";
 import { toKey, isValidKey } from "@/lib/slug";
 import { toast } from "sonner";
+import { PanelHeader, EmptyState, ListSkeleton, friendlyError } from "./shared";
 import { Plus, Pencil, AlertCircle } from "lucide-react";
 
 export function TypesPanel() {
@@ -19,6 +20,7 @@ export function TypesPanel() {
   const [warnings, setWarnings] = useState<Record<string, string[]>>({});
   const [editing, setEditing] = useState<WorkItemType | null>(null);
   const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const load = async () => {
     try {
@@ -40,6 +42,7 @@ export function TypesPanel() {
       setWarnings(w);
     }
     catch (e) { toast.error((e as Error).message); }
+    finally { setLoading(false); }
   };
   useEffect(() => { load(); }, []);
 
@@ -50,18 +53,15 @@ export function TypesPanel() {
 
   return (
     <Card className="p-4 space-y-3">
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-base font-semibold">Work Item Types</h2>
-          <p className="text-xs text-muted-foreground">What kinds of work this organization tracks (e.g. Task, Audit, Visit).</p>
-        </div>
+      <PanelHeader title="Work item types" description="The kinds of work your organization tracks, such as Task, Audit or Visit.">
         <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditing(null); }}>
           <DialogTrigger asChild>
             <Button size="sm" onClick={() => setEditing(null)}><Plus className="h-3 w-3 mr-1" />New Type</Button>
           </DialogTrigger>
-          <TypeFormDialog editing={editing} onSaved={() => { setOpen(false); setEditing(null); load(); }} />
+          {open && <TypeFormDialog editing={editing} onSaved={() => { setOpen(false); setEditing(null); load(); }} />}
         </Dialog>
-      </div>
+      </PanelHeader>
+      {loading && <ListSkeleton />}
       <div className="space-y-1">
         {items.map((t) => {
           const issues = warnings[t.id] ?? [];
@@ -80,12 +80,12 @@ export function TypesPanel() {
                 </div>
                 {t.description && <div className="text-xs text-muted-foreground truncate">{t.description}</div>}
               </div>
-              <Switch checked={t.active} onCheckedChange={() => toggle(t)} />
-              <Button variant="ghost" size="sm" onClick={() => { setEditing(t); setOpen(true); }}><Pencil className="h-3 w-3" /></Button>
+              <Switch checked={t.active} onCheckedChange={() => toggle(t)} aria-label={`${t.name} enabled`} />
+              <Button variant="ghost" size="sm" aria-label={`Edit ${t.name}`} onClick={() => { setEditing(t); setOpen(true); }}><Pencil className="h-3 w-3" /></Button>
             </div>
           );
         })}
-        {items.length === 0 && <p className="text-xs text-muted-foreground py-6 text-center">No types yet.</p>}
+        {!loading && items.length === 0 && <EmptyState title="No types yet" hint="Create the first kind of work your team tracks." />}
       </div>
     </Card>
   );
@@ -127,7 +127,7 @@ function TypeFormDialog({ editing, onSaved }: { editing: WorkItemType | null; on
       else await workItemTypesService.create(payload);
       toast.success("Saved");
       onSaved();
-    } catch (e) { toast.error((e as Error).message); }
+    } catch (e) { toast.error(friendlyError(e)); }
   };
 
   const year = new Date().getFullYear();

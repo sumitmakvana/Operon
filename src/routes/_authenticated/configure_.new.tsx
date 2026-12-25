@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate, createFileRoute, redirect } from "@tanstack/react-router";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -22,9 +22,10 @@ import type { WorkItemStatus, WorkItemTransition } from "@/services/workflow";
 import type { ApprovalChain, ApprovalStep } from "@/services/approvals";
 import type { WorkItemType } from "@/lib/types";
 import { toast } from "sonner";
+import { friendlyError, NotEnforcedNotice } from "@/components/configure/shared";
 import { ChevronLeft, ChevronRight, Plus, Trash2, Eye, Rocket, CheckCircle2 } from "lucide-react";
 
-export const Route = createFileRoute("/_authenticated/configure/new")({
+export const Route = createFileRoute("/_authenticated/configure_/new")({
   beforeLoad: async () => {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session) throw redirect({ to: "/login" });
@@ -84,6 +85,12 @@ function NewTypeWizard() {
     { name: "Manager review", approver_mode: "role", approver_role: "manager" },
   ]);
 
+  const [existingKeys, setExistingKeys] = useState<string[]>([]);
+  useEffect(() => {
+    workItemTypesService.list(true).then((ts) => setExistingKeys(ts.map((t) => t.key))).catch(() => {});
+  }, []);
+  const nameTaken = !published && existingKeys.includes(toKey(name));
+
   const choosePreset = (k: keyof typeof WORKFLOW_PRESETS) => {
     setPresetKey(k);
     setStatuses([...WORKFLOW_PRESETS[k].statuses]);
@@ -126,8 +133,17 @@ function NewTypeWizard() {
   );
 
   const canNext = () => {
-    if (step === 0) return name.trim().length > 0;
-    if (step === 2) return statuses.length >= 2 && statuses.some((s) => s.is_initial);
+    if (step === 0) return toKey(name).length > 0 && !nameTaken;
+    if (step === 1) {
+      const keys = fields.map((f) => toKey(f.label));
+      return keys.every(Boolean) && new Set(keys).size === keys.length
+        && fields.every((f) => !["select", "multiselect"].includes(f.data_type) || f.options.length > 0);
+    }
+    if (step === 2) {
+      const keys = statuses.map((s) => toKey(s.label));
+      return statuses.length >= 2 && statuses.some((s) => s.is_initial)
+        && keys.every(Boolean) && new Set(keys).size === keys.length;
+    }
     if (step === 3 && wantApproval) return steps.length > 0 && steps.every((s) => s.name);
     return true;
   };
@@ -138,10 +154,12 @@ function NewTypeWizard() {
       return;
     }
     setPublishing(true);
+    let createdId: string | null = null;
     try {
       const typeKey = toKey(name);
       // 1. Create type
       const t = await workItemTypesService.create({ key: typeKey, name, description, color, sort_order: 100 });
+      createdId = t.id;
 
       // 2. Create statuses, capture IDs in order
       const statusIds: string[] = [];
@@ -185,7 +203,7 @@ function NewTypeWizard() {
           const s = steps[i];
           const { error } = await supabase.from("approval_steps").insert({
             chain_id: chainId, step_order: i + 1, name: s.name,
-            approver_mode: s.approver_mode, approver_role: s.approver_role,
+            approver_mode: s.approver_mode, approver_role_key: s.approver_role,
             required_count: 1, allow_self: false,
           } as never);
           if (error) throw error;
@@ -195,7 +213,9 @@ function NewTypeWizard() {
       toast.success(`"${name}" published`);
       setPublished(true);
     } catch (e) {
-      toast.error((e as Error).message);
+      // don't leave a half-built type behind; its children are deleted with it
+      if (createdId) await supabase.from("work_item_types").delete().eq("id", createdId);
+      toast.error(friendlyError(e));
     } finally {
       setPublishing(false);
     }
@@ -227,7 +247,9 @@ function NewTypeWizard() {
             <div>
               <Label>What are you tracking?</Label>
               <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Doctor Visit, Site Inspection, Service Request" autoFocus />
-              <p className="text-[10px] text-muted-foreground mt-1">A short name your team will recognize.</p>
+              {nameTaken
+                ? <p role="alert" className="text-xs text-destructive mt-1">A work type with this name already exists.</p>
+                : <p className="text-[10px] text-muted-foreground mt-1">A short name your team will recognize.</p>}
             </div>
             <div>
               <Label>Description (optional)</Label>
@@ -245,7 +267,7 @@ function NewTypeWizard() {
             <p className="text-xs text-muted-foreground">What information should the team capture? Built-in fields (assignee, due date, priority, description) are always available.</p>
             {fields.map((f, i) => (
               <div key={i} className="rounded-md border border-border/60 p-3 space-y-2">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Input value={f.label} onChange={(e) => { const c = [...fields]; c[i] = { ...f, label: e.target.value }; setFields(c); }} placeholder="Field name e.g. Doctor Name" className="flex-1" />
                   <Select value={f.data_type} onValueChange={(v) => { const c = [...fields]; c[i] = { ...f, data_type: v as FieldDataType }; setFields(c); }}>
                     <SelectTrigger className="w-40"><SelectValue /></SelectTrigger>
@@ -263,7 +285,7 @@ function NewTypeWizard() {
                     </SelectContent>
                   </Select>
                   <label className="flex items-center gap-1 text-xs"><Switch checked={f.required} onCheckedChange={(v) => { const c = [...fields]; c[i] = { ...f, required: v }; setFields(c); }} />Required</label>
-                  <Button variant="ghost" size="sm" onClick={() => setFields(fields.filter((_, j) => j !== i))}><Trash2 className="h-3 w-3" /></Button>
+                  <Button variant="ghost" size="sm" onClick={() => setFields(fields.filter((_, j) => j !== i))} aria-label="Remove field"><Trash2 className="h-3 w-3" /></Button>
                 </div>
                 {(f.data_type === "select" || f.data_type === "multiselect") && (
                   <div>
@@ -293,13 +315,13 @@ function NewTypeWizard() {
             </div>
             <div className="space-y-2">
               {statuses.map((s, i) => (
-                <div key={i} className="flex items-center gap-2 rounded-md border border-border/60 p-2">
+                <div key={i} className="flex items-center gap-2 flex-wrap rounded-md border border-border/60 p-2">
                   <span className="text-xs text-muted-foreground w-5">{i + 1}.</span>
                   <Input value={s.label} onChange={(e) => { const c = [...statuses]; c[i] = { ...s, label: e.target.value }; setStatuses(c); }} className="flex-1" />
                   <Input type="color" value={s.color} onChange={(e) => { const c = [...statuses]; c[i] = { ...s, color: e.target.value }; setStatuses(c); }} className="h-9 w-12 p-1" />
                   <label className="flex items-center gap-1 text-xs"><Switch checked={s.is_initial} onCheckedChange={(v) => { const c = statuses.map((x, j) => ({ ...x, is_initial: j === i ? v : v ? false : x.is_initial })); setStatuses(c); }} />Start</label>
                   <label className="flex items-center gap-1 text-xs"><Switch checked={s.is_terminal} onCheckedChange={(v) => { const c = [...statuses]; c[i] = { ...s, is_terminal: v, category: v ? "done" : s.category }; setStatuses(c); }} />End</label>
-                  <Button variant="ghost" size="sm" onClick={() => setStatuses(statuses.filter((_, j) => j !== i))}><Trash2 className="h-3 w-3" /></Button>
+                  <Button variant="ghost" size="sm" onClick={() => setStatuses(statuses.filter((_, j) => j !== i))} aria-label="Remove status"><Trash2 className="h-3 w-3" /></Button>
                 </div>
               ))}
               <Button size="sm" variant="outline" onClick={() => setStatuses([...statuses, { label: "New status", category: "in_progress", is_initial: false, is_terminal: false, color: "#94a3b8" }])}>
@@ -311,6 +333,7 @@ function NewTypeWizard() {
 
         {step === 3 && (
           <div className="space-y-3">
+            <NotEnforcedNotice>Approval chains are saved, but completing a task does not start an approval request yet.</NotEnforcedNotice>
             <label className="flex items-center gap-2 text-sm">
               <Switch checked={wantApproval} onCheckedChange={setWantApproval} />
               Require approval before items are marked complete
@@ -334,7 +357,7 @@ function NewTypeWizard() {
                           <SelectItem value="member">Member</SelectItem>
                         </SelectContent>
                       </Select>
-                      <Button variant="ghost" size="sm" onClick={() => setSteps(steps.filter((_, j) => j !== i))}><Trash2 className="h-3 w-3" /></Button>
+                      <Button variant="ghost" size="sm" onClick={() => setSteps(steps.filter((_, j) => j !== i))} aria-label="Remove step"><Trash2 className="h-3 w-3" /></Button>
                     </div>
                   ))}
                   <Button size="sm" variant="outline" onClick={() => setSteps([...steps, { name: "", approver_mode: "role", approver_role: "manager" }])}>

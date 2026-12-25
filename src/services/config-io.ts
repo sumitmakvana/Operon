@@ -27,6 +27,9 @@ export type ImportDiff = {
   statuses: { added: number; updated: number };
   fields: { added: number; updated: number };
   roles: { added: number; updated: number };
+  transitions: number;
+  chains: number;
+  steps: number;
 };
 
 export const configIoService = {
@@ -48,7 +51,11 @@ export const configIoService = {
     const j = json as Record<string, unknown>;
     if (!Array.isArray(j.work_item_types)) throw new Error("Invalid file: missing work_item_types");
     if (!Array.isArray(j.work_item_statuses)) throw new Error("Invalid file: missing work_item_statuses");
-    return json as ConfigPayload;
+    // Older or hand-written files may leave sections out.
+    const lists = ["work_item_transitions", "work_item_field_defs", "approval_chains", "approval_steps", "org_roles", "org_role_hierarchy"];
+    const filled: Record<string, unknown> = { ...j };
+    for (const k of lists) if (!Array.isArray(filled[k])) filled[k] = [];
+    return filled as unknown as ConfigPayload;
   },
 
   async previewImport(payload: ConfigPayload): Promise<ImportDiff> {
@@ -69,6 +76,9 @@ export const configIoService = {
       statuses: { added: payload.work_item_statuses.length, updated: 0 },
       fields: { added: payload.work_item_field_defs.length, updated: 0 },
       roles: { added: newRoles, updated: updRoles },
+      transitions: payload.work_item_transitions?.length ?? 0,
+      chains: payload.approval_chains?.length ?? 0,
+      steps: payload.approval_steps?.length ?? 0,
     };
   },
 

@@ -7,11 +7,11 @@ import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { workItemTypesService } from "@/services/work-item-types";
 import { dynamicFieldsService, normalizeOptions, type FieldDataType, type WorkItemFieldDef } from "@/services/dynamic-fields";
 import { supabase } from "@/integrations/supabase/client";
-import type { WorkItemType } from "@/lib/types";
 import { TypeSelector } from "./TypeSelector";
+import { useSelectedType, type SelectedTypeProps } from "./useSelectedType";
+import { PanelHeader, EmptyState, friendlyError } from "./shared";
 import { TagInput } from "./TagInput";
 import { toKey, isValidKey } from "@/lib/slug";
 import { toast } from "sonner";
@@ -24,18 +24,12 @@ const TYPE_LABELS: Record<FieldDataType, string> = {
   photo: "Photo (camera)", geo: "Location (GPS)", photo_geo: "Photo + location", signature: "Signature",
 };
 
-export function FieldsPanel() {
-  const [types, setTypes] = useState<WorkItemType[]>([]);
-  const [typeId, setTypeId] = useState<string | null>(null);
+export function FieldsPanel(props: SelectedTypeProps) {
+  const { types, typeId, setTypeId } = useSelectedType(props);
   const [defs, setDefs] = useState<WorkItemFieldDef[]>([]);
   const [showArchived, setShowArchived] = useState(false);
   const [editing, setEditing] = useState<WorkItemFieldDef | null>(null);
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    workItemTypesService.list(true).then((ts) => { setTypes(ts); if (!typeId && ts[0]) setTypeId(ts[0].id); });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const load = async () => {
     if (!typeId) return;
@@ -58,22 +52,16 @@ export function FieldsPanel() {
 
   return (
     <Card className="p-4 space-y-3">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div>
-          <h2 className="text-base font-semibold">Custom Fields</h2>
-          <p className="text-xs text-muted-foreground">Capture data unique to this work item type — values stored alongside each item.</p>
-        </div>
-        <div className="flex items-center gap-2">
+      <PanelHeader title="Custom fields" description="Data unique to this work item type. These appear on the task form.">
           <label className="flex items-center gap-1 text-xs text-muted-foreground"><Switch checked={showArchived} onCheckedChange={setShowArchived} />Archived</label>
           <TypeSelector types={types} value={typeId} onChange={setTypeId} />
           <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditing(null); }}>
             <DialogTrigger asChild>
               <Button size="sm" disabled={!typeId} onClick={() => setEditing(null)}><Plus className="h-3 w-3 mr-1" />New Field</Button>
             </DialogTrigger>
-            <FieldFormDialog editing={editing} typeId={typeId} onSaved={() => { setOpen(false); setEditing(null); load(); }} />
+            {open && <FieldFormDialog editing={editing} typeId={typeId} onSaved={() => { setOpen(false); setEditing(null); load(); }} />}
           </Dialog>
-        </div>
-      </div>
+      </PanelHeader>
       <div className="space-y-1">
         {visible.map((d) => (
           <div key={d.id} className={`flex items-center gap-3 border-b border-border/40 py-2 last:border-0 ${!d.is_active ? "opacity-50" : ""}`}>
@@ -85,13 +73,13 @@ export function FieldsPanel() {
               </div>
               <div className="text-xs text-muted-foreground">{TYPE_LABELS[d.data_type] ?? d.data_type}</div>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => { setEditing(d); setOpen(true); }}><Pencil className="h-3 w-3" /></Button>
-            <Button variant="ghost" size="sm" onClick={() => archive(d, !d.is_active)} title={d.is_active ? "Archive" : "Restore"}>
+            <Button variant="ghost" size="sm" aria-label={`Edit ${d.label}`} onClick={() => { setEditing(d); setOpen(true); }}><Pencil className="h-3 w-3" /></Button>
+            <Button variant="ghost" size="sm" onClick={() => archive(d, !d.is_active)} title={d.is_active ? "Archive" : "Restore"} aria-label={`${d.is_active ? "Archive" : "Restore"} ${d.label}`}>
               {d.is_active ? <Archive className="h-3 w-3" /> : <ArchiveRestore className="h-3 w-3" />}
             </Button>
           </div>
         ))}
-        {visible.length === 0 && <p className="text-xs text-muted-foreground py-6 text-center">No fields yet. Click "New Field" to add one.</p>}
+        {visible.length === 0 && <EmptyState title="No fields yet" hint="Use New Field to capture extra information on this type of work." />}
       </div>
     </Card>
   );
@@ -134,7 +122,7 @@ function FieldFormDialog({ editing, typeId, onSaved }: { editing: WorkItemFieldD
           sort_order: form.sort_order, options: needsOptions ? opts : [],
         } as never).eq("id", editing.id)
       : await supabase.from("work_item_field_defs").insert(payload as never);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
     toast.success("Saved"); onSaved();
   };
 

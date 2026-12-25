@@ -52,7 +52,7 @@ import { Route as AuthenticatedSettingsPasswordRouteImport } from './routes/_aut
 import { Route as AuthenticatedSettingsOperationsRouteImport } from './routes/_authenticated/settings.operations'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
 import { Route as AuthenticatedSettingsEmailOperationsRouteImport } from './routes/_authenticated/settings.email-operations'
-import { Route as AuthenticatedConfigureNewRouteImport } from './routes/_authenticated/configure.new'
+import { Route as AuthenticatedConfigureNewRouteImport } from './routes/_authenticated/configure_.new'
 import { Route as ApiPublicHooksWorkloadSnapshotRouteImport } from './routes/api/public/hooks/workload-snapshot'
 import { Route as ApiPublicHooksPlanningSuggestionsRouteImport } from './routes/api/public/hooks/planning-suggestions'
 import { Route as ApiPublicHooksMorningDigestRouteImport } from './routes/api/public/hooks/morning-digest'
@@ -291,9 +291,9 @@ const AuthenticatedSettingsEmailOperationsRoute =
   } as any)
 const AuthenticatedConfigureNewRoute =
   AuthenticatedConfigureNewRouteImport.update({
-    id: '/new',
-    path: '/new',
-    getParentRoute: () => AuthenticatedConfigureRoute,
+    id: '/configure_/new',
+    path: '/configure/new',
+    getParentRoute: () => AuthenticatedRoute,
   } as any)
 const ApiPublicHooksWorkloadSnapshotRoute =
   ApiPublicHooksWorkloadSnapshotRouteImport.update({
@@ -376,7 +376,7 @@ export interface FileRoutesByFullPath {
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/blockers': typeof AuthenticatedBlockersRoute
   '/calendar': typeof AuthenticatedCalendarRoute
-  '/configure': typeof AuthenticatedConfigureRouteWithChildren
+  '/configure': typeof AuthenticatedConfigureRoute
   '/desktop-hub': typeof AuthenticatedDesktopHubRoute
   '/eod': typeof AuthenticatedEodRoute
   '/eod-tasks': typeof AuthenticatedEodTasksRoute
@@ -433,7 +433,7 @@ export interface FileRoutesByTo {
   '/analytics': typeof AuthenticatedAnalyticsRoute
   '/blockers': typeof AuthenticatedBlockersRoute
   '/calendar': typeof AuthenticatedCalendarRoute
-  '/configure': typeof AuthenticatedConfigureRouteWithChildren
+  '/configure': typeof AuthenticatedConfigureRoute
   '/desktop-hub': typeof AuthenticatedDesktopHubRoute
   '/eod': typeof AuthenticatedEodRoute
   '/eod-tasks': typeof AuthenticatedEodTasksRoute
@@ -492,7 +492,7 @@ export interface FileRoutesById {
   '/_authenticated/analytics': typeof AuthenticatedAnalyticsRoute
   '/_authenticated/blockers': typeof AuthenticatedBlockersRoute
   '/_authenticated/calendar': typeof AuthenticatedCalendarRoute
-  '/_authenticated/configure': typeof AuthenticatedConfigureRouteWithChildren
+  '/_authenticated/configure': typeof AuthenticatedConfigureRoute
   '/_authenticated/desktop-hub': typeof AuthenticatedDesktopHubRoute
   '/_authenticated/eod': typeof AuthenticatedEodRoute
   '/_authenticated/eod-tasks': typeof AuthenticatedEodTasksRoute
@@ -517,7 +517,7 @@ export interface FileRoutesById {
   '/_authenticated/today': typeof AuthenticatedTodayRoute
   '/app-storage/file': typeof AppStorageFileRoute
   '/app-storage/upload': typeof AppStorageUploadRoute
-  '/_authenticated/configure/new': typeof AuthenticatedConfigureNewRoute
+  '/_authenticated/configure_/new': typeof AuthenticatedConfigureNewRoute
   '/_authenticated/settings/email-operations': typeof AuthenticatedSettingsEmailOperationsRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/settings/operations': typeof AuthenticatedSettingsOperationsRoute
@@ -691,7 +691,7 @@ export interface FileRouteTypes {
     | '/_authenticated/today'
     | '/app-storage/file'
     | '/app-storage/upload'
-    | '/_authenticated/configure/new'
+    | '/_authenticated/configure_/new'
     | '/_authenticated/settings/email-operations'
     | '/_authenticated/settings/notifications'
     | '/_authenticated/settings/operations'
@@ -1046,12 +1046,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsEmailOperationsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/configure/new': {
-      id: '/_authenticated/configure/new'
-      path: '/new'
+    '/_authenticated/configure_/new': {
+      id: '/_authenticated/configure_/new'
+      path: '/configure/new'
       fullPath: '/configure/new'
       preLoaderRoute: typeof AuthenticatedConfigureNewRouteImport
-      parentRoute: typeof AuthenticatedConfigureRoute
+      parentRoute: typeof AuthenticatedRoute
     }
     '/api/public/hooks/workload-snapshot': {
       id: '/api/public/hooks/workload-snapshot'
@@ -1140,26 +1140,12 @@ declare module '@tanstack/react-router' {
   }
 }
 
-interface AuthenticatedConfigureRouteChildren {
-  AuthenticatedConfigureNewRoute: typeof AuthenticatedConfigureNewRoute
-}
-
-const AuthenticatedConfigureRouteChildren: AuthenticatedConfigureRouteChildren =
-  {
-    AuthenticatedConfigureNewRoute: AuthenticatedConfigureNewRoute,
-  }
-
-const AuthenticatedConfigureRouteWithChildren =
-  AuthenticatedConfigureRoute._addFileChildren(
-    AuthenticatedConfigureRouteChildren,
-  )
-
 interface AuthenticatedRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
   AuthenticatedAnalyticsRoute: typeof AuthenticatedAnalyticsRoute
   AuthenticatedBlockersRoute: typeof AuthenticatedBlockersRoute
   AuthenticatedCalendarRoute: typeof AuthenticatedCalendarRoute
-  AuthenticatedConfigureRoute: typeof AuthenticatedConfigureRouteWithChildren
+  AuthenticatedConfigureRoute: typeof AuthenticatedConfigureRoute
   AuthenticatedDesktopHubRoute: typeof AuthenticatedDesktopHubRoute
   AuthenticatedEodRoute: typeof AuthenticatedEodRoute
   AuthenticatedEodTasksRoute: typeof AuthenticatedEodTasksRoute
@@ -1182,6 +1168,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedTeamCapacityRoute: typeof AuthenticatedTeamCapacityRoute
   AuthenticatedTimeTrackingRoute: typeof AuthenticatedTimeTrackingRoute
   AuthenticatedTodayRoute: typeof AuthenticatedTodayRoute
+  AuthenticatedConfigureNewRoute: typeof AuthenticatedConfigureNewRoute
   AuthenticatedSettingsEmailOperationsRoute: typeof AuthenticatedSettingsEmailOperationsRoute
   AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedSettingsOperationsRoute: typeof AuthenticatedSettingsOperationsRoute
@@ -1193,7 +1180,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedAnalyticsRoute: AuthenticatedAnalyticsRoute,
   AuthenticatedBlockersRoute: AuthenticatedBlockersRoute,
   AuthenticatedCalendarRoute: AuthenticatedCalendarRoute,
-  AuthenticatedConfigureRoute: AuthenticatedConfigureRouteWithChildren,
+  AuthenticatedConfigureRoute: AuthenticatedConfigureRoute,
   AuthenticatedDesktopHubRoute: AuthenticatedDesktopHubRoute,
   AuthenticatedEodRoute: AuthenticatedEodRoute,
   AuthenticatedEodTasksRoute: AuthenticatedEodTasksRoute,
@@ -1216,6 +1203,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedTeamCapacityRoute: AuthenticatedTeamCapacityRoute,
   AuthenticatedTimeTrackingRoute: AuthenticatedTimeTrackingRoute,
   AuthenticatedTodayRoute: AuthenticatedTodayRoute,
+  AuthenticatedConfigureNewRoute: AuthenticatedConfigureNewRoute,
   AuthenticatedSettingsEmailOperationsRoute:
     AuthenticatedSettingsEmailOperationsRoute,
   AuthenticatedSettingsNotificationsRoute:

@@ -6,11 +6,11 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
-import { workItemTypesService } from "@/services/work-item-types";
 import { workflowService, type WorkItemStatus } from "@/services/workflow";
 import { supabase } from "@/integrations/supabase/client";
-import type { WorkItemType } from "@/lib/types";
 import { TypeSelector } from "./TypeSelector";
+import { useSelectedType, type SelectedTypeProps } from "./useSelectedType";
+import { PanelHeader, EmptyState, ConfirmAction, NotEnforcedNotice, friendlyError } from "./shared";
 import { toast } from "sonner";
 import { toKey, isValidKey } from "@/lib/slug";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -22,17 +22,11 @@ const CATEGORIES = [
   { value: "cancelled", label: "Cancelled" },
 ] as const;
 
-export function StatusesPanel() {
-  const [types, setTypes] = useState<WorkItemType[]>([]);
-  const [typeId, setTypeId] = useState<string | null>(null);
+export function StatusesPanel(props: SelectedTypeProps) {
+  const { types, typeId, setTypeId } = useSelectedType(props);
   const [statuses, setStatuses] = useState<WorkItemStatus[]>([]);
   const [editing, setEditing] = useState<WorkItemStatus | null>(null);
   const [open, setOpen] = useState(false);
-
-  useEffect(() => {
-    workItemTypesService.list(true).then((ts) => { setTypes(ts); if (!typeId && ts[0]) setTypeId(ts[0].id); });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const load = async () => {
     if (!typeId) return;
@@ -42,29 +36,26 @@ export function StatusesPanel() {
   useEffect(() => { load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */ }, [typeId]);
 
   const remove = async (s: WorkItemStatus) => {
-    if (!confirm(`Delete status "${s.label}"?`)) return;
     const { error } = await supabase.from("work_item_statuses").delete().eq("id", s.id);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
     toast.success("Deleted"); load();
   };
 
   return (
     <Card className="p-4 space-y-3">
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div>
-          <h2 className="text-base font-semibold">Statuses</h2>
-          <p className="text-xs text-muted-foreground">Define the lifecycle states for each work item type.</p>
-        </div>
-        <div className="flex items-center gap-2">
+      <PanelHeader title="Statuses" description="The lifecycle states for each work item type.">
           <TypeSelector types={types} value={typeId} onChange={setTypeId} />
           <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setEditing(null); }}>
             <DialogTrigger asChild>
               <Button size="sm" disabled={!typeId} onClick={() => setEditing(null)}><Plus className="h-3 w-3 mr-1" />New Status</Button>
             </DialogTrigger>
-            <StatusFormDialog editing={editing} typeId={typeId} onSaved={() => { setOpen(false); setEditing(null); load(); }} />
+            {open && <StatusFormDialog editing={editing} typeId={typeId} onSaved={() => { setOpen(false); setEditing(null); load(); }} />}
           </Dialog>
-        </div>
-      </div>
+      </PanelHeader>
+      <NotEnforcedNotice>
+        Task screens currently offer the built-in statuses only (To Do, In Progress, In Review, Blocked, On Hold, Completed).
+        A status with a different name is saved here but cannot be picked on a task yet.
+      </NotEnforcedNotice>
       <div className="space-y-1">
         {statuses.map((s) => (
           <div key={s.id} className="flex items-center gap-3 border-b border-border/40 py-2 last:border-0">
@@ -77,11 +68,16 @@ export function StatusesPanel() {
                 {s.is_terminal && " · terminal"}
               </div>
             </div>
-            <Button variant="ghost" size="sm" onClick={() => { setEditing(s); setOpen(true); }}><Pencil className="h-3 w-3" /></Button>
-            <Button variant="ghost" size="sm" onClick={() => remove(s)}><Trash2 className="h-3 w-3" /></Button>
+            <Button variant="ghost" size="sm" aria-label={`Edit ${s.label}`} onClick={() => { setEditing(s); setOpen(true); }}><Pencil className="h-3 w-3" /></Button>
+            <ConfirmAction
+              trigger={<Button variant="ghost" size="sm" aria-label={`Delete ${s.label}`}><Trash2 className="h-3 w-3" /></Button>}
+              title={`Delete status "${s.label}"?`}
+              description="Its workflow transitions are removed too. A status that tasks are using can't be deleted."
+              onConfirm={() => remove(s)}
+            />
           </div>
         ))}
-        {statuses.length === 0 && <p className="text-xs text-muted-foreground py-6 text-center">No statuses yet for this type.</p>}
+        {statuses.length === 0 && <EmptyState title="No statuses yet" hint="Add at least a starting status and a finishing status." />}
       </div>
     </Card>
   );
@@ -112,7 +108,13 @@ function StatusFormDialog({ editing, typeId, onSaved }: { editing: WorkItemStatu
     const { error } = editing
       ? await supabase.from("work_item_statuses").update(row as never).eq("id", editing.id)
       : await supabase.from("work_item_statuses").insert(payload as never);
-    if (error) return toast.error(error.message);
+    if (error) return toast.error(friendlyError(error));
+    // only one status can be the starting point
+    if (form.is_initial) {
+      const { error: e2 } = await supabase.from("work_item_statuses")
+        .update({ is_initial: false } as never).eq("type_id", typeId).neq("key", form.key);
+      if (e2) return toast.error(friendlyError(e2));
+    }
     toast.success("Saved"); onSaved();
   };
 
