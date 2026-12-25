@@ -119,7 +119,7 @@ function MemberProjectsBadge({
         <button
           type="button"
           onClick={(e) => e.stopPropagation()}
-          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-muted/60 text-foreground border border-border/80 hover:bg-accent hover:border-border shrink-0 transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-mono font-semibold bg-muted/60 text-foreground border border-border/80 hover:bg-accent hover:border-border shrink-0 transition-colors cursor-pointer"
           title="Click to view cross-project workload"
         >
           <Layers className="h-2.5 w-2.5 text-foreground shrink-0" />
@@ -946,14 +946,14 @@ function TeamCapacityPage() {
                               {p.avatar_url ? (
                                 <AvatarImage src={p.avatar_url} alt={p.display_name} />
                               ) : (
-                                <AvatarFallback className="bg-muted text-foreground text-[10px] font-bold">
+                                <AvatarFallback className="bg-muted text-foreground text-[10px] font-semibold">
                                   {p.display_name.slice(0, 2).toUpperCase()}
                                 </AvatarFallback>
                               )}
                             </Avatar>
                             <div className="min-w-0 space-y-0.5 flex-1">
                               <div className="font-semibold text-foreground flex flex-wrap items-center gap-1.5 min-w-0">
-                                <span className="truncate font-bold text-foreground text-xs hover:text-primary transition-colors" title={p.display_name}>
+                                <span className="truncate font-semibold text-foreground text-xs hover:text-primary transition-colors" title={p.display_name}>
                                   {p.display_name}
                                 </span>
                                 {item.isOnLeave ? (
@@ -987,11 +987,11 @@ function TeamCapacityPage() {
       <>
                           {statusFilter === "completed" ? (
                             <div className="space-y-1.5 p-2 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-xs">
-                              <div className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider flex items-center justify-between">
+                              <div className="text-[10px] font-semibold text-emerald-400 normal-case flex items-center justify-between">
                                 <span className="flex items-center gap-1">
                                   <CheckCircle2 className="h-3 w-3 text-emerald-400" /> Completed Today ({item.completedTodayTasks.length}):
                                 </span>
-                                <span className="font-mono text-[10px] text-emerald-400 font-bold">{item.completedTodayHours}h</span>
+                                <span className="font-mono text-[10px] text-emerald-400 font-semibold">{item.completedTodayHours}h</span>
                               </div>
                               {item.completedTodayTasks.length > 0 ? (
                                 <div className="space-y-1 pt-0.5">
@@ -1016,11 +1016,11 @@ function TeamCapacityPage() {
                             </div>
                           ) : statusFilter === "to_do" ? (
                             <div className="space-y-1.5 p-2 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs">
-                              <div className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider flex items-center justify-between">
+                              <div className="text-[10px] font-semibold text-amber-400 normal-case flex items-center justify-between">
                                 <span className="flex items-center gap-1">
                                   <Clock className="h-3 w-3 text-amber-400" /> Queued To Do ({item.upcomingTasks.length}):
                                 </span>
-                                <span className="font-mono text-[10px] text-amber-400 font-bold">{item.plannedHours}h</span>
+                                <span className="font-mono text-[10px] text-amber-400 font-semibold">{item.plannedHours}h</span>
                               </div>
                               {item.upcomingTasks.length > 0 ? (
                                 <div className="space-y-1 pt-0.5 max-h-36 overflow-y-auto">
@@ -1045,7 +1045,7 @@ function TeamCapacityPage() {
                             </div>
                           ) : statusFilter === "overdue" ? (
                             <div className="space-y-1.5 p-2 rounded-md bg-rose-500/10 border border-rose-500/30 text-xs">
-                              <div className="text-[10px] font-semibold text-rose-400 uppercase tracking-wider flex items-center justify-between">
+                              <div className="text-[10px] font-semibold text-rose-400 normal-case flex items-center justify-between">
                                 <span className="flex items-center gap-1">
                                   <AlertOctagon className="h-3 w-3 text-rose-400" /> Overdue Tasks ({item.overdueTasks.length}):
                                 </span>
@@ -1073,18 +1073,18 @@ function TeamCapacityPage() {
                             </div>
                           ) : statusFilter === "low_queue" || availabilityFilter === "low_queue" ? (
                             <div className="space-y-1.5 p-2 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-xs">
-                              <div className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider flex items-center justify-between">
+                              <div className="text-[10px] font-semibold text-emerald-400 normal-case flex items-center justify-between">
                                 <span className="flex items-center gap-1">
                                   <Gauge className="h-3 w-3 text-emerald-400" /> High Capacity (&lt;16h Queue):
                                 </span>
-                                <span className="font-mono text-[10px] text-emerald-400 font-bold">{item.queuedHours}h backlog</span>
+                                <span className="font-mono text-[10px] text-emerald-400 font-semibold">{item.queuedHours}h backlog</span>
                               </div>
                               <div className="text-[11px] text-emerald-300 font-medium flex items-center justify-between gap-1 pt-0.5">
                                 <span>Ready for new task assignment</span>
                                 <button
                                   type="button"
                                   onClick={() => handleAssignTask(p.id)}
-                                  className="text-[10px] font-bold text-emerald-400 hover:underline shrink-0"
+                                  className="text-[10px] font-semibold text-emerald-400 hover:underline shrink-0"
                                 >
                                   + Assign Work
                                 </button>
@@ -1193,9 +1193,9 @@ function TeamCapacityPage() {
                                 className={cn(
                                   "font-mono text-[10px] font-semibold",
                                   item.isOnLeave
-                                    ? "text-amber-400 font-bold"
+                                    ? "text-amber-400 font-semibold"
                                     : (availabilityFilter === "low_queue" || statusFilter === "low_queue" || item.capacityStatus === "free")
-                                    ? "text-emerald-400 font-bold"
+                                    ? "text-emerald-400 font-semibold"
                                     : item.capacityStatus === "overloaded"
                                     ? "text-rose-400/90"
                                     : item.capacityStatus === "partially"
@@ -1224,7 +1224,7 @@ function TeamCapacityPage() {
                               />
                             </div>
                             {(availabilityFilter === "low_queue" || statusFilter === "low_queue") && (
-                              <div className="text-[10px] font-bold text-emerald-400 flex items-center gap-1 pt-0.5">
+                              <div className="text-[10px] font-semibold text-emerald-400 flex items-center gap-1 pt-0.5">
                                 <Gauge className="h-2.5 w-2.5 text-emerald-400 shrink-0" /> Low Backlog ({item.queuedHours}h)
                               </div>
                             )}
@@ -1246,7 +1246,7 @@ function TeamCapacityPage() {
                                 totalHours: Math.round(Number(item.completedTodayHours || 0) * 10) / 10,
                               });
                             }}
-                            className="group/donecell min-w-0 p-2 rounded-xl bg-card hover:bg-accent/40 border border-border/70 hover:border-emerald-500/40 cursor-pointer transition-all flex items-center justify-between gap-3 shadow-2xs"
+                            className="group/donecell min-w-0 p-2 rounded-xl bg-card hover:bg-accent/40 border border-border/70 hover:border-emerald-500/40 cursor-pointer transition-all flex items-center justify-between gap-3 shadow-none"
                             title="Click to view completed tasks & full history"
                           >
                             <div className="min-w-0 space-y-0.5">
@@ -1298,11 +1298,11 @@ function TeamCapacityPage() {
   };
 
   return (
-    <div className="min-h-screen bg-background text-foreground p-3.5 pb-24 sm:p-5 md:pb-5 space-y-4 font-sans overflow-x-hidden">
+    <div className="min-h-full bg-background text-foreground p-3.5 pb-24 sm:p-5 md:pb-5 space-y-4 font-sans overflow-x-hidden">
       {/* Top Page Header */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-3.5">
         <div className="space-y-1">
-          <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
+          <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-foreground flex items-center gap-2">
             <Users className="h-5 w-5 text-primary" />
             Team Capacity & Workload Dashboard
             <span
@@ -1330,7 +1330,7 @@ function TeamCapacityPage() {
           <Button
             size="sm"
             onClick={() => handleAssignTask(user?.id ?? "")}
-            className="h-8 text-xs font-semibold gap-1.5 shadow-sm px-3.5 bg-primary text-primary-foreground hover:bg-primary/90"
+            className="h-8 text-xs font-semibold gap-1.5 shadow-none px-3.5 bg-primary text-primary-foreground hover:bg-primary/90"
           >
             <Plus className="h-3.5 w-3.5" /> Assign Work
           </Button>
@@ -1338,7 +1338,7 @@ function TeamCapacityPage() {
       </div>
 
       {/* Top Metric KPI Cards Bar (Clean, Minimal, Neutral) */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-px overflow-hidden rounded-lg border border-border bg-border">
         {/* Card 1: Total Tasks */}
         <div
           onClick={() => {
@@ -1346,8 +1346,8 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card border rounded-xl p-4 space-y-2 cursor-pointer transition-all hover:border-border",
-            statusFilter === "all" ? "border-primary/50 ring-1 ring-primary/30" : "border-border/70"
+            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            statusFilter === "all" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to reset filters and view all tasks"
         >
@@ -1355,7 +1355,7 @@ function TeamCapacityPage() {
             <ListTodo className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Total Tasks</span>
           </div>
-          <div className="text-2xl md:text-3xl font-bold text-foreground font-mono tracking-tight">{kpis.totalTasksCount}</div>
+          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.totalTasksCount}</div>
           <div className="text-[11px] text-muted-foreground">Across all projects</div>
         </div>
 
@@ -1366,8 +1366,8 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card border rounded-xl p-4 space-y-2 cursor-pointer transition-all hover:border-border",
-            statusFilter === "completed" ? "border-primary/50 ring-1 ring-primary/30" : "border-border/70"
+            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            statusFilter === "completed" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to filter members who completed tasks today"
         >
@@ -1375,7 +1375,7 @@ function TeamCapacityPage() {
             <CheckCircle2 className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Completed Today</span>
           </div>
-          <div className="text-2xl md:text-3xl font-bold text-foreground font-mono tracking-tight">{kpis.completedTodayCount}</div>
+          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.completedTodayCount}</div>
           <div className="text-[11px] text-muted-foreground font-mono">
             {kpis.completedTodayHoursTotal} hrs logged
           </div>
@@ -1388,8 +1388,8 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card border rounded-xl p-4 space-y-2 cursor-pointer transition-all hover:border-border",
-            statusFilter === "in_progress" ? "border-primary/50 ring-1 ring-primary/30" : "border-border/70"
+            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            statusFilter === "in_progress" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to filter members with tasks in progress"
         >
@@ -1397,7 +1397,7 @@ function TeamCapacityPage() {
             <Clock className="h-3.5 w-3.5 text-muted-foreground" />
             <span>In Progress</span>
           </div>
-          <div className="text-2xl md:text-3xl font-bold text-foreground font-mono tracking-tight">{kpis.inProgressCount}</div>
+          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.inProgressCount}</div>
           <div className="text-[11px] text-muted-foreground">{kpis.inProgressPct}% of total</div>
         </div>
 
@@ -1408,8 +1408,8 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card border rounded-xl p-4 space-y-2 cursor-pointer transition-all hover:border-border",
-            statusFilter === "in_review" ? "border-review/60 ring-1 ring-review/30" : "border-border/70"
+            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            statusFilter === "in_review" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to see every task waiting for review, with reviewer status and approve / request-changes actions"
         >
@@ -1417,7 +1417,7 @@ function TeamCapacityPage() {
             <Eye className="h-3.5 w-3.5 text-review" />
             <span>In Review</span>
           </div>
-          <div className="text-2xl md:text-3xl font-bold text-foreground font-mono tracking-tight">{kpis.inReviewCount}</div>
+          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.inReviewCount}</div>
           <div className={cn("text-[11px]", kpis.inReviewAgingCount > 0 ? "text-amber-400 font-medium" : "text-muted-foreground")}>
             {kpis.inReviewAgingCount > 0 ? `${kpis.inReviewAgingCount} waiting over 24h` : "None waiting over 24h"}
           </div>
@@ -1430,8 +1430,8 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card border rounded-xl p-4 space-y-2 cursor-pointer transition-all hover:border-border",
-            statusFilter === "to_do" ? "border-primary/50 ring-1 ring-primary/30" : "border-border/70"
+            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            statusFilter === "to_do" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to filter members with queued To Do tasks"
         >
@@ -1439,7 +1439,7 @@ function TeamCapacityPage() {
             <TrendingUp className="h-3.5 w-3.5 text-muted-foreground" />
             <span>To Do</span>
           </div>
-          <div className="text-2xl md:text-3xl font-bold text-foreground font-mono tracking-tight">{kpis.toDoCount}</div>
+          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.toDoCount}</div>
           <div className="text-[11px] text-muted-foreground">{kpis.toDoPct}% queued</div>
         </div>
 
@@ -1450,8 +1450,8 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card border rounded-xl p-4 space-y-2 cursor-pointer transition-all hover:border-border",
-            statusFilter === "overdue" ? "border-primary/50 ring-1 ring-primary/30" : "border-border/70"
+            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            statusFilter === "overdue" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to filter members with overdue tasks"
         >
@@ -1459,7 +1459,7 @@ function TeamCapacityPage() {
             <AlertOctagon className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Overdue</span>
           </div>
-          <div className={cn("text-2xl md:text-3xl font-bold font-mono tracking-tight", kpis.overdueCount > 0 ? "text-rose-400" : "text-foreground")}>{kpis.overdueCount}</div>
+          <div className={cn("text-2xl md:text-3xl font-semibold font-mono tracking-tight", kpis.overdueCount > 0 ? "text-rose-400" : "text-foreground")}>{kpis.overdueCount}</div>
           <div className="text-[11px] text-muted-foreground">{kpis.overduePct}% past due</div>
         </div>
 
@@ -1470,7 +1470,7 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card border rounded-xl p-4 space-y-2 cursor-pointer transition-all hover:border-border",
+            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
             availabilityFilter === "low_queue" ? "border-emerald-500/50 ring-1 ring-emerald-500/30 bg-emerald-500/5" : "border-border/70"
           )}
           title="Click to filter members with less than 16 hours of queued work (<2 days)"
@@ -1479,7 +1479,7 @@ function TeamCapacityPage() {
             <Gauge className="h-3.5 w-3.5 text-emerald-400" />
             <span>Low Queue (&lt;16h)</span>
           </div>
-          <div className="text-2xl md:text-3xl font-bold text-emerald-400 font-mono tracking-tight">{kpis.lowQueueCount}</div>
+          <div className="text-[22px] font-medium text-emerald-400 tabular-nums tracking-tight">{kpis.lowQueueCount}</div>
           <div className="text-[11px] text-emerald-400/80 font-medium">High Capacity</div>
         </div>
 
@@ -1493,20 +1493,20 @@ function TeamCapacityPage() {
             setAvailabilityFilter("all");
             setCurrentPage(1);
           }}
-          className="bg-card border border-border/70 rounded-xl p-4 space-y-2 cursor-pointer transition-all hover:border-border"
+          className="bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary"
           title="Click to view all active members"
         >
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <Users className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Total Members</span>
           </div>
-          <div className="text-2xl md:text-3xl font-bold text-foreground font-mono tracking-tight">{kpis.totalMembersCount}</div>
+          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.totalMembersCount}</div>
           <div className="text-[11px] text-muted-foreground">Active Team Members</div>
         </div>
       </div>
 
       {/* Filter Toolbar */}
-      <div className="bg-card border border-border/70 rounded-xl p-3 space-y-2.5 shadow-2xs">
+      <div className="bg-card border border-border/70 rounded-xl p-3 space-y-2.5 shadow-none">
         {/* Row 1: Search + View Controls */}
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Search Input */}
@@ -1540,7 +1540,7 @@ function TeamCapacityPage() {
                 align="end"
                 className="w-80 p-3.5 bg-popover border-border text-popover-foreground shadow-2xl text-xs space-y-2.5 z-[9999]"
               >
-                <div className="font-bold text-foreground border-b border-border pb-1.5 flex items-center justify-between">
+                <div className="font-semibold text-foreground border-b border-border pb-1.5 flex items-center justify-between">
                   <span>Availability Rules & Capacity</span>
                   <Badge variant="outline" className="text-[9px] border-border text-muted-foreground font-mono">
                     8h Daily Base
@@ -1550,21 +1550,21 @@ function TeamCapacityPage() {
                   <div className="flex items-start gap-2">
                     <span className="h-2 w-2 rounded-full bg-emerald-500 mt-1 shrink-0" />
                     <div>
-                      <span className="font-bold text-foreground">Free / Available (&lt;5.5h):</span>
+                      <span className="font-semibold text-foreground">Free / Available (&lt;5.5h):</span>
                       <span className="text-muted-foreground block text-[10px]">Low workload with clear capacity.</span>
                     </div>
                   </div>
                   <div className="flex items-start gap-2">
                     <span className="h-2 w-2 rounded-full bg-amber-500 mt-1 shrink-0" />
                     <div>
-                      <span className="font-bold text-foreground">Partially Available (5.5h – 8h):</span>
+                      <span className="font-semibold text-foreground">Partially Available (5.5h – 8h):</span>
                       <span className="text-muted-foreground block text-[10px]">Near max daily hours.</span>
                     </div>
                   </div>
                   <div className="flex items-start gap-2">
                     <span className="h-2 w-2 rounded-full bg-rose-500 mt-1 shrink-0" />
                     <div>
-                      <span className="font-bold text-foreground">Overloaded (&gt;8h / Blocked):</span>
+                      <span className="font-semibold text-foreground">Overloaded (&gt;8h / Blocked):</span>
                       <span className="text-muted-foreground block text-[10px]">Overcapacity or active blocker.</span>
                     </div>
                   </div>
@@ -1600,7 +1600,7 @@ function TeamCapacityPage() {
                 className={cn(
                   "h-6 text-xs px-2.5 gap-1.5 font-medium rounded-xs transition-colors",
                   viewMode === "table"
-                    ? "bg-accent text-foreground font-semibold border border-border/80 shadow-2xs"
+                    ? "bg-accent text-foreground font-semibold border border-border/80 shadow-none"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -1613,7 +1613,7 @@ function TeamCapacityPage() {
                 className={cn(
                   "h-6 text-xs px-2.5 gap-1.5 font-medium rounded-xs transition-colors",
                   viewMode === "card"
-                    ? "bg-accent text-foreground font-semibold border border-border/80 shadow-2xs"
+                    ? "bg-accent text-foreground font-semibold border border-border/80 shadow-none"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -1626,7 +1626,7 @@ function TeamCapacityPage() {
                 className={cn(
                   "h-6 text-xs px-2.5 gap-1.5 font-medium rounded-xs transition-colors",
                   viewMode === "grid"
-                    ? "bg-accent text-foreground font-semibold border border-border/80 shadow-2xs"
+                    ? "bg-accent text-foreground font-semibold border border-border/80 shadow-none"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -1737,7 +1737,7 @@ function TeamCapacityPage() {
       {isFilterActive && (
         <div
           className={cn(
-            "flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs text-foreground shadow-2xs border transition-all",
+            "flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs text-foreground shadow-none border transition-all",
             statusFilter === "completed" && "bg-emerald-500/10 border-emerald-500/30 text-emerald-400",
             statusFilter === "in_progress" && "bg-blue-500/10 border-blue-500/30 text-blue-400",
             statusFilter === "in_review" && "bg-review/10 border-review/30 text-review",
@@ -1749,7 +1749,7 @@ function TeamCapacityPage() {
         >
           <div className="flex items-center gap-2 font-medium min-w-0">
             <Sparkles className="h-4 w-4 shrink-0 animate-pulse" />
-            <span className="font-bold">Active Filter:</span>
+            <span className="font-semibold">Active Filter:</span>
             <span className="text-foreground/90 truncate">{filterSummaryText}</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -1790,13 +1790,13 @@ function TeamCapacityPage() {
 
       {/* MAIN TABLE VIEW */}
       {(viewMode === "table" || viewMode === "grid") && statusFilter !== "in_review" && (
-        <div className="bg-card border border-border/70 rounded-xl overflow-x-auto shadow-2xs">
+        <div className="bg-card border border-border/70 rounded-xl overflow-x-auto shadow-none">
           {viewMode === "grid" ? (
             <CapacityGrid rows={paginatedMembers} columns={gridColumns} />
           ) : (
           <table className="w-full min-w-[900px] text-left text-xs border-collapse table-fixed">
             <thead>
-              <tr className="border-b border-border/80 bg-muted/30 text-muted-foreground text-[10px] font-bold uppercase tracking-wider h-10">
+              <tr className="border-b border-border/80 bg-muted/30 text-muted-foreground text-[10px] font-semibold normal-case h-10">
                 <th className="py-3 px-3 align-middle w-[24%]">Member</th>
                 <th className="py-3 px-3 align-middle w-[26%]">Current Work</th>
                 <th className="py-3 px-3 align-middle w-[12%]">Upcoming Work</th>
@@ -2026,7 +2026,7 @@ function TeamCapacityPage() {
 
                       {/* Active Members & Work Status List inside Card */}
                       <div className="space-y-2 pt-0.5">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70 flex items-center justify-between">
+                        <div className="text-[10px] font-semibold normal-case text-muted-foreground/70 flex items-center justify-between">
                           <span>Team Workload ({group.members.length})</span>
                           {group.activeTasksCount > 0 ? (
                             <span className="text-blue-400 font-mono text-[10px] font-medium flex items-center gap-1.5">
@@ -2113,11 +2113,11 @@ function TeamCapacityPage() {
                                   {/* Task Details - Explicitly label Task Status */}
                                   {statusFilter === "completed" ? (
                                     <div className="space-y-1.5 p-2 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-xs">
-                                      <div className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider flex items-center justify-between">
+                                      <div className="text-[10px] font-semibold text-emerald-400 normal-case flex items-center justify-between">
                                         <span className="flex items-center gap-1">
                                           <CheckCircle2 className="h-3 w-3 text-emerald-400" /> Completed Today ({m.completedTodayTasks.length}):
                                         </span>
-                                        <span className="font-mono text-[10px] text-emerald-400 font-bold">
+                                        <span className="font-mono text-[10px] text-emerald-400 font-semibold">
                                           {Math.round(m.completedTodayTasks.reduce((s, ct) => s + Number(ct.actual_hours || ct.planned_hours || 0), 0) * 10) / 10}h
                                         </span>
                                       </div>
@@ -2144,11 +2144,11 @@ function TeamCapacityPage() {
                                     </div>
                                   ) : statusFilter === "to_do" ? (
                                     <div className="space-y-1.5 p-2 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs">
-                                      <div className="text-[10px] font-semibold text-amber-400 uppercase tracking-wider flex items-center justify-between">
+                                      <div className="text-[10px] font-semibold text-amber-400 normal-case flex items-center justify-between">
                                         <span className="flex items-center gap-1">
                                           <Clock className="h-3 w-3 text-amber-400" /> Queued To Do ({m.upcomingTasks.length}):
                                         </span>
-                                        <span className="font-mono text-[10px] text-amber-400 font-bold">
+                                        <span className="font-mono text-[10px] text-amber-400 font-semibold">
                                           {Math.round(m.upcomingTasks.reduce((s, ut) => s + Number(ut.planned_hours || 0), 0) * 10) / 10}h
                                         </span>
                                       </div>
@@ -2175,7 +2175,7 @@ function TeamCapacityPage() {
                                     </div>
                                   ) : statusFilter === "overdue" ? (
                                     <div className="space-y-1.5 p-2 rounded-md bg-rose-500/10 border border-rose-500/30 text-xs">
-                                      <div className="text-[10px] font-semibold text-rose-400 uppercase tracking-wider flex items-center justify-between">
+                                      <div className="text-[10px] font-semibold text-rose-400 normal-case flex items-center justify-between">
                                         <span className="flex items-center gap-1">
                                           <AlertOctagon className="h-3 w-3 text-rose-400" /> Overdue Tasks ({m.overdueTasks.length}):
                                         </span>
@@ -2203,18 +2203,18 @@ function TeamCapacityPage() {
                                     </div>
                                   ) : statusFilter === "low_queue" || availabilityFilter === "low_queue" ? (
                                     <div className="space-y-1.5 p-2 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-xs">
-                                      <div className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider flex items-center justify-between">
+                                      <div className="text-[10px] font-semibold text-emerald-400 normal-case flex items-center justify-between">
                                         <span className="flex items-center gap-1">
                                           <Gauge className="h-3 w-3 text-emerald-400" /> High Capacity (&lt;16h Backlog):
                                         </span>
-                                        <span className="font-mono text-[10px] text-emerald-400 font-bold">{memberInfo?.queuedHours || 0}h queued</span>
+                                        <span className="font-mono text-[10px] text-emerald-400 font-semibold">{memberInfo?.queuedHours || 0}h queued</span>
                                       </div>
                                       <div className="text-[11px] text-emerald-300 font-medium flex items-center justify-between gap-1 pt-0.5">
                                         <span>Ready for new task assignment</span>
                                         <button
                                           type="button"
                                           onClick={() => handleAssignTask(p.id, group.projectName)}
-                                          className="text-[10px] font-bold text-emerald-400 hover:underline shrink-0"
+                                          className="text-[10px] font-semibold text-emerald-400 hover:underline shrink-0"
                                         >
                                           + Assign
                                         </button>
@@ -2240,7 +2240,7 @@ function TeamCapacityPage() {
                                           : "border-amber-500/30 hover:border-amber-500/50"
                                       )}
                                     >
-                                      <div className="text-[10px] font-semibold flex items-center justify-between uppercase tracking-wider">
+                                      <div className="text-[10px] font-semibold flex items-center justify-between normal-case">
                                         {liveTask.started_at ? (
                                           <span className="text-emerald-400/90 flex items-center gap-1">
                                             <Zap className="h-2.5 w-2.5 fill-emerald-400 text-emerald-400 animate-pulse" /> In progress · Timer on
@@ -2274,7 +2274,7 @@ function TeamCapacityPage() {
                                       onClick={() => setActiveTaskModalItem({ task: queuedTask, member: p })}
                                       className="group/task p-1.5 px-2 rounded-md bg-background/40 hover:bg-background/80 border border-border/40 cursor-pointer transition-all space-y-0.5"
                                     >
-                                      <div className="text-[10px] font-medium text-muted-foreground/70 flex items-center justify-between uppercase tracking-wider">
+                                      <div className="text-[10px] font-medium text-muted-foreground/70 flex items-center justify-between normal-case">
                                         <span className="text-[9px]">Queued:</span>
                                         <span className="font-mono text-[10px]">{queuedTask.planned_hours || 0}h</span>
                                       </div>
@@ -2387,7 +2387,7 @@ function TeamCapacityPage() {
                     </span>
                   )}
                 </div>
-                <DialogTitle className="text-base font-bold text-foreground leading-snug">
+                <DialogTitle className="text-base font-semibold text-foreground leading-snug">
                   {activeTaskModalItem.task.task_name}
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">
@@ -2420,7 +2420,7 @@ function TeamCapacityPage() {
 
                 {/* What they are doing (Remarks / Notes) */}
                 <div className="space-y-1">
-                  <div className="font-semibold text-foreground flex items-center gap-1 text-[11px] uppercase tracking-wider">
+                  <div className="font-semibold text-foreground flex items-center gap-1 text-[11px] normal-case">
                     <Layers className="h-3 w-3 text-primary" /> Task Remarks & Notes:
                   </div>
                   <div className="p-3 rounded-lg bg-card border border-border text-foreground text-xs leading-relaxed max-h-32 overflow-y-auto">
@@ -2435,13 +2435,13 @@ function TeamCapacityPage() {
                 {/* Metadata Pills */}
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="p-2 rounded bg-muted/30 border border-border space-y-0.5">
-                    <span className="text-[10px] text-muted-foreground uppercase font-semibold">Project</span>
+                    <span className="text-[10px] text-muted-foreground normal-case font-semibold">Project</span>
                     <div className="font-medium text-foreground truncate">
                       {activeTaskModalItem.task.project_name || "General"}
                     </div>
                   </div>
                   <div className="p-2 rounded bg-muted/30 border border-border space-y-1">
-                    <span className="text-[10px] text-muted-foreground uppercase font-semibold block">Task Hours</span>
+                    <span className="text-[10px] text-muted-foreground normal-case font-semibold block">Task Hours</span>
                     <TaskHoursBadges task={activeTaskModalItem.task} variant="badges" />
                   </div>
                 </div>
@@ -2495,7 +2495,7 @@ function TeamCapacityPage() {
                         </AvatarFallback>
                       )}
                     </Avatar>
-                    <span className="font-bold text-sm text-foreground">
+                    <span className="font-semibold text-sm text-foreground">
                       {upcomingTasksModalItem.member.display_name}
                     </span>
                   </div>
@@ -2504,7 +2504,7 @@ function TeamCapacityPage() {
                   </Badge>
                 </div>
 
-                <DialogTitle className="text-base font-bold text-foreground">
+                <DialogTitle className="text-base font-semibold text-foreground">
                   Upcoming Work Queue
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground">
@@ -2641,7 +2641,7 @@ function TeamCapacityPage() {
                         )}
                       </Avatar>
                       <div>
-                        <span className="font-bold text-sm text-foreground">
+                        <span className="font-semibold text-sm text-foreground">
                           {completedTodayModalItem.member.display_name}
                         </span>
                         <span className="text-[11px] text-muted-foreground block">
@@ -2695,7 +2695,7 @@ function TeamCapacityPage() {
 
                   {/* 2. Completed Tasks History Section (Matching Image #1) */}
                   <div className="space-y-2 pt-1">
-                    <div className="flex items-center justify-between text-xs font-bold text-foreground border-b border-border/60 pb-1.5">
+                    <div className="flex items-center justify-between text-xs font-semibold text-foreground border-b border-border/60 pb-1.5">
                       <span>Completed Tasks History</span>
                       <span className="font-mono text-[11px] text-muted-foreground">{totalHistCount} Total</span>
                     </div>
@@ -2704,7 +2704,7 @@ function TeamCapacityPage() {
                       <div className="space-y-3">
                         {mInfo.historyList.map((hist) => (
                           <div key={hist.dateStr} className="space-y-1 bg-muted/20 border border-border/40 p-2.5 rounded-lg">
-                            <div className="flex items-center justify-between font-bold text-foreground text-xs">
+                            <div className="flex items-center justify-between font-semibold text-foreground text-xs">
                               <span>
                                 {USE_DUE_DATE_AND_PLANNED_FALLBACK ? "Due " : ""}
                                 {hist.formattedDate} {hist.relativeLabel ? `(${hist.relativeLabel})` : ""}
@@ -2774,7 +2774,7 @@ function TeamCapacityPage() {
                       <Briefcase className="h-5 w-5 text-blue-400" />
                     </div>
                     <div className="min-w-0">
-                      <DialogTitle className="text-base font-bold text-foreground truncate">
+                      <DialogTitle className="text-base font-semibold text-foreground truncate">
                         {inspectProjectModalItem.projectName}
                       </DialogTitle>
                       <DialogDescription className="text-xs text-muted-foreground truncate">
@@ -2792,22 +2792,22 @@ function TeamCapacityPage() {
               <div className="space-y-4 overflow-y-auto pr-1 py-3 flex-1 text-xs">
                 <div className="grid grid-cols-3 gap-2">
                   <div className="p-2.5 rounded-lg bg-muted/30 border border-border text-center space-y-0.5">
-                    <span className="text-[10px] uppercase font-bold text-muted-foreground block">Total Tasks</span>
-                    <span className="text-sm font-bold text-foreground font-mono">{inspectProjectModalItem.totalProjectTasks}</span>
+                    <span className="text-[10px] normal-case font-semibold text-muted-foreground block">Total Tasks</span>
+                    <span className="text-sm font-semibold text-foreground font-mono">{inspectProjectModalItem.totalProjectTasks}</span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-muted/30 border border-border text-center space-y-0.5">
-                    <span className="text-[10px] uppercase font-bold text-muted-foreground block">Planned Hours</span>
-                    <span className="text-sm font-bold text-blue-400 font-mono">{inspectProjectModalItem.totalPlannedHours}h</span>
+                    <span className="text-[10px] normal-case font-semibold text-muted-foreground block">Planned Hours</span>
+                    <span className="text-sm font-semibold text-blue-400 font-mono">{inspectProjectModalItem.totalPlannedHours}h</span>
                   </div>
                   <div className="p-2.5 rounded-lg bg-muted/30 border border-border text-center space-y-0.5">
-                    <span className="text-[10px] uppercase font-bold text-muted-foreground block">Team Members</span>
-                    <span className="text-sm font-bold text-foreground font-mono">{inspectProjectModalItem.members.length}</span>
+                    <span className="text-[10px] normal-case font-semibold text-muted-foreground block">Team Members</span>
+                    <span className="text-sm font-semibold text-foreground font-mono">{inspectProjectModalItem.members.length}</span>
                   </div>
                 </div>
 
                 {/* Team Workload List */}
                 <div className="space-y-2">
-                  <span className="text-xs font-bold text-foreground block">Assigned Team Members & Live Work</span>
+                  <span className="text-xs font-semibold text-foreground block">Assigned Team Members & Live Work</span>
                   <div className="space-y-2">
                     {inspectProjectModalItem.members.map((m: any) => {
                       const p = m.profile;
@@ -2822,7 +2822,7 @@ function TeamCapacityPage() {
                                 {p.avatar_url ? (
                                   <AvatarImage src={p.avatar_url} />
                                 ) : (
-                                  <AvatarFallback className="bg-muted text-[9px] font-bold">
+                                  <AvatarFallback className="bg-muted text-[9px] font-semibold">
                                     {p.display_name.slice(0, 2).toUpperCase()}
                                   </AvatarFallback>
                                 )}
@@ -2830,7 +2830,7 @@ function TeamCapacityPage() {
                               <span className="font-semibold text-foreground text-xs">{p.display_name}</span>
                             </div>
                             {liveT ? (
-                              <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30 text-[9px] font-bold">
+                              <Badge className="bg-blue-500/20 text-blue-400 border-blue-500/30 text-[9px] font-semibold">
                                 ● WORKING NOW
                               </Badge>
                             ) : (

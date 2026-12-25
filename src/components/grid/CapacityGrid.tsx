@@ -51,7 +51,7 @@ export function CapacityGrid<T>({ rows, columns, getRowKey }: Props<T>) {
     <div role="table" className="text-xs" style={{ minWidth: minTotal }}>
       <div
         role="row"
-        className="grid border-b border-border/80 bg-muted/30 text-muted-foreground text-[10px] font-bold uppercase tracking-wider h-10 items-center"
+        className="grid border-b border-border/80 bg-muted/30 text-muted-foreground text-[10px] font-semibold normal-case h-10 items-center"
         style={{ gridTemplateColumns: template }}
       >
         {cols.map((c) => {

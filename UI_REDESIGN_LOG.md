@@ -67,3 +67,7 @@ tests/services/workload.test.ts :: services/workload.snapshotToday upserts rows
 - Status and priority badges are pill chips with small status circles and priority bars. All six statuses and three priorities unchanged.
 - Task cards, task details, add/edit task form, board, comments, attachments, review and related dialogs restyled. Structure and behaviour unchanged.
 - First gate run failed (2 color tests expect per-status color names); fixed by keeping those names, no test edited.
+
+## Phase 4 – My Day, Tasks, Team Capacity (gate passed)
+- Hex colors replaced with theme tokens; tabs are round pills; KPI cards are one thin-lined strip; Tasks height fits the new header.
+- Seen, not changed: in narrow board columns, task titles are cut short because the card reserves room for its hover buttons (existing layout).

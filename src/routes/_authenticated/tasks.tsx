@@ -677,10 +677,10 @@ function TasksPage() {
           <div key={group.key} className="space-y-3">
             <div className="flex items-center gap-3 my-3 select-none">
               <div className="h-[1px] flex-1 bg-border/60" />
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/90 text-foreground text-xs font-semibold shadow-2xs border border-border/70">
-                <Calendar className="h-3.5 w-3.5 text-[#5C8EFA] shrink-0" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-muted/90 text-foreground text-xs font-semibold shadow-none border border-border/70">
+                <Calendar className="h-3.5 w-3.5 text-foreground shrink-0" />
                 <span>{group.label}</span>
-                <span className="text-[10px] text-[#0A0F1D] font-bold px-1.5 py-0.2 rounded-full bg-[#5C8EFA]">
+                <span className="text-[10px] text-primary-foreground font-semibold px-1.5 py-0.2 rounded-full bg-primary">
                   {group.tasks.length}
                 </span>
               </div>
@@ -700,7 +700,7 @@ function TasksPage() {
   const renderSkeletons = () => (
     <div className="space-y-3 py-2">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="rounded-xl border border border-slate-800/80 bg-[#121624] p-4 space-y-3 animate-pulse">
+        <div key={i} className="rounded-xl border border border-slate-800/80 bg-card p-4 space-y-3 animate-pulse">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
               <Skeleton className="h-4 w-4 rounded bg-slate-800" />
@@ -727,12 +727,12 @@ function TasksPage() {
   const renderFilterControls = () => (
     <div className="space-y-4 text-xs">
       {/* Header: Filters + Reset link */}
-      <div className="flex items-center justify-between border-b border-[#262936] pb-3">
+      <div className="flex items-center justify-between border-b border-border pb-3">
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-[#5C8EFA]" />
-          <span className="font-bold text-sm text-white">Filters</span>
+          <Filter className="h-4 w-4 text-foreground" />
+          <span className="font-semibold text-sm text-white">Filters</span>
           {activeFilterCount > 0 && (
-            <span className="text-[10px] font-bold bg-[#252834] text-[#5C8EFA] border border-[#35394b] px-1.5 py-0.2 rounded-full">
+            <span className="text-[10px] font-semibold bg-accent text-foreground border border-input px-1.5 py-0.2 rounded-full">
               {activeFilterCount}
             </span>
           )}
@@ -740,7 +740,7 @@ function TasksPage() {
         <button
           type="button"
           onClick={handleClearAllFilters}
-          className="text-xs font-semibold text-[#5C8EFA] hover:underline cursor-pointer"
+          className="text-xs font-semibold text-foreground hover:underline cursor-pointer"
         >
           Reset
         </button>
@@ -750,9 +750,9 @@ function TasksPage() {
         {/* Search Box */}
         <div className="space-y-1">
           <div className="relative">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#8a99ad]" />
+            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
-              className="pl-8 h-8 text-xs bg-[#111319] border-[#262936] text-white placeholder:text-[#8a99ad] focus:border-[#5C8EFA]"
+              className="pl-8 h-8 text-xs bg-card border-border text-white placeholder:text-muted-foreground focus:border-ring"
               placeholder="Search tasks..."
               value={q}
               onChange={(e) => setQ(e.target.value)}
@@ -762,7 +762,7 @@ function TasksPage() {
 
         {/* Status Checkbox Filter */}
         <div className="space-y-1.5 pt-1">
-          <span className="text-[11px] font-semibold text-[#8a99ad] uppercase tracking-wider block mb-1">Status</span>
+          <span className="text-[11px] font-semibold text-muted-foreground normal-case block mb-1">Status</span>
           {TASK_STATUSES.map((s) => {
             const checked = selectedStatuses.has(s);
             return (
@@ -779,19 +779,19 @@ function TasksPage() {
                         return next;
                       });
                     }}
-                    className="h-3.5 w-3.5 rounded border-slate-700 bg-slate-900 text-[#5C8EFA] accent-[#5C8EFA] cursor-pointer"
+                    className="h-3.5 w-3.5 rounded border-slate-700 bg-slate-900 text-foreground accent-foreground cursor-pointer"
                   />
                   <span>{s}</span>
                 </div>
-                <span className="text-[11px] font-mono text-[#8a99ad]">{statusCounts[s] || 0}</span>
+                <span className="text-[11px] font-mono text-muted-foreground">{statusCounts[s] || 0}</span>
               </label>
             );
           })}
         </div>
 
         {/* Priority Checkbox Filter */}
-        <div className="space-y-1.5 pt-2 border-t border-[#262936]">
-          <span className="text-[11px] font-semibold text-[#8a99ad] uppercase tracking-wider block mb-1">Priority</span>
+        <div className="space-y-1.5 pt-2 border-t border-border">
+          <span className="text-[11px] font-semibold text-muted-foreground normal-case block mb-1">Priority</span>
           {TASK_PRIORITIES.map((p) => {
             const checked = selectedPriorities.has(p);
             return (
@@ -808,27 +808,27 @@ function TasksPage() {
                         return next;
                       });
                     }}
-                    className="h-3.5 w-3.5 rounded border-slate-700 bg-slate-900 text-[#5C8EFA] accent-[#5C8EFA] cursor-pointer"
+                    className="h-3.5 w-3.5 rounded border-slate-700 bg-slate-900 text-foreground accent-foreground cursor-pointer"
                   />
                   <span>{p}</span>
                 </div>
-                <span className="text-[11px] font-mono text-[#8a99ad]">{priorityCounts[p] || 0}</span>
+                <span className="text-[11px] font-mono text-muted-foreground">{priorityCounts[p] || 0}</span>
               </label>
             );
           })}
         </div>
 
         {/* Assignee Filter */}
-        <div className="space-y-1 pt-2 border-t border-[#262936]">
-          <span className="text-[11px] font-semibold text-[#8a99ad] uppercase tracking-wider block">Assignee</span>
+        <div className="space-y-1 pt-2 border-t border-border">
+          <span className="text-[11px] font-semibold text-muted-foreground normal-case block">Assignee</span>
           <Select value={assignee} onValueChange={setAssignee}>
-            <SelectTrigger className="h-8 w-full text-xs bg-[#111319] border-[#262936] text-slate-200">
+            <SelectTrigger className="h-8 w-full text-xs bg-card border-border text-slate-200">
               <div className="flex items-center gap-1.5">
-                <User className="h-3.5 w-3.5 text-[#8a99ad]" />
+                <User className="h-3.5 w-3.5 text-muted-foreground" />
                 <SelectValue placeholder="Assignee" />
               </div>
             </SelectTrigger>
-            <SelectContent className="bg-[#181a20] border-[#262936] text-slate-200">
+            <SelectContent className="bg-secondary border-border text-slate-200">
               <SelectItem value={ALL}>All Assignees</SelectItem>
               {profiles.map((p) => (
                 <SelectItem key={p.id} value={p.id}>{p.display_name}</SelectItem>
@@ -839,15 +839,15 @@ function TasksPage() {
 
         {/* Due Date Filter */}
         <div className="space-y-1">
-          <span className="text-[11px] font-semibold text-[#8a99ad] uppercase tracking-wider block">Due Date</span>
+          <span className="text-[11px] font-semibold text-muted-foreground normal-case block">Due Date</span>
           <Select value={dateFilter} onValueChange={setDateFilter}>
-            <SelectTrigger className="h-8 w-full text-xs bg-[#111319] border-[#262936] text-slate-200">
+            <SelectTrigger className="h-8 w-full text-xs bg-card border-border text-slate-200">
               <div className="flex items-center gap-1.5">
-                <Calendar className="h-3.5 w-3.5 text-[#5C8EFA]" />
+                <Calendar className="h-3.5 w-3.5 text-foreground" />
                 <SelectValue placeholder="Date" />
               </div>
             </SelectTrigger>
-            <SelectContent className="bg-[#181a20] border-[#262936] text-slate-200">
+            <SelectContent className="bg-secondary border-border text-slate-200">
               <SelectItem value={ALL}>All Dates</SelectItem>
               <SelectItem value="today">Today</SelectItem>
               <SelectItem value="tomorrow">Tomorrow</SelectItem>
@@ -865,13 +865,13 @@ function TasksPage() {
                 type="button"
                 variant="outline"
                 size="sm"
-                className="mt-1.5 h-8 w-full justify-start gap-1.5 text-xs bg-[#111319] border-[#262936] text-slate-200 hover:bg-[#181a20]"
+                className="mt-1.5 h-8 w-full justify-start gap-1.5 text-xs bg-card border-border text-slate-200 hover:bg-secondary"
               >
-                <Calendar className="h-3.5 w-3.5 text-[#5C8EFA]" />
+                <Calendar className="h-3.5 w-3.5 text-foreground" />
                 {pickedDay(dateFilter) ? `On ${formatPickedDay(pickedDay(dateFilter)!)}` : "Choose a date…"}
               </Button>
             </PopoverTrigger>
-            <PopoverContent align="start" className="w-auto p-0 bg-[#181a20] border-[#262936] text-slate-200">
+            <PopoverContent align="start" className="w-auto p-0 bg-secondary border-border text-slate-200">
               <DayCalendar
                 mode="single"
                 selected={pickedDay(dateFilter)}
@@ -888,15 +888,15 @@ function TasksPage() {
 
         {/* Sort By Filter */}
         <div className="space-y-1">
-          <span className="text-[11px] font-semibold text-[#8a99ad] uppercase tracking-wider block">Sort By</span>
+          <span className="text-[11px] font-semibold text-muted-foreground normal-case block">Sort By</span>
           <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="h-8 w-full text-xs bg-[#111319] border-[#262936] text-slate-200">
+            <SelectTrigger className="h-8 w-full text-xs bg-card border-border text-slate-200">
               <div className="flex items-center gap-1.5">
-                <ArrowUpDown className="h-3.5 w-3.5 text-[#5C8EFA]" />
+                <ArrowUpDown className="h-3.5 w-3.5 text-foreground" />
                 <SelectValue placeholder="Sort By" />
               </div>
             </SelectTrigger>
-            <SelectContent className="bg-[#181a20] border-[#262936] text-slate-200">
+            <SelectContent className="bg-secondary border-border text-slate-200">
               <SelectItem value="newest">Newest Created</SelectItem>
               <SelectItem value="oldest">Oldest Created</SelectItem>
               <SelectItem value="due_soon">Date (Soonest)</SelectItem>
@@ -909,53 +909,53 @@ function TasksPage() {
   );
 
   return (
-    <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 py-1.5 sm:py-2 text-slate-100 flex flex-col h-full lg:h-[calc(100vh-105px)] overflow-y-auto lg:overflow-hidden w-full pb-16 md:pb-4">
+    <div className="max-w-7xl mx-auto px-2 sm:px-4 md:px-6 py-1.5 sm:py-2 text-slate-100 flex flex-col h-full lg:h-[calc(100vh-93px)] overflow-y-auto lg:overflow-hidden w-full pb-16 md:pb-4">
       
       {/* Top Header Row & KPI Metric Cards */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 select-none shrink-0 mb-1.5 sm:mb-2">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-white leading-tight">Tasks</h1>
-            <span className="text-[11px] sm:text-xs font-bold px-2 py-0.5 rounded-full bg-[#1e2d4a] text-[#5C8EFA] border border-[#2b3e66]">
+            <h1 className="text-lg sm:text-xl font-semibold tracking-tight text-white leading-tight">Tasks</h1>
+            <span className="text-[11px] sm:text-xs font-semibold px-2 py-0.5 rounded-full bg-accent text-foreground border border-input">
               {header?.total ?? 0}
             </span>
           </div>
-          <p className="text-[10px] sm:text-[11px] text-[#8a99ad] font-medium leading-tight">Plan, track and get things done</p>
+          <p className="text-[10px] sm:text-[11px] text-muted-foreground font-medium leading-tight">Plan, track and get things done</p>
         </div>
 
         {/* KPI Summary Cards - compact micro-cards on mobile */}
         <div className={cn("grid grid-cols-2 gap-1.5 shrink-0", canSeeAll ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
-          <div className="bg-[#181a20] border border-[#262936] rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center gap-2">
-            <div className="h-6 w-6 sm:h-7 sm:w-7 rounded-md bg-[#5C8EFA]/15 flex items-center justify-center shrink-0">
-              <User className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#5C8EFA]" />
+          <div className="bg-secondary border border-border rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center gap-2">
+            <div className="h-6 w-6 sm:h-7 sm:w-7 rounded-md bg-primary/15 flex items-center justify-center shrink-0">
+              <User className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-foreground" />
             </div>
             <div>
-              <p className="text-xs sm:text-base font-bold text-white leading-none">
+              <p className="text-xs sm:text-base font-semibold text-white leading-none">
                 {header?.mine ?? 0}
               </p>
-              <p className="text-[10px] sm:text-[11px] text-[#8a99ad] mt-0.5 font-medium">My Tasks</p>
+              <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 font-medium">My Tasks</p>
             </div>
           </div>
 
-          <div className={cn("bg-[#181a20] border border-[#262936] rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center gap-2", !canSeeAll && "hidden")}>
+          <div className={cn("bg-secondary border border-border rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center gap-2", !canSeeAll && "hidden")}>
             <div className="h-6 w-6 sm:h-7 sm:w-7 rounded-md bg-emerald-500/15 flex items-center justify-center shrink-0">
               <Users className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-400" />
             </div>
             <div>
-              <p className="text-xs sm:text-base font-bold text-white leading-none">
+              <p className="text-xs sm:text-base font-semibold text-white leading-none">
                 {canSeeAll ? Math.max(0, (header?.total ?? 0) - (header?.mine ?? 0)) : 0}
               </p>
-              <p className="text-[10px] sm:text-[11px] text-[#8a99ad] mt-0.5 font-medium">Team Tasks</p>
+              <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 font-medium">Team Tasks</p>
             </div>
           </div>
 
-          <div className="bg-[#181a20] border border-[#262936] rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center gap-2">
+          <div className="bg-secondary border border-border rounded-lg px-2.5 py-1 sm:px-3 sm:py-1.5 flex items-center gap-2">
             <div className="h-6 w-6 sm:h-7 sm:w-7 rounded-md bg-rose-500/15 flex items-center justify-center shrink-0">
               <Clock className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-rose-400" />
             </div>
             <div>
-              <p className="text-xs sm:text-base font-bold text-rose-400 leading-none">{overdueCount}</p>
-              <p className="text-[10px] sm:text-[11px] text-[#8a99ad] mt-0.5 font-medium">Overdue</p>
+              <p className="text-xs sm:text-base font-semibold text-rose-400 leading-none">{overdueCount}</p>
+              <p className="text-[10px] sm:text-[11px] text-muted-foreground mt-0.5 font-medium">Overdue</p>
             </div>
           </div>
         </div>
@@ -965,27 +965,27 @@ function TasksPage() {
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 min-h-0 flex flex-col overflow-hidden">
         
         {/* Navigation Bar with Tabs & Actions */}
-        <div className="bg-[#181a20] border border-[#262936] p-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0 mb-1.5 sm:mb-2">
+        <div className="bg-secondary border border-border p-1.5 rounded-xl flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0 mb-1.5 sm:mb-2">
           
           {/* Tabs List */}
           <TabsList className="bg-transparent border-none flex overflow-x-auto justify-start scrollbar-none gap-1 sm:gap-2 h-auto p-0 w-full sm:w-auto">
             <TabsTrigger
               value="my_tasks"
-              className="text-xs px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg font-medium transition-all text-[#8a99ad] hover:text-white data-[state=active]:bg-[#252834] data-[state=active]:text-[#5C8EFA] data-[state=active]:border data-[state=active]:border-[#35394b] data-[state=active]:font-bold cursor-pointer whitespace-nowrap"
+              className="text-xs px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-medium transition-all text-muted-foreground hover:text-white data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=active]:border data-[state=active]:border-input data-[state=active]:font-semibold cursor-pointer whitespace-nowrap"
             >
               My Tasks ({shownTabCounts?.my ?? 0})
             </TabsTrigger>
             <TabsTrigger
               hidden={!canSeeAll}
               value="team_tasks"
-              className="text-xs px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg font-medium transition-all text-[#8a99ad] hover:text-white data-[state=active]:bg-[#252834] data-[state=active]:text-[#5C8EFA] data-[state=active]:border data-[state=active]:border-[#35394b] data-[state=active]:font-bold cursor-pointer whitespace-nowrap"
+              className="text-xs px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-medium transition-all text-muted-foreground hover:text-white data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=active]:border data-[state=active]:border-input data-[state=active]:font-semibold cursor-pointer whitespace-nowrap"
             >
               Team Tasks ({shownTabCounts?.team ?? 0})
             </TabsTrigger>
             <TabsTrigger
               hidden={!canSeeAll}
               value="all_tasks"
-              className="text-xs px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-lg font-medium transition-all text-[#8a99ad] hover:text-white data-[state=active]:bg-[#252834] data-[state=active]:text-[#5C8EFA] data-[state=active]:border data-[state=active]:border-[#35394b] data-[state=active]:font-bold cursor-pointer whitespace-nowrap"
+              className="text-xs px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-medium transition-all text-muted-foreground hover:text-white data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=active]:border data-[state=active]:border-input data-[state=active]:font-semibold cursor-pointer whitespace-nowrap"
             >
               All Tasks ({shownTabCounts?.all ?? 0})
             </TabsTrigger>
@@ -999,28 +999,28 @@ function TasksPage() {
               size="sm"
               variant="outline"
               onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden h-7 sm:h-8 text-xs border-[#262936] bg-[#111319] hover:bg-[#222530] text-slate-200 cursor-pointer px-2.5"
+              className="lg:hidden h-7 sm:h-8 text-xs border-border bg-card hover:bg-accent text-slate-200 cursor-pointer px-2.5"
             >
-              <Filter className="h-3.5 w-3.5 mr-1 text-[#5C8EFA]" />
+              <Filter className="h-3.5 w-3.5 mr-1 text-foreground" />
               <span>Filters</span>
               {activeFilterCount > 0 && (
-                <span className="ml-1 text-[10px] font-bold bg-[#5C8EFA] text-[#0A0F1D] px-1.5 py-0.2 rounded-full">
+                <span className="ml-1 text-[10px] font-semibold bg-primary text-primary-foreground px-1.5 py-0.2 rounded-full">
                   {activeFilterCount}
                 </span>
               )}
             </Button>
 
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <Button size="sm" variant="outline" className="h-7 sm:h-8 text-xs border-[#262936] bg-[#111319] hover:bg-[#222530] text-slate-200 cursor-pointer px-2 sm:px-3" onClick={() => setImportOpen(true)}>
-                <Upload className="h-3.5 w-3.5 sm:mr-1.5 text-[#5C8EFA]" />
+              <Button size="sm" variant="outline" className="h-7 sm:h-8 text-xs border-border bg-card hover:bg-accent text-slate-200 cursor-pointer px-2 sm:px-3" onClick={() => setImportOpen(true)}>
+                <Upload className="h-3.5 w-3.5 sm:mr-1.5 text-foreground" />
                 <span className="hidden xs:inline">Import</span>
               </Button>
-              <Button size="sm" variant="outline" className="h-7 sm:h-8 text-xs border-[#262936] bg-[#111319] hover:bg-[#222530] text-slate-200 cursor-pointer px-2 sm:px-3" onClick={exportCSV}>
-                <Download className="h-3.5 w-3.5 sm:mr-1.5 text-[#5C8EFA]" />
+              <Button size="sm" variant="outline" className="h-7 sm:h-8 text-xs border-border bg-card hover:bg-accent text-slate-200 cursor-pointer px-2 sm:px-3" onClick={exportCSV}>
+                <Download className="h-3.5 w-3.5 sm:mr-1.5 text-foreground" />
                 <span className="hidden xs:inline">Export</span>
               </Button>
-              <Button size="sm" variant="outline" className="h-7 sm:h-8 text-xs border-[#35394b] bg-[#252834] hover:bg-[#2f3342] text-[#5C8EFA] font-bold px-2.5 sm:px-3 cursor-pointer whitespace-nowrap" onClick={() => setDialogOpen(true)}>
-                <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 text-[#5C8EFA]" />
+              <Button size="sm" variant="outline" className="h-7 sm:h-8 text-xs border-input bg-accent hover:bg-accent text-foreground font-semibold px-2.5 sm:px-3 cursor-pointer whitespace-nowrap" onClick={() => setDialogOpen(true)}>
+                <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 text-foreground" />
                 <span>New task</span>
               </Button>
             </div>
@@ -1032,16 +1032,16 @@ function TasksPage() {
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-4 lg:gap-5 items-stretch overflow-hidden">
           
           {/* DESKTOP SIDEBAR FILTER PANEL (Hidden on mobile < lg) */}
-          <aside className="hidden lg:block w-64 shrink-0 bg-[#181a20] border border-[#262936] rounded-xl p-4 overflow-y-auto custom-scrollbar h-full">
+          <aside className="hidden lg:block w-64 shrink-0 border border-border rounded-lg p-4 overflow-y-auto custom-scrollbar h-full">
             {renderFilterControls()}
           </aside>
 
           {/* MOBILE SLIDE-OVER FILTER SHEET (< lg) */}
           <Sheet open={mobileFilterOpen} onOpenChange={setMobileFilterOpen}>
-            <SheetContent side="left" className="w-80 p-4 bg-[#181a20] text-slate-100 border-r border-[#262936] overflow-y-auto custom-scrollbar">
+            <SheetContent side="left" className="w-80 p-4 bg-secondary text-slate-100 border-r border-border overflow-y-auto custom-scrollbar">
               <SheetHeader className="mb-3 text-left">
-                <SheetTitle className="text-white text-base font-bold flex items-center gap-2">
-                  <Filter className="h-4 w-4 text-[#5C8EFA]" /> Filter Tasks
+                <SheetTitle className="text-white text-base font-semibold flex items-center gap-2">
+                  <Filter className="h-4 w-4 text-foreground" /> Filter Tasks
                 </SheetTitle>
               </SheetHeader>
               {renderFilterControls()}
@@ -1053,24 +1053,24 @@ function TasksPage() {
             
             {/* List Header Toolbar */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-1 shrink-0 pb-2">
-              <div className="text-xs text-[#8a99ad] font-medium">
+              <div className="text-xs text-muted-foreground font-medium">
                 Showing {rangeStart}–{rangeEnd} of {totalItems} tasks
               </div>
 
               <div className="flex items-center gap-2">
                 {/* List View Indicator Pill */}
-                <div className="inline-flex items-center bg-[#111319] p-0.5 rounded-lg border border-[#262936]">
-                  <span className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-md bg-[#252834] text-[#5C8EFA] border border-[#35394b]">
+                <div className="inline-flex items-center bg-card p-0.5 rounded-lg border border-border">
+                  <span className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-md bg-accent text-foreground border border-input">
                     <List className="h-3.5 w-3.5" /> List
                   </span>
                 </div>
 
                 {/* Items Per Page Selector matching screenshot */}
                 <Select value={String(pageSize)} onValueChange={(val) => setPageSize(Number(val))}>
-                  <SelectTrigger className="h-8 text-xs bg-[#181a20] border-[#262936] text-slate-200 w-[120px]">
+                  <SelectTrigger className="h-8 text-xs bg-secondary border-border text-slate-200 w-[120px]">
                     <SelectValue placeholder="Per page" />
                   </SelectTrigger>
-                  <SelectContent className="bg-[#181a20] border-[#262936] text-slate-200">
+                  <SelectContent className="bg-secondary border-border text-slate-200">
                     <SelectItem value="25">25 per page</SelectItem>
                     <SelectItem value="50">50 per page</SelectItem>
                   </SelectContent>
@@ -1085,7 +1085,7 @@ function TasksPage() {
               ) : paginatedTasks.length > 0 ? (
                 renderWhatsAppGroupedTasks(paginatedTasks)
               ) : (
-                <p className="text-sm text-[#8a99ad] italic py-12 text-center bg-[#181a20]/60 rounded-xl border border-dashed border-[#262936]">
+                <p className="text-sm text-muted-foreground italic py-12 text-center bg-secondary/60 rounded-xl border border-dashed border-border">
                   No tasks assigned to you.
                 </p>
               )}
@@ -1097,7 +1097,7 @@ function TasksPage() {
               ) : paginatedTasks.length > 0 ? (
                 renderWhatsAppGroupedTasks(paginatedTasks)
               ) : (
-                <p className="text-sm text-[#8a99ad] italic py-12 text-center bg-[#181a20]/60 rounded-xl border border-dashed border-[#262936]">
+                <p className="text-sm text-muted-foreground italic py-12 text-center bg-secondary/60 rounded-xl border border-dashed border-border">
                   No team tasks found.
                 </p>
               )}
@@ -1109,7 +1109,7 @@ function TasksPage() {
               ) : paginatedTasks.length > 0 ? (
                 renderWhatsAppGroupedTasks(paginatedTasks)
               ) : (
-                <p className="text-sm text-[#8a99ad] italic py-12 text-center bg-[#181a20]/60 rounded-xl border border-dashed border-[#262936]">
+                <p className="text-sm text-muted-foreground italic py-12 text-center bg-secondary/60 rounded-xl border border-dashed border-border">
                   No tasks match the filters.
                 </p>
               )}
@@ -1117,8 +1117,8 @@ function TasksPage() {
 
             {/* BOTTOM PAGINATION CONTROLS FOOTER matching screenshot - STICKY AT BOTTOM */}
             {!initialLoading && totalPages > 1 && (
-              <div className="shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 mt-2 border-t border-[#262936] bg-[#181a20]/95 backdrop-blur z-10 select-none text-xs">
-                <div className="text-[#8a99ad] font-medium">
+              <div className="shrink-0 flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 mt-2 border-t border-border bg-secondary/95 backdrop-blur z-10 select-none text-xs">
+                <div className="text-muted-foreground font-medium">
                   Showing {rangeStart}–{rangeEnd} of {totalItems} tasks
                 </div>
 
@@ -1133,14 +1133,14 @@ function TasksPage() {
                       setCurrentPage(p);
                       setPageInput(String(p));
                     }}
-                    className="h-8 w-8 p-0 border-[#262936] bg-[#111319] text-slate-300 hover:bg-[#222530] cursor-pointer"
+                    className="h-8 w-8 p-0 border-border bg-card text-slate-300 hover:bg-accent cursor-pointer"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </Button>
 
                   {getPageNumbers(validatedPage, totalPages).map((p, idx) =>
                     p === "..." ? (
-                      <span key={`ellipsis-${idx}`} className="px-1 text-[#8a99ad]">...</span>
+                      <span key={`ellipsis-${idx}`} className="px-1 text-muted-foreground">...</span>
                     ) : (
                       <Button
                         key={`page-${p}`}
@@ -1151,10 +1151,10 @@ function TasksPage() {
                           setPageInput(String(p));
                         }}
                         className={cn(
-                          "h-8 min-w-[32px] px-2 text-xs font-semibold cursor-pointer border-[#262936]",
+                          "h-8 min-w-[32px] px-2 text-xs font-semibold cursor-pointer border-border",
                           validatedPage === p
-                            ? "bg-[#252834] text-[#5C8EFA] hover:bg-[#2f3342] border-[#35394b] font-bold"
-                            : "bg-[#111319] text-slate-300 hover:bg-[#222530]"
+                            ? "bg-accent text-foreground hover:bg-accent border-input font-semibold"
+                            : "bg-card text-slate-300 hover:bg-accent"
                         )}
                       >
                         {p}
@@ -1171,17 +1171,17 @@ function TasksPage() {
                       setCurrentPage(p);
                       setPageInput(String(p));
                     }}
-                    className="h-8 w-8 p-0 border-[#262936] bg-[#111319] text-slate-300 hover:bg-[#222530] cursor-pointer"
+                    className="h-8 w-8 p-0 border-border bg-card text-slate-300 hover:bg-accent cursor-pointer"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </Button>
                 </div>
 
                 {/* Go To Page Input matching screenshot */}
-                <div className="flex items-center gap-2 text-[#8a99ad]">
+                <div className="flex items-center gap-2 text-muted-foreground">
                   <span>Go to page</span>
                   <Input
-                    className="h-8 w-14 text-xs text-center bg-[#111319] border-[#262936] text-white font-mono"
+                    className="h-8 w-14 text-xs text-center bg-card border-border text-white font-mono"
                     value={pageInput}
                     onChange={(e) => setPageInput(e.target.value)}
                     onKeyDown={(e) => {
@@ -1214,16 +1214,16 @@ function TasksPage() {
 
       {/* Bulk action sticky floating bar */}
       {selectedTaskIds.size > 0 && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#0B1220] text-slate-100 border border-slate-700/80 shadow-2xl rounded-xl sm:rounded-full px-4 py-2.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row items-center gap-2 sm:gap-4 max-w-[92vw] w-max select-none animate-in fade-in slide-in-from-bottom-4 duration-300">
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-card text-slate-100 border border-slate-700/80 shadow-2xl rounded-xl sm:rounded-full px-4 py-2.5 sm:px-5 sm:py-3 flex flex-col sm:flex-row items-center gap-2 sm:gap-4 max-w-[92vw] w-max select-none animate-in fade-in slide-in-from-bottom-4 duration-300">
           <span className="text-xs font-medium shrink-0">
             {selectedTaskIds.size} {selectedTaskIds.size === 1 ? "task" : "tasks"} selected
           </span>
           <div className="flex flex-wrap items-center gap-1.5 border-t sm:border-t-0 sm:border-l border-slate-800 pt-2 sm:pt-0 sm:pl-4 w-full sm:w-auto justify-center">
             <Select onValueChange={handleBulkReassign}>
-              <SelectTrigger className="h-7 text-[10px] sm:text-xs px-2.5 rounded-full border border-slate-700 bg-[#070B14] w-28 sm:w-32 cursor-pointer shadow-none text-slate-200">
+              <SelectTrigger className="h-7 text-[10px] sm:text-xs px-2.5 rounded-full border border-slate-700 bg-card w-28 sm:w-32 cursor-pointer shadow-none text-slate-200">
                 <SelectValue placeholder="Reassign..." />
               </SelectTrigger>
-              <SelectContent className="bg-[#0B1220] border-slate-800 text-slate-200">
+              <SelectContent className="bg-card border-slate-800 text-slate-200">
                 <SelectItem value="unassigned">Unassigned</SelectItem>
                 {assignable(profiles).map((p) => (
                   <SelectItem key={p.id} value={p.id}>
@@ -1236,7 +1236,7 @@ function TasksPage() {
             <Button
               size="sm"
               variant="outline"
-              className="h-7 text-[10px] sm:text-xs px-2.5 rounded-full cursor-pointer hover:bg-slate-800 bg-[#070B14] border-slate-700 text-slate-200"
+              className="h-7 text-[10px] sm:text-xs px-2.5 rounded-full cursor-pointer hover:bg-slate-800 bg-card border-slate-700 text-slate-200"
               onClick={handleBulkUpdateProject}
             >
               Set Project
@@ -1245,7 +1245,7 @@ function TasksPage() {
             <Button
               size="sm"
               variant="outline"
-              className="h-7 text-[10px] sm:text-xs px-2.5 rounded-full cursor-pointer hover:bg-slate-800 bg-[#070B14] border-slate-700 text-slate-200 gap-1"
+              className="h-7 text-[10px] sm:text-xs px-2.5 rounded-full cursor-pointer hover:bg-slate-800 bg-card border-slate-700 text-slate-200 gap-1"
               onClick={handleBulkDuplicate}
               title="Duplicate selected tasks"
             >

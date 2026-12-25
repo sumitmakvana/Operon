@@ -108,7 +108,7 @@ function TaskSection({
 }: TaskSectionProps) {
   return (
     <section className="space-y-2">
-      <div className="flex items-center gap-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+      <div className="flex items-center gap-2 text-xs font-medium normal-case tracking-wide text-muted-foreground">
         <span className={tone}>{title}</span>
         <span className="text-muted-foreground/60">{items.length}</span>
       </div>
@@ -448,7 +448,7 @@ function MyDayPage() {
       {/* Header Bar */}
       <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-1">
         <div className="min-w-0">
-          <h1 className="truncate text-base sm:text-lg md:text-xl font-bold tracking-tight text-slate-100">{greeting}</h1>
+          <h1 className="truncate text-base sm:text-lg md:text-xl font-semibold tracking-tight text-slate-100">{greeting}</h1>
           <p className="text-[11px] text-slate-400 mt-0.5">
             {new Date().toLocaleDateString(undefined, {
               weekday: "long",
@@ -468,7 +468,7 @@ function MyDayPage() {
               className={cn(
                 "flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold transition-all cursor-pointer",
                 viewMode === "board"
-                  ? "bg-card text-foreground shadow-xs border border-border/60"
+                  ? "bg-card text-foreground shadow-none border border-border/60"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -480,7 +480,7 @@ function MyDayPage() {
               className={cn(
                 "flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold transition-all cursor-pointer",
                 viewMode === "list"
-                  ? "bg-card text-foreground shadow-xs border border-border/60"
+                  ? "bg-card text-foreground shadow-none border border-border/60"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -490,7 +490,7 @@ function MyDayPage() {
 
           <Button
             size="sm"
-            className="h-8 gap-1.5 font-medium shadow-sm text-xs"
+            className="h-8 gap-1.5 font-medium shadow-none text-xs"
             onClick={() => {
               setIsCreatingNew(true);
               setEditingTask(null);
@@ -516,58 +516,58 @@ function MyDayPage() {
 
       {/* Main Tabbed Navigation — Single divider line under tabs, compact ClickUp style */}
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-3">
-        <div className="border-b border-[#2b2c34]">
+        <div className="border-b border-border">
           <TabsList className="h-auto p-0 bg-transparent gap-0 rounded-none flex w-auto justify-start overflow-x-auto">
             <TabsTrigger
               value="priority"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-none text-xs font-medium text-slate-400 hover:text-slate-100 border-b-2 border-transparent data-[state=active]:border-[#7c6bff] data-[state=active]:text-slate-100 bg-transparent data-[state=active]:bg-transparent transition-all cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-slate-100 border border-border data-[state=active]:border-input data-[state=active]:bg-accent data-[state=active]:text-foreground bg-transparent transition-all cursor-pointer shrink-0"
             >
               <Flame className="h-3.5 w-3.5 text-rose-400" />
               <span>Priority Flow</span>
               {d && d.priorities.length > 0 && (
-                <span className="ml-0.5 text-[10px] font-mono font-bold bg-[#2b2c34] text-slate-300 rounded px-1 py-0 leading-4">
+                <span className="ml-0.5 text-[10px] font-mono font-semibold bg-accent text-slate-300 rounded px-1 py-0 leading-4">
                   {d.priorities.length}
                 </span>
               )}
             </TabsTrigger>
 
-            <div className="w-px h-3.5 bg-[#2b2c34] self-center mx-0.5 shrink-0" />
+            <div className="w-px h-3.5 bg-accent self-center mx-0.5 shrink-0" />
 
             <TabsTrigger
               value="tasks"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-none text-xs font-medium text-slate-400 hover:text-slate-100 border-b-2 border-transparent data-[state=active]:border-[#7c6bff] data-[state=active]:text-slate-100 bg-transparent data-[state=active]:bg-transparent transition-all cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-slate-100 border border-border data-[state=active]:border-input data-[state=active]:bg-accent data-[state=active]:text-foreground bg-transparent transition-all cursor-pointer shrink-0"
             >
               <ListChecks className="h-3.5 w-3.5 text-blue-400" />
               <span>Work Today</span>
-              <span className="ml-0.5 text-[10px] font-mono font-bold bg-[#2b2c34] text-slate-300 rounded px-1 py-0 leading-4">
+              <span className="ml-0.5 text-[10px] font-mono font-semibold bg-accent text-slate-300 rounded px-1 py-0 leading-4">
                 {activeWorkTodayCount}
               </span>
             </TabsTrigger>
 
-            <div className="w-px h-3.5 bg-[#2b2c34] self-center mx-0.5 shrink-0" />
+            <div className="w-px h-3.5 bg-accent self-center mx-0.5 shrink-0" />
 
             <TabsTrigger
               value="summary"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-none text-xs font-medium text-slate-400 hover:text-slate-100 border-b-2 border-transparent data-[state=active]:border-[#7c6bff] data-[state=active]:text-slate-100 bg-transparent data-[state=active]:bg-transparent transition-all cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-slate-100 border border-border data-[state=active]:border-input data-[state=active]:bg-accent data-[state=active]:text-foreground bg-transparent transition-all cursor-pointer shrink-0"
             >
               <TrendingUp className="h-3.5 w-3.5 text-amber-400" />
               <span>Progress & Recap</span>
             </TabsTrigger>
 
-            <div className="w-px h-3.5 bg-[#2b2c34] self-center mx-0.5 shrink-0" />
+            <div className="w-px h-3.5 bg-accent self-center mx-0.5 shrink-0" />
 
             <TabsTrigger
               value="risks"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-none text-xs font-medium text-slate-400 hover:text-slate-100 border-b-2 border-transparent data-[state=active]:border-[#7c6bff] data-[state=active]:text-slate-100 bg-transparent data-[state=active]:bg-transparent transition-all cursor-pointer shrink-0"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-medium text-slate-400 hover:text-slate-100 border border-border data-[state=active]:border-input data-[state=active]:bg-accent data-[state=active]:text-foreground bg-transparent transition-all cursor-pointer shrink-0"
             >
               <AlertTriangle className="h-3.5 w-3.5 text-destructive" />
               <span>Risks & Approvals</span>
               {d && totalRisks + d.approvals_pending.length > 0 && (
                 <span className={cn(
-                  "ml-0.5 text-[10px] font-mono font-bold rounded px-1 py-0 leading-4",
+                  "ml-0.5 text-[10px] font-mono font-semibold rounded px-1 py-0 leading-4",
                   d.risks.overdue.length > 0 || d.risks.high_severity.length > 0
                     ? "bg-destructive/20 text-destructive"
-                    : "bg-[#2b2c34] text-slate-300"
+                    : "bg-accent text-slate-300"
                 )}>
                   {totalRisks + d.approvals_pending.length}
                 </span>
@@ -592,7 +592,7 @@ function MyDayPage() {
               }}
             />
           ) : (
-            <Card className="border-border shadow-sm">
+            <Card className="border-border shadow-none">
               <CardHeader className="pb-2 flex flex-row items-center justify-between">
                 <CardTitle className="text-sm flex items-center gap-1.5">
                   <Flame className="h-4 w-4 text-priority-high" /> Today's priorities — suggested
@@ -643,7 +643,7 @@ function MyDayPage() {
 
           {/* Inline mini-risks card if there are overdue items */}
           {d && d.risks.overdue.length > 0 && (
-            <Card className="border-destructive/30 bg-destructive/5 shadow-sm">
+            <Card className="border-destructive/30 bg-destructive/5 shadow-none">
               <CardHeader className="pb-2">
                 <CardTitle className="text-xs font-semibold text-destructive flex items-center gap-1.5">
                   <AlertOctagon className="h-3.5 w-3.5" /> Overdue Tasks Requiring Immediate Action
@@ -745,7 +745,7 @@ function MyDayPage() {
           {d && (
             <>
               {/* Risks */}
-              <Card className="border-border shadow-sm">
+              <Card className="border-border shadow-none">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm flex items-center gap-1.5">
                     <AlertTriangle className="h-4 w-4 text-priority-high" /> Identified Risks
@@ -786,7 +786,7 @@ function MyDayPage() {
               </Card>
 
               {/* Approvals */}
-              <Card className="border-border shadow-sm">
+              <Card className="border-border shadow-none">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm flex items-center gap-1.5">
                     <ClipboardCheck className="h-4 w-4 text-primary" /> Pending approvals (
@@ -828,7 +828,7 @@ function MyDayPage() {
               </Card>
 
               {/* Carry-forward */}
-              <Card className="border-border shadow-sm">
+              <Card className="border-border shadow-none">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-sm flex items-center gap-1.5">
                     <RotateCcw className="h-4 w-4 text-primary" /> Carry-forward History
@@ -925,7 +925,7 @@ function MyDayPage() {
                 <CheckCircle2 className="h-4 w-4" />
               </div>
               <div>
-                <DialogTitle className="text-base font-bold text-foreground">
+                <DialogTitle className="text-base font-semibold text-foreground">
                   Work Completed Today ({completedToday.length})
                 </DialogTitle>
                 <DialogDescription className="text-xs text-muted-foreground mt-0.5">
@@ -1024,7 +1024,7 @@ function PriorityRow({
       <div className="flex flex-col items-center justify-center w-7 shrink-0">
         <div
           className={cn(
-            "h-7 w-7 grid place-items-center rounded-full text-xs font-bold",
+            "h-7 w-7 grid place-items-center rounded-full text-xs font-semibold",
             rank <= 3 ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
           )}
         >
@@ -1111,7 +1111,7 @@ function RiskGroup({
     <div>
       <div
         className={cn(
-          "text-[11px] uppercase tracking-wide font-semibold mb-1.5 flex items-center gap-1",
+          "text-[11px] normal-case tracking-wide font-semibold mb-1.5 flex items-center gap-1",
           toneCls,
         )}
       >
@@ -1156,7 +1156,7 @@ function CarrySection({
     <div>
       <div
         className={cn(
-          "text-[11px] uppercase tracking-wide font-semibold mb-1.5",
+          "text-[11px] normal-case tracking-wide font-semibold mb-1.5",
           accent ? "text-priority-high" : "text-muted-foreground",
         )}
       >
