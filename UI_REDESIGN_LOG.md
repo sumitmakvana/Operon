@@ -1,0 +1,51 @@
+# UI redesign log
+
+Branch `ui-redesign`, started from `operon-prod-v1`. Style and layout only. Not pushed, not deployed.
+
+## Pass rule for every phase
+`npm run build` succeeds, and no test fails that did not already fail before the redesign.
+
+## Phase 0 – safety
+- New branch created. Baseline: build passes; 1079 tests pass, 36 fail, 47 skipped, **before any change**.
+- Before screenshots are in `ui-screenshots/before/` (local only, not committed). They use made-up data; no server or database is contacted.
+
+Tests already failing before the redesign:
+
+```
+tests/components/MorningResumePromptModal.test.tsx :: MorningResumePromptModal Component renders morning resume prompt for paused task when user logs in
+tests/lib/service-worker.test.ts :: service worker request handling on activate, deletes the old cache (with its stale socket.io/server-function entries) and keeps the new one
+tests/lib/service-worker.test.ts :: service worker request handling uses a new cache name so the old polluted cache is dropped on activate
+tests/routes/authenticated-layout.test.tsx :: authenticated layout: role reads a search-only change (e.g. switching ?tab=) does not read roles again
+tests/routes/authenticated-layout.test.tsx :: authenticated layout: role reads navigating to a different path reuses the session-cached roles
+tests/routes/authenticated-layout.test.tsx :: authenticated layout: role reads one page load = one user_roles read, shared with the components rendered below it
+tests/routes/authenticated-layout.test.tsx :: authenticated layout: the gate still works a manager can open a manager-only page
+tests/routes/authenticated-layout.test.tsx :: authenticated layout: the gate still works a manager demoted (role cache invalidated) is stopped on the very next path
+tests/routes/authenticated-layout.test.tsx :: authenticated layout: the gate still works an ordinary page opens for a member
+tests/routes/session-traffic.test.tsx :: 30-minute session traffic prints and bounds user_roles / profiles requests
+tests/services/attachments.test.ts :: services/attachments download returns a signed URL
+tests/services/attachments.test.ts :: services/attachments remove deletes row and storage object
+tests/services/attachments.test.ts :: services/attachments upload cleans up storage on db insert failure
+tests/services/attachments.test.ts :: services/attachments upload writes to storage then inserts row
+tests/services/eod.test.ts :: services/eod upsert returns row
+tests/services/eod.test.ts :: services/eod upsert throws on error
+tests/services/exports.test.ts :: services/exports EXPORT_LABELS covers every kind
+tests/services/exports.test.ts :: services/exports audit insert failure does not throw
+tests/services/exports.test.ts :: services/exports runs blockers export
+tests/services/exports.test.ts :: services/exports runs carry_forward export
+tests/services/exports.test.ts :: services/exports runs daily_ops export
+tests/services/exports.test.ts :: services/exports runs sla_violations export
+tests/services/exports.test.ts :: services/exports runs task_audit export
+tests/services/exports.test.ts :: services/exports runs user_activity export
+tests/services/exports.test.ts :: services/exports runs workload export
+tests/services/exports.test.ts :: services/exports xls format produces xls extension
+tests/services/notif-prefs.test.ts :: services/notif-prefs save returns updated row
+tests/services/notif-prefs.test.ts :: services/notif-prefs save throws on error
+tests/services/operations.test.ts :: services/operations workSettings update throws on error
+tests/services/predictions.test.ts :: services/predictions tomorrow filters score 0 and sorts desc
+tests/services/predictions.test.ts :: services/predictions tomorrow throws on error
+tests/services/tasks.test.ts :: services/tasks setStatus -> non-Completed resets done
+tests/services/tasks.test.ts :: services/tasks setStatus leaving Blocked clears blocked_at
+tests/services/tasks.test.ts :: services/tasks transfer updates assignee + sends notification
+tests/services/workload.test.ts :: services/workload.snapshotToday throws on db error
+tests/services/workload.test.ts :: services/workload.snapshotToday upserts rows
+```
