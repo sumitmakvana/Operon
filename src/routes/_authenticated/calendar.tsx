@@ -25,14 +25,11 @@ import { getLocalHoliday, fetchIndianHolidays, toLocalISO, getHolidayDateStr, ge
 import { statusColor, leaveColor, leaveDot, priorityDot } from "@/lib/colors";
 import { toast } from "sonner";
 import {
-  CalendarSidebar,
   LayerToggles,
   MonthGrid,
   WeekView,
   DayView,
   ListView,
-  MiniCalendar,
-  TodayPanel,
   layerOf,
   type CalEvent,
   type CalLayer,
@@ -451,15 +448,13 @@ function CalendarPage() {
   return (
     <div className="pb-24 lg:pb-0 overflow-x-hidden">
       {/* Desktop: all columns share one viewport-high row and scroll internally */}
-      <div className="grid gap-4 lg:gap-0 lg:h-[calc(100dvh-93px)] lg:min-h-[520px] lg:grid-cols-[minmax(0,1fr)_230px] xl:grid-cols-[160px_minmax(0,1fr)_230px]">
-        <CalendarSidebar active="calendar" onNav={handleSidebarNav} layers={layerVisible} onToggleLayer={handleToggleLayer} />
-
+      <div className="flex flex-col lg:h-[calc(100dvh-93px)] lg:min-h-[520px]">
         {/* Main calendar */}
-        <section className="flex min-h-0 min-w-0 flex-col gap-3 p-2.5 sm:p-3 lg:h-full lg:border-r lg:border-border">
+        <section className="flex min-h-0 min-w-0 flex-1 flex-col">
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+          <div className="flex flex-wrap items-center gap-2 px-3 py-3 md:px-4">
             <div className="flex items-center gap-1.5">
-              <Button variant="outline" size="icon" className="h-8 w-8 cursor-pointer" onClick={() => shift(-1)}>
+              <Button variant="outline" size="icon" className="h-8 w-8 cursor-pointer rounded-full border-border bg-transparent" onClick={() => shift(-1)}>
                 <ChevronLeft className="h-4 w-4" />
               </Button>
               {view === "month" || view === "list" ? (
@@ -600,24 +595,24 @@ function CalendarPage() {
               ) : (
                 <span className="px-2 text-base font-semibold text-foreground whitespace-nowrap">{viewTitle}</span>
               )}
-              <Button variant="outline" size="icon" className="h-8 w-8 cursor-pointer" onClick={() => shift(1)}>
+              <Button variant="outline" size="icon" className="h-8 w-8 cursor-pointer rounded-full border-border bg-transparent" onClick={() => shift(1)}>
                 <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
 
-            <Button variant="outline" size="sm" onClick={handleToday} className="h-8 text-xs">
+            <Button variant="outline" size="sm" onClick={handleToday} className="h-8 rounded-full border-border bg-transparent text-xs text-muted-foreground">
               Today
             </Button>
 
-            <div className="flex items-center rounded-lg border border-border bg-background/60 p-0.5">
+            <div className="flex items-center gap-0.5">
               {(["month", "week", "day", "list"] as const).map((v) => (
                 <button
                   key={v}
                   type="button"
                   onClick={() => setView(v)}
                   className={cn(
-                    "h-8 rounded-md px-2.5 text-xs font-medium capitalize transition-colors sm:px-3",
-                    view === v ? "bg-primary text-primary-foreground shadow-none" : "text-muted-foreground hover:text-foreground"
+                    "h-8 rounded-full px-3 text-xs font-medium capitalize transition-colors",
+                    view === v ? "bg-raised text-foreground" : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {v}
@@ -632,15 +627,17 @@ function CalendarPage() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search in calendar..."
-                  className="h-8 w-full rounded-lg border border-border bg-background/60 pl-8 pr-2 text-xs text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary/60"
+                  className="h-8 w-full rounded-full border border-border bg-transparent pl-8 pr-2 text-xs text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary/60"
                 />
               </div>
               <Button
                 variant="outline"
                 size="icon"
                 onClick={() => setFilterOpen((o) => !o)}
-                className={cn("h-8 w-8 shrink-0 xl:hidden", filterOpen && "border-primary/50 bg-primary/10 text-primary")}
-                title="Filters"
+                className={cn("h-8 w-8 shrink-0 rounded-full border-border bg-transparent", filterOpen && "bg-raised")}
+                title="Filters and calendars"
+                aria-label="Filters and calendars"
+                aria-expanded={filterOpen}
               >
                 <Filter className="h-4 w-4" />
               </Button>
@@ -649,7 +646,7 @@ function CalendarPage() {
 
           {/* Filter panel */}
           {(
-            <div className={cn("space-y-3 rounded-xl border border-border bg-muted/20 p-2.5", !filterOpen && "hidden")}>
+            <div className={cn("mx-3 mb-3 space-y-3 rounded-lg border border-border bg-card p-2.5 md:mx-4", !filterOpen && "hidden")}>
               <div className="flex flex-wrap items-center gap-2">
                 <Select value={status} onValueChange={setStatus}>
                   <SelectTrigger className="h-8 w-[calc(50%-0.25rem)] text-xs bg-background sm:w-32"><SelectValue placeholder="Status" /></SelectTrigger>
@@ -696,15 +693,22 @@ function CalendarPage() {
                   size="sm"
                   variant="outline"
                   onClick={() => setHolidaysSheetOpen(true)}
-                  className="h-8 text-xs gap-1.5 border-primary/30 text-primary hover:bg-primary/10 font-medium sm:ml-auto xl:hidden"
+                  className="h-8 text-xs gap-1.5 border-primary/30 text-primary hover:bg-primary/10 font-medium sm:ml-auto"
                 >
                   <Building2 className="w-3.5 h-3.5" />
                   Office Holidays ({customHolidays.length})
                 </Button>
               </div>
               {/* Calendar layers (mobile / tablet; desktop uses the sidebar) */}
-              <div className="border-t border-border pt-3 xl:hidden">
+              <div className="flex flex-wrap items-start justify-between gap-3 border-t border-border pt-3">
                 <LayerToggles layers={layerVisible} onToggle={handleToggleLayer} />
+                <div className="flex flex-wrap gap-1.5">
+                  {([["team", "Team Calendar"], ["leaves", "Leaves"], ["leaveReport", "Leave Report"]] as const).map(([key, label]) => (
+                    <Button key={key} size="sm" variant="outline" onClick={() => handleSidebarNav(key)} className="h-8 rounded-full border-border bg-transparent text-xs">
+                      {label}
+                    </Button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
@@ -720,21 +724,6 @@ function CalendarPage() {
           </div>
         </section>
 
-        {/* Right panel */}
-        <div className="grid min-w-0 gap-3 px-3 md:grid-cols-3 lg:h-full lg:grid-cols-1 lg:content-start lg:overflow-y-auto lg:p-3">
-          <MiniCalendar
-            cells={calendarCells}
-            title={`${MONTHS[month]} ${year}`}
-            eventsFor={eventsFor}
-            onPrev={() => setCurrentDate(new Date(year, month - 1, 1))}
-            onNext={() => setCurrentDate(new Date(year, month + 1, 1))}
-            onPick={(d) => {
-              setCurrentDate(d);
-              handleDayClick(d);
-            }}
-          />
-          <TodayPanel date={new Date()} events={eventsFor(new Date())} onOpen={() => handleDayClick(new Date())} onEventClick={handleEventClick} />
-        </div>
       </div>
 
       <TaskDetailModal

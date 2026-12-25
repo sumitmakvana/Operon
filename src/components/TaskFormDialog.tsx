@@ -884,19 +884,19 @@ export function TaskFormDialog({
       <DialogContent
         overlayClassName="z-[70]"
         className={cn(
-          "flex flex-col p-0 overflow-hidden transition-all duration-200 shadow-2xl bg-background text-foreground border border-border z-[75]",
+          "flex flex-col gap-0 p-0 overflow-hidden transition-all duration-200 shadow-2xl bg-popover text-foreground border border-input z-[75]",
           isExpanded
-            ? "w-[98vw] h-[95vh] max-h-[95vh] sm:max-w-[98vw] rounded-xl"
+            ? "w-[98vw] h-[95vh] max-h-[95vh] sm:max-w-[98vw] rounded-2xl"
             : creationMode === "grid" && !form.id
-            ? "w-[96vw] max-h-[90vh] sm:max-w-7xl rounded-xl"
+            ? "w-[96vw] max-h-[90vh] sm:max-w-7xl rounded-2xl"
             : form.id
-            ? "w-[90vw] max-h-[85vh] sm:max-w-4xl lg:max-w-5xl rounded-xl"
-            : "w-[90vw] max-h-[85vh] sm:max-w-2xl rounded-xl"
+            ? "w-[90vw] max-h-[85vh] sm:max-w-4xl lg:max-w-5xl rounded-2xl"
+            : "w-[90vw] max-h-[85vh] sm:max-w-3xl rounded-2xl"
         )}
         onPointerDownOutside={(e) => e.preventDefault()}
       >
         {/* Top Header Action Bar (Fixed at Top) */}
-        <DialogHeader className="shrink-0 p-4 border-b border-border bg-card">
+        <DialogHeader className="shrink-0 px-4 pt-3 pb-1">
           <div className="flex items-center justify-between gap-3 flex-wrap">
             <div className="flex items-center gap-2 flex-wrap">
               {/* Quick Toggle Completion Status Button */}
@@ -905,10 +905,10 @@ export function TaskFormDialog({
                 variant="outline"
                 size="sm"
                 className={cn(
-                  "h-8 gap-1.5 text-xs font-semibold rounded-lg transition-all",
+                  "h-8 gap-1.5 text-xs font-medium rounded-full transition-colors",
                   form.status === "Completed"
                     ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30"
-                    : "bg-secondary text-foreground border-border hover:bg-muted"
+                    : "bg-transparent text-muted-foreground border-border hover:bg-accent"
                 )}
                 onClick={toggleMarkCompleted}
               >
@@ -922,17 +922,17 @@ export function TaskFormDialog({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-8 gap-1.5 text-xs font-semibold rounded-lg bg-secondary text-foreground border-border hover:bg-muted"
+                  className="h-8 gap-1.5 text-xs font-medium rounded-full bg-transparent text-muted-foreground border-border hover:bg-accent"
                   onClick={handleDuplicateSelf}
                   title="Clone this task into a new draft"
                 >
-                  <Copy className="w-3.5 h-3.5 text-primary" />
+                  <Copy className="w-3.5 h-3.5" />
                   <span>Duplicate</span>
                 </Button>
               )}
 
               {/* Task Code Badge */}
-              <Badge variant="outline" className="bg-secondary text-primary border-primary/30 font-mono text-xs px-2.5 py-1">
+              <Badge variant="outline" className="border-0 bg-transparent px-1 py-1 text-xs font-normal text-muted-foreground">
                 {form.task_code || (form.id ? "TASK" : "NEW TASK")}
               </Badge>
             </div>
@@ -940,13 +940,13 @@ export function TaskFormDialog({
             {/* Right Header Controls (Expand, Mode Switcher) */}
             <div className="flex items-center gap-1 pr-8 sm:pr-9">
               {!form.id && (
-                <div className="flex items-center gap-1 bg-secondary border border-border p-1 rounded-lg text-xs font-medium mr-2">
+                <div className="mr-2 flex items-center gap-1 text-xs font-medium">
                   <button
                     type="button"
                     className={cn(
-                      "py-1 px-2.5 rounded-md transition-all flex items-center gap-1.5 text-xs",
+                      "h-8 rounded-full px-3 transition-colors flex items-center gap-1.5 text-xs",
                       creationMode === "single"
-                        ? "bg-primary text-primary-foreground font-semibold shadow"
+                        ? "bg-accent text-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                     onClick={() => setCreationMode("single")}
@@ -957,9 +957,9 @@ export function TaskFormDialog({
                   <button
                     type="button"
                     className={cn(
-                      "py-1 px-2.5 rounded-md transition-all flex items-center gap-1.5 text-xs",
+                      "h-8 rounded-full px-3 transition-colors flex items-center gap-1.5 text-xs",
                       creationMode === "bulk_same"
-                        ? "bg-primary text-primary-foreground font-semibold shadow"
+                        ? "bg-accent text-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                     onClick={() => setCreationMode("bulk_same")}
@@ -970,9 +970,9 @@ export function TaskFormDialog({
                   <button
                     type="button"
                     className={cn(
-                      "py-1 px-2.5 rounded-md transition-all flex items-center gap-1.5 text-xs",
+                      "h-8 rounded-full px-3 transition-colors flex items-center gap-1.5 text-xs",
                       creationMode === "grid"
-                        ? "bg-primary text-primary-foreground font-semibold shadow"
+                        ? "bg-accent text-foreground"
                         : "text-muted-foreground hover:text-foreground"
                     )}
                     onClick={() => setCreationMode("grid")}
@@ -997,7 +997,7 @@ export function TaskFormDialog({
         </DialogHeader>
 
         {/* Scrollable Dialog Body (Flex-1 overflow-y-auto) */}
-        <div className="flex-1 overflow-y-auto p-4 md:p-5">
+        <div className="flex-1 overflow-y-auto px-4 pb-4 pt-2 md:px-5">
           {/* MODE 3: MULTI-TASK GRID VIEW */}
           {!form.id && creationMode === "grid" ? (
             <div className="space-y-3">
@@ -1314,25 +1314,138 @@ export function TaskFormDialog({
               <div className={cn(form.id ? "lg:col-span-7" : "col-span-12", "space-y-4")}>
                 {/* Task Title Input Section */}
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold text-muted-foreground normal-case">
-                      Task Title <span className="text-destructive">*</span>
-                    </span>
-                    <span className="text-[11px] text-muted-foreground/70">Fill up all information</span>
-                  </div>
                   <Input
-                    className="text-base font-semibold bg-card border-border focus:border-primary focus:ring-1 focus:ring-primary/30 text-foreground placeholder:text-muted-foreground/50 py-2.5 px-3 rounded-xl"
-                    placeholder="Task title (e.g. Filllo Web Design)..."
+                    className="h-10 rounded-none border-0 bg-transparent px-0 text-lg md:text-lg font-medium text-foreground shadow-none placeholder:text-muted-foreground/60 focus-visible:ring-0"
+                    placeholder="Task title"
+                    aria-label="Task title (required)"
+                    aria-required="true"
                     value={form.task_name ?? ""}
                     onChange={(e) => setForm({ ...form, task_name: e.target.value })}
                     autoFocus
                   />
                 </div>
 
+                {/* Remarks / Description with Image Attachments & Screenshot Paste Support */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-end">
+                    <Label className="sr-only">
+                      <span>Remarks / Description</span>
+                    </Label>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="order-last h-7 gap-1 rounded-full border-border bg-transparent px-2.5 text-xs text-muted-foreground hover:bg-accent hover:text-foreground"
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      <span>Attach Image / Screenshot</span>
+                    </Button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      multiple
+                      accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,text/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        addPendingFiles(e.target.files);
+                        if (e.target) e.target.value = "";
+                      }}
+                    />
+                  </div>
+
+                  <Textarea
+                    className="resize-none border-0 bg-transparent px-0 text-sm text-foreground shadow-none placeholder:text-muted-foreground/60 focus-visible:ring-0"
+                    aria-label="Remarks / description"
+                    value={form.remarks ?? ""}
+                    onChange={(e) => setForm({ ...form, remarks: e.target.value })}
+                    onPaste={handleRemarksPaste}
+                    rows={3}
+                    placeholder="Add description... (Ctrl+V pastes screenshots)"
+                  />
+
+                  {/* Pending Attachment Previews */}
+                  {pendingFiles.length > 0 && (
+                    <div className="pt-1.5 space-y-1.5 border-t border-border/60">
+                      <div className="text-[11px] font-semibold text-foreground flex items-center justify-between">
+                        <span className="flex items-center gap-1">
+                          <Paperclip className="h-3 w-3 text-primary" /> Attached Media ({pendingFiles.length})
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">Will be saved with task</span>
+                      </div>
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        {pendingFiles.map((item) => {
+                          const isImage = item.file.type.startsWith("image/");
+                          return (
+                            <div
+                              key={item.id}
+                              className="relative group bg-secondary/60 border border-border rounded-lg p-1.5 flex items-center gap-2 overflow-hidden shadow-none"
+                            >
+                              {isImage ? (
+                                <img
+                                  src={item.previewUrl}
+                                  alt={item.file.name}
+                                  className="h-10 w-10 object-cover rounded-md border border-border shrink-0 bg-background"
+                                />
+                              ) : (
+                                <div className="h-10 w-10 rounded-md bg-secondary flex items-center justify-center shrink-0 border border-border">
+                                  <FileText className="h-5 w-5 text-primary" />
+                                </div>
+                              )}
+                              <div className="min-w-0 flex-1 space-y-0.5">
+                                <p className="text-[11px] font-medium text-foreground truncate" title={item.file.name}>
+                                  {item.file.name}
+                                </p>
+                                <p className="text-[9px] text-muted-foreground font-mono">
+                                  {(item.file.size / 1024).toFixed(1)} KB
+                                </p>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={() => removePendingFile(item.id)}
+                                className="p-1 rounded-full bg-destructive/90 text-white hover:bg-destructive transition-colors shrink-0 shadow-none"
+                                title="Remove attachment"
+                              >
+                                <X className="h-3 w-3" />
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Existing Attachments Previews */}
+                  {form.id && existingAttachments.length > 0 && (
+                    <div className="pt-1.5 space-y-1.5 border-t border-border/60">
+                      <div className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
+                        <Paperclip className="h-3 w-3 text-primary" /> Saved Attachments ({existingAttachments.length})
+                      </div>
+                      <div className="flex flex-wrap gap-1.5">
+                        {existingAttachments.map((att) => (
+                          <Badge key={att.id} variant="outline" className="text-[10px] gap-1 py-0.5 bg-background border-border text-foreground font-medium">
+                            <ImageIcon className="h-3 w-3 text-primary" />
+                            <span className="truncate max-w-[120px]">{att.file_name}</span>
+                          </Badge>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Custom Dynamic Fields */}
+                <DynamicFieldsForm
+                  defs={fieldDefs}
+                  values={(form.custom_fields ?? {}) as Record<string, unknown>}
+                  onChange={(next) => setForm({ ...form, custom_fields: next })}
+                  workItemId={form.id ?? null}
+                />
+
                 {/* Assignees Section */}
-                <div className="space-y-1 bg-card border border-border p-3 rounded-xl">
+                <div className="space-y-1 border-t border-border pt-3">
                   <Label className="text-xs font-medium text-foreground flex items-center justify-between">
-                    <span className="flex items-center gap-1.5"><Users className="w-3.5 h-3.5 text-primary" /> Assignees</span>
+                    <span className="flex items-center gap-1.5"><Users className="w-3.5 h-3.5 text-muted-foreground" /> Assignees</span>
                     {!initial && creationMode === "bulk_same" && (
                       <span className="text-[10px] text-primary font-semibold">(Multi-Select)</span>
                     )}
@@ -1431,7 +1544,7 @@ export function TaskFormDialog({
                 </div>
 
                 {/* Fields Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className={cn("grid grid-cols-1 gap-2.5 sm:grid-cols-2", !form.id && "lg:grid-cols-3")}>
                   {/* Work Item Type */}
                   <div>
                     <Label className="text-xs text-muted-foreground">Work item type</Label>
@@ -1737,9 +1850,9 @@ export function TaskFormDialog({
 
                 {/* Time Tracking Progress Bar */}
                 {form.planned_hours || form.status === "Completed" ? (
-                  <div className="space-y-1.5 bg-card border border-border p-3 rounded-xl">
+                  <div className="space-y-1.5 border-t border-border pt-3">
                     <div className="flex items-center justify-between text-xs text-foreground">
-                      <span className="font-semibold flex items-center gap-1.5"><Clock className="w-3.5 h-3.5 text-primary" /> Time Tracking</span>
+                      <span className="font-semibold flex items-center gap-1.5"><Clock className="w-3.5 h-3.5 text-muted-foreground" /> Time Tracking</span>
                       <span className="text-[11px] text-muted-foreground font-mono">
                         {form.actual_hours || 0}h logged / {form.planned_hours || 0}h planned
                       </span>
@@ -1761,7 +1874,7 @@ export function TaskFormDialog({
                     )}
                     <div className="h-2.5 w-full bg-secondary rounded-full overflow-hidden flex border border-border">
                       <div
-                        className="bg-gradient-to-r from-primary to-emerald-500 h-full rounded-full transition-all duration-300"
+                        className="bg-muted-foreground h-full rounded-full transition-all duration-300"
                         style={{ width: `${form.planned_hours ? Math.min(100, Math.round(((form.actual_hours || 0) / form.planned_hours) * 100)) : 100}%` }}
                       />
                     </div>
@@ -1772,121 +1885,6 @@ export function TaskFormDialog({
                   </div>
                 ) : null}
 
-                {/* Remarks / Description with Image Attachments & Screenshot Paste Support */}
-                <div className="space-y-2 bg-card border border-border p-3.5 rounded-xl">
-                  <div className="flex items-center justify-between">
-                    <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                      <span>Remarks / Description</span>
-                    </Label>
-
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="h-7 text-[11px] gap-1 px-2.5 bg-background border-border text-primary hover:bg-primary/10 hover:text-primary transition-colors font-medium rounded-lg"
-                    >
-                      <ImageIcon className="h-3.5 w-3.5 text-primary" />
-                      <span>Attach Image / Screenshot</span>
-                    </Button>
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      multiple
-                      accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.csv,text/*"
-                      className="hidden"
-                      onChange={(e) => {
-                        addPendingFiles(e.target.files);
-                        if (e.target) e.target.value = "";
-                      }}
-                    />
-                  </div>
-
-                  <Textarea
-                    className="bg-background border-border text-xs text-foreground rounded-xl placeholder:text-muted-foreground/50 focus:border-primary"
-                    value={form.remarks ?? ""}
-                    onChange={(e) => setForm({ ...form, remarks: e.target.value })}
-                    onPaste={handleRemarksPaste}
-                    rows={3}
-                    placeholder="Task details, instructions, or notes... (Tip: Press Ctrl+V to paste screenshots directly!)"
-                  />
-
-                  {/* Pending Attachment Previews */}
-                  {pendingFiles.length > 0 && (
-                    <div className="pt-1.5 space-y-1.5 border-t border-border/60">
-                      <div className="text-[11px] font-semibold text-foreground flex items-center justify-between">
-                        <span className="flex items-center gap-1">
-                          <Paperclip className="h-3 w-3 text-primary" /> Attached Media ({pendingFiles.length})
-                        </span>
-                        <span className="text-[10px] text-muted-foreground">Will be saved with task</span>
-                      </div>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        {pendingFiles.map((item) => {
-                          const isImage = item.file.type.startsWith("image/");
-                          return (
-                            <div
-                              key={item.id}
-                              className="relative group bg-secondary/60 border border-border rounded-lg p-1.5 flex items-center gap-2 overflow-hidden shadow-none"
-                            >
-                              {isImage ? (
-                                <img
-                                  src={item.previewUrl}
-                                  alt={item.file.name}
-                                  className="h-10 w-10 object-cover rounded-md border border-border shrink-0 bg-background"
-                                />
-                              ) : (
-                                <div className="h-10 w-10 rounded-md bg-secondary flex items-center justify-center shrink-0 border border-border">
-                                  <FileText className="h-5 w-5 text-primary" />
-                                </div>
-                              )}
-                              <div className="min-w-0 flex-1 space-y-0.5">
-                                <p className="text-[11px] font-medium text-foreground truncate" title={item.file.name}>
-                                  {item.file.name}
-                                </p>
-                                <p className="text-[9px] text-muted-foreground font-mono">
-                                  {(item.file.size / 1024).toFixed(1)} KB
-                                </p>
-                              </div>
-                              <button
-                                type="button"
-                                onClick={() => removePendingFile(item.id)}
-                                className="p-1 rounded-full bg-destructive/90 text-white hover:bg-destructive transition-colors shrink-0 shadow-none"
-                                title="Remove attachment"
-                              >
-                                <X className="h-3 w-3" />
-                              </button>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Existing Attachments Previews */}
-                  {form.id && existingAttachments.length > 0 && (
-                    <div className="pt-1.5 space-y-1.5 border-t border-border/60">
-                      <div className="text-[11px] font-semibold text-muted-foreground flex items-center gap-1">
-                        <Paperclip className="h-3 w-3 text-primary" /> Saved Attachments ({existingAttachments.length})
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {existingAttachments.map((att) => (
-                          <Badge key={att.id} variant="outline" className="text-[10px] gap-1 py-0.5 bg-background border-border text-foreground font-medium">
-                            <ImageIcon className="h-3 w-3 text-primary" />
-                            <span className="truncate max-w-[120px]">{att.file_name}</span>
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                {/* Custom Dynamic Fields */}
-                <DynamicFieldsForm
-                  defs={fieldDefs}
-                  values={(form.custom_fields ?? {}) as Record<string, unknown>}
-                  onChange={(next) => setForm({ ...form, custom_fields: next })}
-                  workItemId={form.id ?? null}
-                />
               </div>
 
               {/* RIGHT COLUMN: INTERACTIVE TABS PANEL (ONLY SHOWN WHEN EDITING AN EXISTING TASK) */}
@@ -1949,11 +1947,11 @@ export function TaskFormDialog({
         </div>
 
         {/* Dialog Footer Actions (Fixed at Bottom, Always Visible) */}
-        <DialogFooter className="shrink-0 p-4 border-t border-border bg-card flex items-center justify-end gap-2">
+        <DialogFooter className="shrink-0 px-4 py-3 border-t border-border flex items-center justify-end gap-2">
           <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={saving} className="text-muted-foreground hover:text-foreground">
             Cancel
           </Button>
-          <Button onClick={handleSave} disabled={saving} className="gap-1.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold shadow-none px-5">
+          <Button onClick={handleSave} disabled={saving} className="gap-1.5 rounded-full bg-primary px-4 font-medium text-primary-foreground shadow-none hover:bg-primary/90">
             {saving && <Loader2 className="w-4 h-4 animate-spin" />}
             <span>
               {form.id

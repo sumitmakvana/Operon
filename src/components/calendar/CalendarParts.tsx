@@ -34,13 +34,13 @@ export interface CalEvent {
 }
 
 export const KIND_META: Record<EventKind, { chip: string; dot: string; name: string }> = {
-  my: { chip: "bg-blue-500/15 text-blue-200 border-blue-500/30", dot: "bg-blue-500", name: "My Task" },
-  team: { chip: "bg-purple-500/15 text-purple-200 border-purple-500/30", dot: "bg-purple-500", name: "Team Task" },
-  leave: { chip: "bg-emerald-500/15 text-emerald-200 border-emerald-500/30", dot: "bg-emerald-500", name: "Leave" },
-  wfh: { chip: "bg-cyan-500/15 text-cyan-200 border-cyan-500/30", dot: "bg-cyan-500", name: "WFH" },
-  tentative: { chip: "bg-orange-500/10 text-orange-200 border-orange-500/40 border-dashed", dot: "bg-orange-500", name: "Tentative Leave" },
-  office: { chip: "bg-rose-500/15 text-rose-200 border-rose-500/30", dot: "bg-rose-500", name: "Office Closed" },
-  public: { chip: "bg-amber-500/15 text-amber-200 border-amber-500/30", dot: "bg-amber-500", name: "Public Holiday" },
+  my: { chip: "bg-raised text-foreground border-border", dot: "bg-blue-500", name: "My Task" },
+  team: { chip: "bg-raised text-foreground border-border", dot: "bg-purple-500", name: "Team Task" },
+  leave: { chip: "bg-raised text-foreground border-border", dot: "bg-emerald-500", name: "Leave" },
+  wfh: { chip: "bg-raised text-foreground border-border", dot: "bg-cyan-500", name: "WFH" },
+  tentative: { chip: "bg-raised text-muted-foreground border-border border-dashed", dot: "bg-orange-500", name: "Tentative Leave" },
+  office: { chip: "bg-raised text-foreground border-border", dot: "bg-rose-500", name: "Office Closed" },
+  public: { chip: "bg-raised text-foreground border-border", dot: "bg-amber-500", name: "Public Holiday" },
 };
 
 export const LAYER_META: Array<{ key: CalLayer; label: string; dot: string }> = [
@@ -76,13 +76,13 @@ export function EventChip({
       title={event.tag ? `${event.label} · ${event.tag}` : event.label}
       className={cn(
         "flex min-w-0 items-center gap-x-1.5 gap-y-0.5 rounded-md border px-1.5 font-medium",
-        uniform ? "h-8 w-full flex-nowrap py-0 text-[10px] leading-[1.15]" : "flex-wrap py-1 text-[11px] leading-snug",
+        uniform ? "h-6 w-full flex-nowrap py-0 text-xs" : "flex-wrap py-1 text-[11px] leading-snug",
         onClick && "cursor-pointer transition-colors hover:brightness-125",
         KIND_META[event.kind].chip
       )}
     >
       {event.emoji && <span className="shrink-0">{event.emoji}</span>}
-      <span className={cn("min-w-0", uniform ? "line-clamp-2 break-words" : full ? "break-words" : isTask ? "line-clamp-2 break-words" : "truncate")}>
+      <span className={cn("min-w-0", uniform ? "truncate" : full ? "break-words" : isTask ? "line-clamp-2 break-words" : "truncate")}>
         {event.label}
       </span>
       {event.tag && (
@@ -193,10 +193,10 @@ export function MonthGrid({
 }) {
   const todayStr = toLocalISO(new Date());
   return (
-    <div className="overflow-hidden rounded-lg border border-border">
-      <div className="grid grid-cols-7 border-b border-border bg-muted text-center text-[11px] font-semibold normal-case text-muted-foreground">
-        {WEEKDAYS.map((d, i) => (
-          <div key={d} className={cn("py-2", i === 0 && "text-rose-400")}>
+    <div className="overflow-hidden border-b border-border">
+      <div className="grid grid-cols-7 border-y border-border text-xs text-muted-foreground">
+        {WEEKDAYS.map((d) => (
+          <div key={d} className="px-2 py-2">
             <span className="hidden sm:inline">{d}</span>
             <span className="sm:hidden">{d[0]}</span>
           </div>
@@ -212,45 +212,37 @@ export function MonthGrid({
           const tentative = events.filter((e) => e.kind === "tentative").length;
           const shown = events.slice(0, MAX_CHIPS);
           const more = events.length - shown.length;
-          const hasOffice = events.some((e) => e.kind === "office");
-          return (
+                    return (
             <div
               key={idx}
               onClick={() => onDayClick(date)}
               className={cn(
-                "min-h-[64px] min-w-0 cursor-pointer overflow-hidden p-1 transition-colors hover:bg-accent/60 sm:min-h-[132px] sm:p-1.5",
-                !isCurrentMonth && "bg-muted/60 opacity-60",
-                hasOffice && "bg-rose-500/5",
-                isToday && "bg-primary/10 ring-1 ring-inset ring-primary/70 hover:bg-primary/15"
+                "min-h-[64px] min-w-0 cursor-pointer overflow-hidden p-1 transition-colors hover:bg-card sm:min-h-[128px] sm:p-2",
+                !isCurrentMonth && "opacity-40"
               )}
             >
               <div className="mb-1 flex items-center justify-between gap-1">
                 <span
                   className={cn(
                     "flex h-5 min-w-5 items-center justify-center rounded-full px-1 text-[11px] font-semibold sm:h-6 sm:min-w-6 sm:text-xs",
-                    isToday ? "bg-primary text-primary-foreground" : idx % 7 === 0 ? "text-rose-400" : "text-foreground"
+                    isToday ? "bg-primary text-primary-foreground" : "text-muted-foreground"
                   )}
                 >
                   {date.getDate()}
                 </span>
                 <span className="hidden items-center gap-1 sm:flex">
-                  {(date.getDay() === 0 || date.getDay() === 6) && (
-                    <span className="text-[9px] font-medium text-muted-foreground">
-                      {date.getDay() === 0 ? "Sunday" : "Saturday"}
-                    </span>
-                  )}
                   {leave > 0 && (
-                    <span className="rounded-full bg-emerald-500/15 px-1.5 text-[9px] font-semibold text-emerald-300">
+                    <span className="text-[11px] text-muted-foreground">
                       {leave} leave
                     </span>
                   )}
                   {wfh > 0 && (
-                    <span className="rounded-full bg-cyan-500/15 px-1.5 text-[9px] font-semibold text-cyan-300">
+                    <span className="text-[11px] text-muted-foreground">
                       {wfh} WFH
                     </span>
                   )}
                   {tentative > 0 && (
-                    <span className="rounded-full border border-dashed border-orange-500/40 px-1.5 text-[9px] font-semibold text-orange-300">
+                    <span className="text-[11px] text-muted-foreground">
                       {tentative} tentative
                     </span>
                   )}
@@ -270,7 +262,7 @@ export function MonthGrid({
                     }}
                   />
                 ))}
-                {more > 0 && <div className="h-4 truncate pl-1 text-[10px] font-semibold leading-4 text-primary">+{more} more</div>}
+                {more > 0 && <div className="h-4 truncate pl-1 text-[10px] font-semibold leading-4 text-muted-foreground">+{more} more</div>}
               </div>
 
               {/* Mobile dots */}

@@ -118,3 +118,19 @@ Phases 0 to 7 changed colours and components but kept most page layouts. This pa
 Checks: 1079 tests pass and 36 fail (the same 36 as before the redesign), and the production build passes. Pages were checked with made-up data, so please try them with your real data.
 
 Not changed: the Tasks filter panel and the Calendar side menu (the preview has neither, but both do real work), and task and date grouping.
+
+## Screenshot pass (26 December 2026)
+
+Pages reworked to match screenshots of the preview.
+
+- **Colours:** app `#0A0A0B`, sidebar and cards `#111113`, borders `#222226`.
+- **Tasks:** board view by default with a list toggle (remembered per browser); pills All / My Tasks / Team; the filter panel opens from a Filters button. Board and My Day cards show code, avatar, title, priority and due date.
+- **Board columns:** In Progress, In Review, To Do, Blocked / On Hold, Completed. On Hold shares a column with Blocked, as before. The board shows the current page of results; bulk selection is in list view.
+- **Team Capacity:** collapsible project sections of member cards. The section percentage is the average daily load (8h base) of the members shown.
+- **Team Leaves:** strip of On Leave Today, Pending Requests, Approved This Month, Upcoming Holidays; flat table. Apply date and Request To are in the Member cell tooltip, reason under Type.
+- **Calendar:** flat full-width grid with neutral chips. Calendar layers, Team Calendar, Leaves and Leave Report are behind the filter button; the mini month and Today list are removed. Weeks still start on Sunday.
+- **Add Task:** composer layout (title, description, then fields). Same fields and behaviour.
+- **Bottom bar:** Notepad, Feedback and Accessibility together on the right.
+- **Exports & Reports:** pill tabs and quieter buttons.
+
+No Active or All Projects pills on Tasks: the page has no such filters.
