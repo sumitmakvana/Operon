@@ -49,3 +49,9 @@ tests/services/tasks.test.ts :: services/tasks transfer updates assignee + sends
 tests/services/workload.test.ts :: services/workload.snapshotToday throws on db error
 tests/services/workload.test.ts :: services/workload.snapshotToday upserts rows
 ```
+
+## Phase 1 – theme and base components (gate passed)
+- `styles.css`: monochrome tokens; Tailwind's blue/slate/indigo families now render gray; green, amber and red kept, softened.
+- Inter font is self-hosted in `public/fonts/` (no outside requests).
+- Buttons, inputs, tabs, cards, dialogs, menus, tables and toasts restyled in `components/ui`.
+- Accessibility themes unchanged, plus a sidebar color for both high-contrast modes.

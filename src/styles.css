@@ -5,11 +5,245 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Execution OS — Linear-style dark theme.
- * Dense, operational, mono-accented. All colors in oklch.
+ * Operon — Linear-style monochrome dark theme.
+ * Source of truth for the look: operon-ui-preview.html.
  */
 
+@font-face {
+  font-family: "Inter Variable";
+  src: url("/fonts/InterVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Neutral monochrome: every "blue/slate/indigo..." class in the app renders gray.
+   Colour is kept only for success (green), warnings (amber) and errors (red). */
+@theme {
+  --color-slate-50: #f5f5f5;
+  --color-slate-100: #ececec;
+  --color-slate-200: #dcdcdc;
+  --color-slate-300: #c4c4c4;
+  --color-slate-400: #a3a3a3;
+  --color-slate-500: #878787;
+  --color-slate-600: #5c5c5c;
+  --color-slate-700: #333333;
+  --color-slate-800: #222222;
+  --color-slate-900: #171717;
+  --color-slate-950: #0e0e0e;
+  --color-gray-50: #f5f5f5;
+  --color-gray-100: #ececec;
+  --color-gray-200: #dcdcdc;
+  --color-gray-300: #c4c4c4;
+  --color-gray-400: #a3a3a3;
+  --color-gray-500: #878787;
+  --color-gray-600: #5c5c5c;
+  --color-gray-700: #333333;
+  --color-gray-800: #222222;
+  --color-gray-900: #171717;
+  --color-gray-950: #0e0e0e;
+  --color-zinc-50: #f5f5f5;
+  --color-zinc-100: #ececec;
+  --color-zinc-200: #dcdcdc;
+  --color-zinc-300: #c4c4c4;
+  --color-zinc-400: #a3a3a3;
+  --color-zinc-500: #878787;
+  --color-zinc-600: #5c5c5c;
+  --color-zinc-700: #333333;
+  --color-zinc-800: #222222;
+  --color-zinc-900: #171717;
+  --color-zinc-950: #0e0e0e;
+  --color-blue-50: #f5f5f5;
+  --color-blue-100: #ececec;
+  --color-blue-200: #dcdcdc;
+  --color-blue-300: #c4c4c4;
+  --color-blue-400: #a3a3a3;
+  --color-blue-500: #878787;
+  --color-blue-600: #5c5c5c;
+  --color-blue-700: #333333;
+  --color-blue-800: #222222;
+  --color-blue-900: #171717;
+  --color-blue-950: #0e0e0e;
+  --color-indigo-50: #f5f5f5;
+  --color-indigo-100: #ececec;
+  --color-indigo-200: #dcdcdc;
+  --color-indigo-300: #c4c4c4;
+  --color-indigo-400: #a3a3a3;
+  --color-indigo-500: #878787;
+  --color-indigo-600: #5c5c5c;
+  --color-indigo-700: #333333;
+  --color-indigo-800: #222222;
+  --color-indigo-900: #171717;
+  --color-indigo-950: #0e0e0e;
+  --color-sky-50: #f5f5f5;
+  --color-sky-100: #ececec;
+  --color-sky-200: #dcdcdc;
+  --color-sky-300: #c4c4c4;
+  --color-sky-400: #a3a3a3;
+  --color-sky-500: #878787;
+  --color-sky-600: #5c5c5c;
+  --color-sky-700: #333333;
+  --color-sky-800: #222222;
+  --color-sky-900: #171717;
+  --color-sky-950: #0e0e0e;
+  --color-cyan-50: #f5f5f5;
+  --color-cyan-100: #ececec;
+  --color-cyan-200: #dcdcdc;
+  --color-cyan-300: #c4c4c4;
+  --color-cyan-400: #a3a3a3;
+  --color-cyan-500: #878787;
+  --color-cyan-600: #5c5c5c;
+  --color-cyan-700: #333333;
+  --color-cyan-800: #222222;
+  --color-cyan-900: #171717;
+  --color-cyan-950: #0e0e0e;
+  --color-teal-50: #f5f5f5;
+  --color-teal-100: #ececec;
+  --color-teal-200: #dcdcdc;
+  --color-teal-300: #c4c4c4;
+  --color-teal-400: #a3a3a3;
+  --color-teal-500: #878787;
+  --color-teal-600: #5c5c5c;
+  --color-teal-700: #333333;
+  --color-teal-800: #222222;
+  --color-teal-900: #171717;
+  --color-teal-950: #0e0e0e;
+  --color-violet-50: #f5f5f5;
+  --color-violet-100: #ececec;
+  --color-violet-200: #dcdcdc;
+  --color-violet-300: #c4c4c4;
+  --color-violet-400: #a3a3a3;
+  --color-violet-500: #878787;
+  --color-violet-600: #5c5c5c;
+  --color-violet-700: #333333;
+  --color-violet-800: #222222;
+  --color-violet-900: #171717;
+  --color-violet-950: #0e0e0e;
+  --color-purple-50: #f5f5f5;
+  --color-purple-100: #ececec;
+  --color-purple-200: #dcdcdc;
+  --color-purple-300: #c4c4c4;
+  --color-purple-400: #a3a3a3;
+  --color-purple-500: #878787;
+  --color-purple-600: #5c5c5c;
+  --color-purple-700: #333333;
+  --color-purple-800: #222222;
+  --color-purple-900: #171717;
+  --color-purple-950: #0e0e0e;
+  --color-fuchsia-50: #f5f5f5;
+  --color-fuchsia-100: #ececec;
+  --color-fuchsia-200: #dcdcdc;
+  --color-fuchsia-300: #c4c4c4;
+  --color-fuchsia-400: #a3a3a3;
+  --color-fuchsia-500: #878787;
+  --color-fuchsia-600: #5c5c5c;
+  --color-fuchsia-700: #333333;
+  --color-fuchsia-800: #222222;
+  --color-fuchsia-900: #171717;
+  --color-fuchsia-950: #0e0e0e;
+  --color-pink-50: #f5f5f5;
+  --color-pink-100: #ececec;
+  --color-pink-200: #dcdcdc;
+  --color-pink-300: #c4c4c4;
+  --color-pink-400: #a3a3a3;
+  --color-pink-500: #878787;
+  --color-pink-600: #5c5c5c;
+  --color-pink-700: #333333;
+  --color-pink-800: #222222;
+  --color-pink-900: #171717;
+  --color-pink-950: #0e0e0e;
+  --color-green-50: #eef9f0;
+  --color-green-100: #d8f0dd;
+  --color-green-200: #b4e2bd;
+  --color-green-300: #85cf94;
+  --color-green-400: #54bb69;
+  --color-green-500: #27a644;
+  --color-green-600: #20873a;
+  --color-green-700: #1c6b31;
+  --color-green-800: #18532a;
+  --color-green-900: #143f22;
+  --color-green-950: #0b2614;
+  --color-emerald-50: #eef9f0;
+  --color-emerald-100: #d8f0dd;
+  --color-emerald-200: #b4e2bd;
+  --color-emerald-300: #85cf94;
+  --color-emerald-400: #54bb69;
+  --color-emerald-500: #27a644;
+  --color-emerald-600: #20873a;
+  --color-emerald-700: #1c6b31;
+  --color-emerald-800: #18532a;
+  --color-emerald-900: #143f22;
+  --color-emerald-950: #0b2614;
+  --color-lime-50: #eef9f0;
+  --color-lime-100: #d8f0dd;
+  --color-lime-200: #b4e2bd;
+  --color-lime-300: #85cf94;
+  --color-lime-400: #54bb69;
+  --color-lime-500: #27a644;
+  --color-lime-600: #20873a;
+  --color-lime-700: #1c6b31;
+  --color-lime-800: #18532a;
+  --color-lime-900: #143f22;
+  --color-lime-950: #0b2614;
+  --color-amber-50: #fbf6ea;
+  --color-amber-100: #f5ead0;
+  --color-amber-200: #ead6a6;
+  --color-amber-300: #dfc07c;
+  --color-amber-400: #d2ab5c;
+  --color-amber-500: #bf9443;
+  --color-amber-600: #9d7733;
+  --color-amber-700: #7b5d2b;
+  --color-amber-800: #5b4523;
+  --color-amber-900: #43341c;
+  --color-amber-950: #261d0f;
+  --color-yellow-50: #fbf6ea;
+  --color-yellow-100: #f5ead0;
+  --color-yellow-200: #ead6a6;
+  --color-yellow-300: #dfc07c;
+  --color-yellow-400: #d2ab5c;
+  --color-yellow-500: #bf9443;
+  --color-yellow-600: #9d7733;
+  --color-yellow-700: #7b5d2b;
+  --color-yellow-800: #5b4523;
+  --color-yellow-900: #43341c;
+  --color-yellow-950: #261d0f;
+  --color-orange-50: #fbf6ea;
+  --color-orange-100: #f5ead0;
+  --color-orange-200: #ead6a6;
+  --color-orange-300: #dfc07c;
+  --color-orange-400: #d2ab5c;
+  --color-orange-500: #bf9443;
+  --color-orange-600: #9d7733;
+  --color-orange-700: #7b5d2b;
+  --color-orange-800: #5b4523;
+  --color-orange-900: #43341c;
+  --color-orange-950: #261d0f;
+  --color-red-50: #fdf0f1;
+  --color-red-100: #fadbde;
+  --color-red-200: #f4bbc0;
+  --color-red-300: #ed979e;
+  --color-red-400: #e5707a;
+  --color-red-500: #d4555f;
+  --color-red-600: #b4414b;
+  --color-red-700: #8f363e;
+  --color-red-800: #6b2b31;
+  --color-red-900: #4f2226;
+  --color-red-950: #2d1215;
+  --color-rose-50: #fdf0f1;
+  --color-rose-100: #fadbde;
+  --color-rose-200: #f4bbc0;
+  --color-rose-300: #ed979e;
+  --color-rose-400: #e5707a;
+  --color-rose-500: #d4555f;
+  --color-rose-600: #b4414b;
+  --color-rose-700: #8f363e;
+  --color-rose-800: #6b2b31;
+  --color-rose-900: #4f2226;
+  --color-rose-950: #2d1215;
+}
+
 @theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --color-sidebar: var(--sidebar);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -55,48 +289,41 @@
 :root {
   --radius: 0.5rem;
 
-  /* Dark-by-default Linear palette */
-  --background: oklch(0.16 0.012 264);
-  --foreground: oklch(0.96 0.005 264);
+  /* Neutral dark palette */
+  --sidebar: #090909;
+  --background: #121212;
+  --foreground: #ececec;
+  --card: #141414;
+  --card-foreground: #ececec;
+  --popover: #1a1a1a;
+  --popover-foreground: #ececec;
+  --primary: #e6e6e6;
+  --primary-foreground: #0a0a0a;
+  --secondary: #1b1b1b;
+  --secondary-foreground: #ececec;
+  --muted: #1a1a1a;
+  --muted-foreground: #8b8b8b;
+  --accent: #1f1f1f;
+  --accent-foreground: #ececec;
+  --destructive: #c9505a;
+  --destructive-foreground: #ffffff;
+  --border: #242424;
+  --input: #2c2c2c;
+  --ring: #6b6b6b;
 
-  --card: oklch(0.20 0.012 264);
-  --card-foreground: oklch(0.96 0.005 264);
-
-  --popover: oklch(0.21 0.014 264);
-  --popover-foreground: oklch(0.96 0.005 264);
-
-  --primary: oklch(0.72 0.18 268);          /* indigo accent */
-  --primary-foreground: oklch(0.16 0.012 264);
-
-  --secondary: oklch(0.26 0.014 264);
-  --secondary-foreground: oklch(0.96 0.005 264);
-
-  --muted: oklch(0.24 0.012 264);
-  --muted-foreground: oklch(0.68 0.015 264);
-
-  --accent: oklch(0.28 0.018 264);
-  --accent-foreground: oklch(0.96 0.005 264);
-
-  --destructive: oklch(0.62 0.22 25);
-  --destructive-foreground: oklch(0.98 0.005 264);
-
-  --border: oklch(0.28 0.015 264);
-  --input: oklch(0.26 0.014 264);
-  --ring: oklch(0.72 0.18 268);
-
-  /* Status colors */
-  --status-todo: oklch(0.68 0.015 264);       /* muted */
-  --status-progress: oklch(0.70 0.16 235);    /* blue */
-  --status-review: oklch(0.70 0.18 310);      /* purple (kept for non-status uses) */
-  --review: oklch(0.80 0.09 285);             /* In Review: soft lavender, used for every In Review surface */
-  --status-blocked: oklch(0.55 0.22 22);      /* dark red */
-  --status-hold: oklch(0.78 0.15 75);         /* amber */
-  --status-completed: oklch(0.72 0.18 152);   /* green */
+  /* Status colors: gray, except warnings and success */
+  --status-todo: #8b8b8b;
+  --status-progress: #d0d0d0;
+  --status-review: #b4b4b4;
+  --review: #b4b4b4;
+  --status-blocked: #e5707a;
+  --status-hold: #d2ab5c;
+  --status-completed: #27a644;
 
   /* Priority colors */
-  --priority-high: oklch(0.66 0.24 22);       /* red */
-  --priority-medium: oklch(0.74 0.17 55);     /* orange */
-  --priority-low: oklch(0.70 0.16 235);       /* blue */
+  --priority-high: #e5707a;
+  --priority-medium: #b4b4b4;
+  --priority-low: #878787;
 }
 
 .dark {
@@ -185,6 +412,7 @@ html.ux4g-invert-colors { filter: invert(100%) hue-rotate(180deg) !important; }
 
 /* UX4G High Contrast Dark Theme */
 html.ux4g-high-contrast-dark {
+  --sidebar: #000000;
   --background: #000000;
   --foreground: #ffff00;
   --card: #0d0d0d;
@@ -207,6 +435,7 @@ html.ux4g-high-contrast-dark {
 
 /* UX4G High Contrast Light Theme */
 html.ux4g-high-contrast-light {
+  --sidebar: #f0f0f0;
   --background: #ffffff;
   --foreground: #000000;
   --card: #f0f0f0;
@@ -287,9 +516,9 @@ html.ux4g-large-cursor, html.ux4g-large-cursor * {
   border: 0 !important;
 }
 
-/* Global selection color matching indigo theme */
+/* Global selection color */
 ::selection {
-  background-color: oklch(0.72 0.18 268 / 0.35);
+  background-color: rgb(255 255 255 / 0.18);
   color: #ffffff;
 }
 
