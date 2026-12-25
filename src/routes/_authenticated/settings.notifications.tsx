@@ -105,7 +105,7 @@ function NotifPrefsPage() {
     <div className="max-w-xl mx-auto px-3 md:px-4 py-4 space-y-4">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Notification preferences</h1>
-        <Button onClick={save} disabled={busy} size="sm" className="gap-1.5 shadow-sm">
+        <Button onClick={save} disabled={busy} size="sm" className="gap-1.5 shadow-none">
           <Save className="w-4 h-4" /> {busy ? "Saving…" : "Save All Changes"}
         </Button>
       </div>
@@ -146,14 +146,14 @@ function NotifPrefsPage() {
       )}
 
       {/* Chrome & Browser Desktop Notifications */}
-      <Card className="p-4 space-y-3.5 border-[#5C8EFA]/25 bg-gradient-to-br from-[#5C8EFA]/5 via-background to-background shadow-xs">
+      <Card className="p-4 space-y-3.5 border-ring/25 bg-gradient-to-br from-accent/5 via-background to-background shadow-none">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg bg-[#5C8EFA]/15 text-[#5C8EFA] flex items-center justify-center border border-[#5C8EFA]/30">
+            <div className="h-8 w-8 rounded-lg bg-primary/15 text-foreground flex items-center justify-center border border-ring/30">
               <Laptop className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+              <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
                 <span>Operon Desktop & Chrome Notifications</span>
               </h2>
               <p className="text-[11px] text-muted-foreground">
@@ -175,7 +175,7 @@ function NotifPrefsPage() {
               <Button
                 size="sm"
                 variant="outline"
-                className="h-7 text-xs gap-1 border-[#5C8EFA]/50 text-[#5C8EFA] hover:bg-[#5C8EFA]/10 font-semibold"
+                className="h-7 text-xs gap-1 border-ring/50 text-foreground hover:bg-primary/90 font-semibold"
                 onClick={async () => {
                   const ok = await requestPermission();
                   if (ok) {
@@ -251,9 +251,9 @@ function NotifPrefsPage() {
       </Card>
 
       {isManager && (
-        <Card className="p-4 space-y-4 border-indigo-500/30 bg-indigo-500/5 shadow-xs">
+        <Card className="p-4 space-y-4 border-indigo-500/30 bg-indigo-500/5 shadow-none">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+            <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <Mail className="w-4 h-4 text-indigo-500" />
               <span>EOD Email & PDF Digest Settings</span>
             </h2>
@@ -270,7 +270,7 @@ function NotifPrefsPage() {
           {prefs.digest_enabled && (
             <div className="pt-3 space-y-3 border-t border-border/40">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-foreground block">
+                <label className="text-xs font-semibold text-foreground block">
                   Select Recipient Group(s) (Multiple Selection Allowed):
                 </label>
                 <span className="text-[11px] text-indigo-400 font-medium">Checkbox selection</span>
@@ -281,7 +281,7 @@ function NotifPrefsPage() {
                 <label
                   className={`flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer ${
                     sendToManagers
-                      ? "border-indigo-500/50 bg-indigo-500/10 shadow-xs"
+                      ? "border-indigo-500/50 bg-indigo-500/10 shadow-none"
                       : "border-border/50 bg-background/60 hover:bg-background"
                   }`}
                 >
@@ -305,7 +305,7 @@ function NotifPrefsPage() {
                 <label
                   className={`flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer ${
                     sendToAdmins
-                      ? "border-indigo-500/50 bg-indigo-500/10 shadow-xs"
+                      ? "border-indigo-500/50 bg-indigo-500/10 shadow-none"
                       : "border-border/50 bg-background/60 hover:bg-background"
                   }`}
                 >
@@ -330,7 +330,7 @@ function NotifPrefsPage() {
                 <label
                   className={`flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer ${
                     sendToCustom
-                      ? "border-emerald-500/60 bg-emerald-500/15 shadow-xs"
+                      ? "border-emerald-500/60 bg-emerald-500/15 shadow-none"
                       : "border-border/50 bg-background/60 hover:bg-background"
                   }`}
                 >
@@ -341,7 +341,7 @@ function NotifPrefsPage() {
                     className="accent-emerald-500 w-4 h-4 rounded cursor-pointer"
                   />
                   <div className="flex-1">
-                    <div className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                    <div className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                       🎯 Designated Custom Email Address(es)
                     </div>
                     <div className="text-[11px] text-emerald-700/80 dark:text-emerald-300/80 mt-0.5">
@@ -354,7 +354,7 @@ function NotifPrefsPage() {
 
               {/* Target Email Input */}
               <div className="pt-2">
-                <label className="text-xs font-bold text-foreground block mb-1">
+                <label className="text-xs font-semibold text-foreground block mb-1">
                   Target Email Address(es) for EOD PDF Report (Comma-separated)
                 </label>
                 <input
@@ -402,7 +402,7 @@ function NotifPrefsPage() {
                       toast.error("Error triggering EOD Email dispatch: " + (err as Error).message);
                     }
                   }}
-                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs h-8.5 gap-1.5 shadow-sm font-semibold"
+                  className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs h-8.5 gap-1.5 shadow-none font-semibold"
                 >
                   <Send className="w-3.5 h-3.5" /> Send EOD Email Now (Instant Test)
                 </Button>
@@ -451,7 +451,7 @@ function NotifPrefsPage() {
       </Card>
 
       <div className="flex justify-end pt-2">
-        <Button onClick={save} disabled={busy} className="gap-2 shadow-md">
+        <Button onClick={save} disabled={busy} className="gap-2 shadow-none">
           <Save className="w-4 h-4" /> {busy ? "Saving…" : "Save All Preferences"}
         </Button>
       </div>

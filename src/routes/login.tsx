@@ -129,11 +129,11 @@ function LoginPage() {
     return (
       <AuthScreen title="Check your email">
         <div className="w-full flex flex-col gap-4 text-center">
-          <p className="text-[15px] leading-relaxed text-[#8A8F98]">
-            If <span className="text-[#F7F8F8] break-all">{email.trim()}</span> has an Operon
+          <p className="text-[15px] leading-relaxed text-muted-foreground">
+            If <span className="text-foreground break-all">{email.trim()}</span> has an Operon
             account, we sent a link to reset the password. It expires in 1 hour.
           </p>
-          <p className="text-sm text-[#8A8F98]">
+          <p className="text-sm text-muted-foreground">
             Nothing there? Check your spam folder, or ask your administrator.
           </p>
           {backToLogin}
@@ -146,7 +146,7 @@ function LoginPage() {
     return (
       <AuthScreen title="Reset your password">
         <form onSubmit={requestReset} noValidate className="w-full flex flex-col gap-4">
-          <p className="text-center text-[15px] text-[#8A8F98]">
+          <p className="text-center text-[15px] text-muted-foreground">
             Enter your email and we’ll send you a link to choose a new password.
           </p>
           {emailInput}
@@ -181,7 +181,7 @@ function LoginPage() {
           Forgot your password?
         </button>
       </form>
-      <p className="mt-10 text-center text-[15px] text-[#8A8F98]">
+      <p className="mt-10 text-center text-[15px] text-muted-foreground">
         Need an account? Ask your administrator.
       </p>
     </AuthScreen>

@@ -75,11 +75,11 @@ function GlobalLoaderOverlay() {
 
   return (
     <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none animate-in fade-in slide-in-from-top-4 duration-200">
-      <div className="flex items-center gap-3 px-4 py-2.5 bg-[#0B1220]/90 backdrop-blur-xl border border-slate-700/80 rounded-xl shadow-2xl text-slate-100 min-w-[280px] max-w-[480px]">
+      <div className="flex items-center gap-3 px-4 py-2.5 bg-card/90 backdrop-blur-xl border border-slate-700/80 rounded-xl shadow-2xl text-slate-100 min-w-[280px] max-w-[480px]">
         {/* Animated Glow Loader Icon */}
         <div className="relative flex items-center justify-center shrink-0">
           <div className="absolute h-6 w-6 rounded-full bg-indigo-500/30 animate-ping" />
-          <Loader2 className="h-4 w-4 animate-spin text-[#5C8EFA] relative z-10" />
+          <Loader2 className="h-4 w-4 animate-spin text-foreground relative z-10" />
         </div>
 
         {/* Text Details */}
@@ -89,7 +89,7 @@ function GlobalLoaderOverlay() {
               {loadingText}
             </span>
             {progress !== null && (
-              <span className="text-[10px] font-mono text-indigo-400 font-bold shrink-0">
+              <span className="text-[10px] font-mono text-indigo-400 font-semibold shrink-0">
                 {Math.round(progress)}%
               </span>
             )}

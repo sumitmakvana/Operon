@@ -58,10 +58,10 @@ export function TemplatesPanel() {
       </div>
       {Object.entries(grouped).map(([industry, list]) => (
         <div key={industry} className="space-y-2">
-          <div className="text-xs uppercase tracking-wider text-muted-foreground">{INDUSTRY_LABEL[industry as IndustryTemplate["industry"]]}</div>
+          <div className="text-xs normal-case text-muted-foreground">{INDUSTRY_LABEL[industry as IndustryTemplate["industry"]]}</div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {list.map((t) => (
-              <Card key={t.id} className="p-4 space-y-3 hover:shadow-md transition-shadow">
+              <Card key={t.id} className="p-4 space-y-3 hover:shadow-none transition-shadow">
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-sm flex items-center gap-2">

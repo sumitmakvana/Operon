@@ -117,22 +117,22 @@ export function GlobalFeedbackWidget() {
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="md:hidden fixed bottom-20 right-4 z-40 flex items-center gap-2 bg-[#18191d] hover:bg-[#222329] text-slate-200 border border-[#2b2c34] px-3.5 py-2 rounded-full shadow-xl text-xs font-semibold transition-all hover:scale-105 active:scale-95 group cursor-pointer"
+          className="md:hidden fixed bottom-20 right-4 z-40 flex items-center gap-2 bg-card hover:bg-accent text-slate-200 border border-border px-3.5 py-2 rounded-full shadow-xl text-xs font-semibold transition-all hover:scale-105 active:scale-95 group cursor-pointer"
           title="Give App Feedback"
         >
-          <MessageSquarePlus className="h-4 w-4 text-[#5C8EFA] group-hover:scale-110 transition-transform" />
+          <MessageSquarePlus className="h-4 w-4 text-foreground group-hover:scale-110 transition-transform" />
           <span>Feedback</span>
         </button>
       )}
 
       {/* 2. Expanded Floating Feedback Widget Modal Card */}
       {isOpen && (
-        <div className="fixed bottom-20 md:bottom-4 right-4 md:right-16 z-50 w-[320px] sm:w-[360px] bg-[#18191d] border border-[#2b2c34] rounded-xl shadow-2xl overflow-hidden p-4 text-slate-100 animate-in fade-in slide-in-from-bottom-3 duration-200">
+        <div className="fixed bottom-20 md:bottom-4 right-4 md:right-16 z-50 w-[320px] sm:w-[360px] bg-card border border-border rounded-xl shadow-2xl overflow-hidden p-4 text-slate-100 animate-in fade-in slide-in-from-bottom-3 duration-200">
           {/* Header Close Button */}
           <button
             type="button"
             onClick={handleClose}
-            className="absolute top-3.5 right-3.5 text-slate-400 hover:text-white p-1 rounded-md hover:bg-[#25262c] transition-colors"
+            className="absolute top-3.5 right-3.5 text-slate-400 hover:text-white p-1 rounded-md hover:bg-accent transition-colors"
             title="Close"
           >
             <X className="h-4 w-4" />
@@ -143,7 +143,7 @@ export function GlobalFeedbackWidget() {
             <div className="space-y-4 pr-6">
               <div>
                 <h4 className="text-sm font-semibold text-slate-100 leading-snug">
-                  How satisfied are you with <span className="text-white font-bold">Operon</span> overall?
+                  How satisfied are you with <span className="text-white font-semibold">Operon</span> overall?
                 </h4>
               </div>
 
@@ -155,8 +155,8 @@ export function GlobalFeedbackWidget() {
                     type="button"
                     onClick={() => handleSelectRating(num)}
                     className={cn(
-                      "h-10 border border-[#2b2c34] bg-[#222329] hover:bg-[#2e3038] hover:border-slate-400 rounded-lg text-sm font-bold text-slate-200 transition-all flex items-center justify-center cursor-pointer active:scale-95 shadow-xs",
-                      selectedRating === num && "border-[#5C8EFA] bg-[#5C8EFA]/20 text-[#5C8EFA]"
+                      "h-10 border border-border bg-accent hover:bg-accent hover:border-slate-400 rounded-lg text-sm font-semibold text-slate-200 transition-all flex items-center justify-center cursor-pointer active:scale-95 shadow-none",
+                      selectedRating === num && "border-ring bg-primary/20 text-foreground"
                     )}
                   >
                     {num}
@@ -186,7 +186,7 @@ export function GlobalFeedbackWidget() {
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value)}
-                  className="w-full bg-[#121316] border border-[#2b2c34] text-slate-200 text-xs rounded-lg p-2.5 outline-none focus:border-[#5C8EFA] cursor-pointer"
+                  className="w-full bg-card border border-border text-slate-200 text-xs rounded-lg p-2.5 outline-none focus:border-ring cursor-pointer"
                 >
                   <option value="">Select option</option>
                   <option value="Usability & Navigation">Usability & Navigation</option>
@@ -216,7 +216,7 @@ export function GlobalFeedbackWidget() {
                   onChange={(e) => setDetailedFeedback(e.target.value)}
                   rows={3}
                   placeholder="Describe your experience..."
-                  className="w-full bg-[#121316] border border-[#2b2c34] text-slate-200 text-xs rounded-lg p-2.5 outline-none focus:border-[#5C8EFA] resize-none placeholder:text-slate-500"
+                  className="w-full bg-card border border-border text-slate-200 text-xs rounded-lg p-2.5 outline-none focus:border-ring resize-none placeholder:text-slate-500"
                 />
               </div>
 
@@ -224,7 +224,7 @@ export function GlobalFeedbackWidget() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-2.5 px-4 bg-white hover:bg-slate-200 text-slate-900 font-bold text-xs rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-md disabled:opacity-50"
+                className="w-full py-2.5 px-4 bg-white hover:bg-slate-200 text-slate-900 font-semibold text-xs rounded-lg transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-none disabled:opacity-50"
               >
                 {isSubmitting ? (
                   <>
@@ -246,7 +246,7 @@ export function GlobalFeedbackWidget() {
                   <CheckCircle2 className="h-6 w-6" />
                 </div>
               </div>
-              <h4 className="text-sm font-bold text-slate-100 flex items-center justify-center gap-1.5">
+              <h4 className="text-sm font-semibold text-slate-100 flex items-center justify-center gap-1.5">
                 Thanks so much for your feedback! 🙏
               </h4>
               <p className="text-[11px] text-slate-400">

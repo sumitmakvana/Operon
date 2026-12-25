@@ -157,7 +157,7 @@ function OnboardingPage() {
                   }}
                   placeholder="—"
                   maxLength={8}
-                  className="w-24 h-8 text-xs px-2 border rounded bg-background uppercase"
+                  className="w-24 h-8 text-xs px-2 border rounded bg-background normal-case"
                 />
               </div>
             ))}

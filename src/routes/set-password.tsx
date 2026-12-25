@@ -69,7 +69,7 @@ function SetPasswordPage() {
     return (
       <AuthScreen title="Password saved">
         <div className="w-full flex flex-col gap-4 text-center">
-          <p className="text-[15px] text-[#8A8F98]">
+          <p className="text-[15px] text-muted-foreground">
             You can now log in with your new password. Other devices were signed out.
           </p>
           <a href="/login" className={primaryPill}>
@@ -84,7 +84,7 @@ function SetPasswordPage() {
     return (
       <AuthScreen title="This link doesn’t work">
         <div className="w-full flex flex-col gap-4 text-center">
-          <p className="text-[15px] text-[#8A8F98]">
+          <p className="text-[15px] text-muted-foreground">
             Open the link from your email again, or request a new one from the login page.
           </p>
           <a href="/login" className={primaryPill}>
@@ -117,7 +117,7 @@ function SetPasswordPage() {
           placeholder="Repeat new password…"
           aria-label="Repeat new password"
         />
-        <p id="password-hint" className="text-center text-sm text-[#8A8F98]">
+        <p id="password-hint" className="text-center text-sm text-muted-foreground">
           Use at least 10 characters.
         </p>
         <AuthFormError message={error} />

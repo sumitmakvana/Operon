@@ -76,3 +76,8 @@ tests/services/workload.test.ts :: services/workload.snapshotToday upserts rows
 - Hex colors replaced with theme tokens. Chart series are grays, with green (done), amber (pending) and red (blocked).
 - Calendar height adjusted to the new header.
 - Not visually verified: Executive charts (no data in the fake setup), Notebook notes and Reviews list (need server calls the fake setup does not answer).
+
+## Phase 6 – remaining screens (gate passed)
+- Exports, Install, Inbox, Settings, Admin, Configure, Login, set-password, feedback and accessibility panels, hidden pages.
+- Login artwork and logo are gray; the Excel download button is now the standard light button. The Noesis logo is unchanged.
+- Downloaded Excel/CSV files and emails were not touched.

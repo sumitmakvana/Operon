@@ -65,7 +65,7 @@ export function TypePreviewSheet({
 
         <div className="mt-4 space-y-5">
           <section className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase text-muted-foreground">1. Create form</h3>
+            <h3 className="text-xs font-semibold normal-case text-muted-foreground">1. Create form</h3>
             <div className="rounded-md border border-border/60 p-3 space-y-2 bg-card">
               <div className="text-sm font-medium">New {type?.name}</div>
               <div className="text-xs text-muted-foreground">Starts as: <Badge variant="outline">{initial?.label ?? "(no initial status)"}</Badge></div>
@@ -76,12 +76,12 @@ export function TypePreviewSheet({
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase text-muted-foreground">2. Workflow</h3>
+            <h3 className="text-xs font-semibold normal-case text-muted-foreground">2. Workflow</h3>
             <WorkflowDiagram statuses={statuses} transitions={transitions} />
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase text-muted-foreground">3. Approvals</h3>
+            <h3 className="text-xs font-semibold normal-case text-muted-foreground">3. Approvals</h3>
             {chains.length === 0 ? (
               <p className="text-xs text-muted-foreground italic">No approval chains configured.</p>
             ) : (
@@ -107,7 +107,7 @@ export function TypePreviewSheet({
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-xs font-semibold uppercase text-muted-foreground">4. Notifications end-users will receive</h3>
+            <h3 className="text-xs font-semibold normal-case text-muted-foreground">4. Notifications end-users will receive</h3>
             <ul className="text-xs space-y-1 text-muted-foreground">
               <li>• When assigned a new {type?.name}</li>
               <li>• When the work item is updated or commented on</li>

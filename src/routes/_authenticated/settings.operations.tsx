@@ -300,7 +300,7 @@ function OpsSettings() {
       </Card>
 
       {/* Office Holidays Section */}
-      <Card className="p-4 md:p-5 space-y-4 border border-border/60 shadow-xs bg-card">
+      <Card className="p-4 md:p-5 space-y-4 border border-border/60 shadow-none bg-card">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/40 pb-3.5">
           <div>
             <div className="flex items-center gap-2">
@@ -374,7 +374,7 @@ function OpsSettings() {
         <div className="rounded-lg border border-border/60 overflow-hidden bg-background/50">
           {holidays.length > 0 ? (
             <div className="divide-y divide-border/40 text-xs">
-              <div className="grid grid-cols-12 bg-muted/40 px-3.5 py-2 text-[11px] font-semibold text-muted-foreground uppercase tracking-wider border-b border-border/40">
+              <div className="grid grid-cols-12 bg-muted/40 px-3.5 py-2 text-[11px] font-semibold text-muted-foreground normal-case border-b border-border/40">
                 <div className="col-span-3">Date</div>
                 <div className="col-span-2">Day</div>
                 <div className="col-span-5">Holiday Name</div>
@@ -549,7 +549,7 @@ function HolidayCreator({ onCreated }: { onCreated: () => void }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-12 gap-2 items-end bg-muted/20 p-2.5 rounded-lg border border-border/50">
       <div className="sm:col-span-4 space-y-1">
-        <Label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Date</Label>
+        <Label className="text-[11px] font-semibold text-muted-foreground normal-case">Date</Label>
         <Input
           type="date"
           value={date}
@@ -563,7 +563,7 @@ function HolidayCreator({ onCreated }: { onCreated: () => void }) {
         />
       </div>
       <div className="sm:col-span-6 space-y-1">
-        <Label className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">Holiday Name / Label</Label>
+        <Label className="text-[11px] font-semibold text-muted-foreground normal-case">Holiday Name / Label</Label>
         <Input placeholder="e.g. Diwali / Republic Day" value={label} onChange={(e) => setLabel(e.target.value)} className="bg-background" />
       </div>
       <div className="sm:col-span-2">

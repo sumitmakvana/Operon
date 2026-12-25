@@ -204,7 +204,7 @@ function ForecastPage() {
           {projects.length === 0 && <p className="text-xs text-muted-foreground italic p-3">No projects with open work.</p>}
           {projects.map((p) => (
             <div key={p.project_id} className="px-3 py-2 flex items-center gap-3 min-h-12">
-              <div className={cn("text-[10px] font-semibold uppercase w-24 shrink-0", outlookLabel[p.outlook].cls)}>
+              <div className={cn("text-[10px] font-semibold normal-case w-24 shrink-0", outlookLabel[p.outlook].cls)}>
                 {outlookLabel[p.outlook].label}
               </div>
               <div className="flex-1 min-w-0">

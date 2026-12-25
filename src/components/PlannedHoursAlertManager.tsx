@@ -210,7 +210,7 @@ export function PlannedHoursAlertManager() {
       // Custom toast: three buttons (sonner's built-in toast only has two).
       toast.custom(
         (id) => (
-          <div className="relative w-[356px] max-w-full rounded-lg border border-border bg-popover p-3 pr-8 text-popover-foreground shadow-lg">
+          <div className="relative w-[356px] max-w-full rounded-lg border border-border bg-popover p-3 pr-8 text-popover-foreground shadow-none">
             <button
               type="button"
               aria-label="Close"

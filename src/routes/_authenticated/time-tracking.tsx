@@ -283,7 +283,7 @@ function TimeTrackingPage() {
       {/* Header Bar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-border/60 pb-4">
         <div>
-          <h1 className="text-lg font-bold tracking-tight text-foreground flex items-center gap-2">
+          <h1 className="text-lg font-semibold tracking-tight text-foreground flex items-center gap-2">
             <Clock className="h-5 w-5 text-amber-400" /> Time Tracking & Worklogs
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -353,45 +353,45 @@ function TimeTrackingPage() {
 
       {/* Top 4 KPI Summary Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <Card className="p-3.5 bg-card border-border/60 space-y-1 shadow-sm">
+        <Card className="p-3.5 bg-card border-border/60 space-y-1 shadow-none">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span className="font-medium">Auto-Tracked Timer</span>
             <Clock className="h-4 w-4 text-amber-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-foreground tracking-tight">
+          <div className="text-xl font-semibold font-mono text-foreground tracking-tight">
             {formatHoursMins(metrics.totalAuto)}
           </div>
           <div className="text-[11px] text-muted-foreground/80">Total system timer for filtered tasks</div>
         </Card>
 
-        <Card className="p-3.5 bg-card border-border/60 space-y-1 shadow-sm">
+        <Card className="p-3.5 bg-card border-border/60 space-y-1 shadow-none">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span className="font-medium">User Logged Hours</span>
             <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-emerald-400 tracking-tight">
+          <div className="text-xl font-semibold font-mono text-emerald-400 tracking-tight">
             {formatHoursMins(metrics.totalActual)}
           </div>
           <div className="text-[11px] text-muted-foreground/80">User submitted EOD & actual hours</div>
         </Card>
 
-        <Card className="p-3.5 bg-card border-border/60 space-y-1 shadow-sm">
+        <Card className="p-3.5 bg-card border-border/60 space-y-1 shadow-none">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span className="font-medium">Planned Target Hours</span>
             <Layers className="h-4 w-4 text-indigo-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-indigo-400 tracking-tight">
+          <div className="text-xl font-semibold font-mono text-indigo-400 tracking-tight">
             {formatHoursMins(metrics.totalPlanned)}
           </div>
           <div className="text-[11px] text-muted-foreground/80">Target estimated workload plan</div>
         </Card>
 
-        <Card className="p-3.5 bg-card border-border/60 space-y-1 shadow-sm">
+        <Card className="p-3.5 bg-card border-border/60 space-y-1 shadow-none">
           <div className="flex items-center justify-between text-xs text-muted-foreground">
             <span className="font-medium">Overrun & Gap Alerts</span>
             <AlertTriangle className="h-4 w-4 text-rose-400" />
           </div>
-          <div className="text-xl font-bold font-mono text-rose-400 tracking-tight">
+          <div className="text-xl font-semibold font-mono text-rose-400 tracking-tight">
             {metrics.overrunCount + metrics.gapCount} <span className="text-xs font-normal text-muted-foreground">tasks</span>
           </div>
           <div className="text-[11px] text-muted-foreground/80">
@@ -410,7 +410,7 @@ function TimeTrackingPage() {
               className={cn(
                 "px-3 py-1 text-xs font-medium rounded transition-colors flex items-center gap-1.5 cursor-pointer",
                 activeViewTab === "timesheet"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  ? "bg-background text-foreground shadow-none font-semibold"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -422,7 +422,7 @@ function TimeTrackingPage() {
               className={cn(
                 "px-3 py-1 text-xs font-medium rounded transition-colors flex items-center gap-1.5 cursor-pointer",
                 activeViewTab === "analytics"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  ? "bg-background text-foreground shadow-none font-semibold"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -445,7 +445,7 @@ function TimeTrackingPage() {
 
         {/* Tab 1: Detailed Timesheet Table (Jira-Style) */}
         {activeViewTab === "timesheet" && (
-          <Card className="bg-card border-border/60 overflow-hidden shadow-sm">
+          <Card className="bg-card border-border/60 overflow-hidden shadow-none">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
@@ -473,7 +473,7 @@ function TimeTrackingPage() {
                       <td className="p-3 max-w-xs truncate">
                         <div className="flex items-center gap-1.5">
                           {row.task_code && (
-                            <span className="font-mono text-[10px] font-bold text-primary shrink-0">
+                            <span className="font-mono text-[10px] font-semibold text-primary shrink-0">
                               {row.task_code}
                             </span>
                           )}
@@ -528,7 +528,7 @@ function TimeTrackingPage() {
 
         {/* Tab 2: Recharts Visual Daily Analytics */}
         {activeViewTab === "analytics" && (
-          <Card className="p-4 bg-card border-border/60 space-y-4 shadow-sm">
+          <Card className="p-4 bg-card border-border/60 space-y-4 shadow-none">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-semibold text-foreground flex items-center gap-2">
                 <BarChart2 className="h-4 w-4 text-amber-400" /> Daily Worklog Time Distribution

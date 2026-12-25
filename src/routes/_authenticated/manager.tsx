@@ -53,7 +53,7 @@ function ManagerPage() {
       {/* Header */}
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <div className="min-w-0">
-          <h1 className="truncate text-xl md:text-2xl font-bold flex items-center gap-2">
+          <h1 className="truncate text-xl md:text-2xl font-semibold flex items-center gap-2">
             <ShieldAlert className="h-5 w-5 shrink-0 text-primary" /> Command Center
           </h1>
           <p className="text-xs text-muted-foreground">Scope: <span className="text-foreground font-medium">{scopeLabel}</span> · {d.meta.team_size} members · {d.kpis.total_open} open items</p>
@@ -165,8 +165,8 @@ function Kpi({ label, value, suffix, tone, big }: { label: string; value: string
   const cls = tone === "bad" ? "text-priority-high" : tone === "warn" ? "text-priority-medium" : tone === "good" ? "text-status-completed" : "";
   return (
     <div className="min-w-0">
-      <div className="text-[10px] uppercase tracking-wide text-muted-foreground truncate">{label}</div>
-      <div className={cn(big ? "text-3xl" : "text-xl", "font-bold leading-tight", cls)}>{value}<span className="text-xs text-muted-foreground font-normal">{suffix}</span></div>
+      <div className="text-[10px] normal-case tracking-wide text-muted-foreground truncate">{label}</div>
+      <div className={cn(big ? "text-3xl" : "text-xl", "font-semibold leading-tight", cls)}>{value}<span className="text-xs text-muted-foreground font-normal">{suffix}</span></div>
     </div>
   );
 }
@@ -202,7 +202,7 @@ function RiskBucket({ label, items, tone }: { label: string; items: AtRiskRow[];
   const toneCls = tone === "destructive" ? "text-priority-high" : "text-priority-medium";
   return (
     <div>
-      <div className={cn("text-[11px] uppercase tracking-wide font-semibold mb-1.5 flex items-center gap-1", toneCls)}>
+      <div className={cn("text-[11px] normal-case tracking-wide font-semibold mb-1.5 flex items-center gap-1", toneCls)}>
         <Flame className="h-3 w-3" /> {label} ({items.length})
       </div>
       <ul className="space-y-1">

@@ -69,7 +69,7 @@ export function TemplatePreviewDrawer({
             </div>
             {all.map((kind) => grouped[kind]?.length ? (
               <div key={kind}>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">{KIND_LABEL[kind] ?? kind}s</div>
+                <div className="text-xs normal-case text-muted-foreground mb-1">{KIND_LABEL[kind] ?? kind}s</div>
                 <div className="space-y-1">
                   {grouped[kind].map((c) => (
                     <div key={c.id} className="text-xs border-l-2 border-border pl-2 py-1">

@@ -37,20 +37,20 @@ export function AnnouncementNoticeBanner() {
       {/* PREMIUM ANNOUNCEMENT NOTICE BANNER */}
       {!dismissed && (
         <div className={`${maxWidthClass} mx-auto ${paddingClass} mt-3 mb-1 transition-all duration-200`}>
-          <div className="relative overflow-hidden bg-card/95 text-foreground px-4 py-2.5 rounded-xl shadow-lg border border-primary/25 backdrop-blur-sm flex flex-col sm:flex-row items-center justify-between gap-3 group hover:border-primary/40 transition-all duration-300">
+          <div className="relative overflow-hidden bg-card/95 text-foreground px-4 py-2.5 rounded-xl shadow-none border border-primary/25 backdrop-blur-sm flex flex-col sm:flex-row items-center justify-between gap-3 group hover:border-primary/40 transition-all duration-300">
             {/* AMBIENT GLOW BACKDROP */}
             <div className="absolute -top-12 -left-12 w-32 h-32 bg-primary/10 rounded-full blur-2xl pointer-events-none group-hover:bg-primary/20 transition-all duration-500" />
             
             <div className="flex items-center gap-3 z-10">
-              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary/20 via-blue-500/10 to-indigo-500/20 border border-primary/30 flex items-center justify-center text-primary shrink-0 shadow-sm">
+              <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-primary/20 via-blue-500/10 to-indigo-500/20 border border-primary/30 flex items-center justify-center text-primary shrink-0 shadow-none">
                 <Sparkles className="h-4 w-4 text-primary animate-pulse" />
               </div>
               <div className="space-y-0.5 text-left">
                 <div className="flex items-center gap-2">
-                  <span className="font-bold text-xs tracking-wide text-foreground flex items-center gap-1.5">
+                  <span className="font-semibold text-xs tracking-wide text-foreground flex items-center gap-1.5">
                     ✨ Explore Daily Flow: Interactive Product Tour
                   </span>
-                  <span className="hidden sm:inline-flex items-center whitespace-nowrap shrink-0 font-mono text-[10px] bg-primary/15 text-primary border border-primary/30 px-2.5 py-0.5 rounded-full font-bold shadow-xs">
+                  <span className="hidden sm:inline-flex items-center whitespace-nowrap shrink-0 font-mono text-[10px] bg-primary/15 text-primary border border-primary/30 px-2.5 py-0.5 rounded-full font-semibold shadow-none">
                     ⚡ 9-STEP TOUR
                   </span>
                 </div>
@@ -64,7 +64,7 @@ export function AnnouncementNoticeBanner() {
               <Button
                 onClick={() => setDemoOpen(true)}
                 size="sm"
-                className="bg-gradient-to-r from-blue-600 via-indigo-600 to-primary hover:brightness-110 text-white font-bold text-xs px-4 py-1.5 h-8 rounded-lg shadow-md gap-1.5 transition-all cursor-pointer w-full sm:w-auto hover:scale-[1.02] active:scale-[0.98]"
+                className="bg-gradient-to-r from-blue-600 via-indigo-600 to-primary hover:brightness-110 text-white font-semibold text-xs px-4 py-1.5 h-8 rounded-lg shadow-none gap-1.5 transition-all cursor-pointer w-full sm:w-auto hover:scale-[1.02] active:scale-[0.98]"
               >
                 <Play className="h-3 w-3 fill-current" /> Start Interactive Tour
               </Button>

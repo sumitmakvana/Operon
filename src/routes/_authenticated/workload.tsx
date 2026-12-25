@@ -61,7 +61,7 @@ function WorkloadPage() {
                 <div className="font-medium">{r.profile.display_name}</div>
                 <div className="text-xs text-muted-foreground">{r.active} active · {r.delayed} delayed · {r.blocked} blocked</div>
               </div>
-              <span className={`text-[10px] uppercase tracking-wide px-1.5 py-0.5 rounded border ${
+              <span className={`text-[10px] normal-case tracking-wide px-1.5 py-0.5 rounded border ${
                 r.state === "over" ? "border-priority-high/40 text-priority-high bg-priority-high/10" :
                 r.state === "under" ? "border-priority-low/40 text-priority-low bg-priority-low/10" :
                 "border-status-completed/40 text-status-completed bg-status-completed/10"

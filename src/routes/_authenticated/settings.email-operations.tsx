@@ -163,7 +163,7 @@ function EmailOperationsPage() {
     <div className="max-w-3xl mx-auto px-3 md:px-4 py-4 space-y-5">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-semibold">Email Operations</h1>
-        <Button onClick={saveAll} disabled={busy} size="sm" className="gap-1.5 shadow-sm">
+        <Button onClick={saveAll} disabled={busy} size="sm" className="gap-1.5 shadow-none">
           <Save className="w-4 h-4" /> {busy ? "Saving…" : "Save Changes"}
         </Button>
       </div>
@@ -203,7 +203,7 @@ function EmailOperationsPage() {
 
       {/* 1. Global Schedules */}
       <Card className="p-4 space-y-4 border-indigo-500/30 bg-indigo-500/5">
-        <h2 className="text-sm font-bold flex items-center gap-2">
+        <h2 className="text-sm font-semibold flex items-center gap-2">
           <Clock className="w-4 h-4 text-indigo-500" />
           <span>Digest Schedules & Reminder Frequencies</span>
         </h2>
@@ -228,7 +228,7 @@ function EmailOperationsPage() {
       {/* 2. Recipient Groups */}
       <Card className="p-4 space-y-4 border-indigo-500/30 bg-indigo-500/5">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-foreground flex items-center gap-2">
+          <h2 className="text-sm font-semibold text-foreground flex items-center gap-2">
             <Mail className="w-4 h-4 text-indigo-500" />
             <span>EOD Team Digest Recipient Settings</span>
           </h2>
@@ -245,7 +245,7 @@ function EmailOperationsPage() {
               <label
                 className={`flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer ${
                   sendToManagers
-                    ? "border-indigo-500/50 bg-indigo-500/10 shadow-xs"
+                    ? "border-indigo-500/50 bg-indigo-500/10 shadow-none"
                     : "border-border/50 bg-background/60 hover:bg-background"
                 }`}
               >
@@ -269,7 +269,7 @@ function EmailOperationsPage() {
               <label
                 className={`flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer ${
                   sendToAdmins
-                    ? "border-indigo-500/50 bg-indigo-500/10 shadow-xs"
+                    ? "border-indigo-500/50 bg-indigo-500/10 shadow-none"
                     : "border-border/50 bg-background/60 hover:bg-background"
                 }`}
               >
@@ -293,7 +293,7 @@ function EmailOperationsPage() {
               <label
                 className={`flex items-center gap-3 p-3 rounded-lg border transition-all cursor-pointer ${
                   sendToCustom
-                    ? "border-emerald-500/60 bg-emerald-500/15 shadow-xs"
+                    ? "border-emerald-500/60 bg-emerald-500/15 shadow-none"
                     : "border-border/50 bg-background/60 hover:bg-background"
                 }`}
               >
@@ -304,7 +304,7 @@ function EmailOperationsPage() {
                   className="accent-emerald-500 w-4 h-4 rounded cursor-pointer"
                 />
                 <div className="flex-1">
-                  <div className="font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
+                  <div className="font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                     🎯 Designated Custom Email Address(es)
                   </div>
                   <div className="text-[11px] text-emerald-700/80 dark:text-emerald-300/80 mt-0.5">
@@ -316,7 +316,7 @@ function EmailOperationsPage() {
 
             {/* Target Email Input */}
             <div className="pt-2">
-              <Label className="text-xs font-bold block mb-1">
+              <Label className="text-xs font-semibold block mb-1">
                 Target Email Address(es) for Reports
               </Label>
               <input
@@ -333,7 +333,7 @@ function EmailOperationsPage() {
 
       {/* 3. Provider Status & Instant Test */}
       <Card className="p-4 space-y-4">
-        <h2 className="text-sm font-bold flex items-center gap-2">
+        <h2 className="text-sm font-semibold flex items-center gap-2">
           <Activity className="w-4 h-4 text-emerald-500" />
           <span>Email Provider Status & Instant Dispatch Tests</span>
         </h2>
@@ -369,7 +369,7 @@ function EmailOperationsPage() {
                   toast.error("Error triggering email: " + (err as Error).message);
                 }
               }}
-              className="bg-amber-600 hover:bg-amber-700 text-white text-xs h-8.5 gap-1.5 shadow-sm font-semibold"
+              className="bg-amber-600 hover:bg-amber-700 text-white text-xs h-8.5 gap-1.5 shadow-none font-semibold"
             >
               <Send className="w-3.5 h-3.5" /> Test Morning Nudge Email
             </Button>
@@ -396,7 +396,7 @@ function EmailOperationsPage() {
                   toast.error("Error triggering email: " + (err as Error).message);
                 }
               }}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8.5 gap-1.5 shadow-sm font-semibold"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8.5 gap-1.5 shadow-none font-semibold"
             >
               <Send className="w-3.5 h-3.5" /> Test Member EOD Check-in Email
             </Button>
@@ -423,7 +423,7 @@ function EmailOperationsPage() {
                   toast.error("Error triggering email: " + (err as Error).message);
                 }
               }}
-              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs h-8.5 gap-1.5 shadow-sm font-semibold"
+              className="bg-indigo-600 hover:bg-indigo-700 text-white text-xs h-8.5 gap-1.5 shadow-none font-semibold"
             >
               <Send className="w-3.5 h-3.5" /> Test Manager EOD Summary Report
             </Button>

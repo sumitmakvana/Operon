@@ -113,10 +113,10 @@ export function DemoFeedbackDashboard() {
   };
 
   return (
-    <Card className="p-5 border-border/50 bg-card/60 backdrop-blur-sm shadow-md space-y-6">
+    <Card className="p-5 border-border/50 bg-card/60 backdrop-blur-sm shadow-none space-y-6">
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+          <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
             <Award className="h-5 w-5 text-amber-500" />
             Interactive App Guide Utility Feedback & Response Logs
           </h2>
@@ -160,7 +160,7 @@ export function DemoFeedbackDashboard() {
         <div className="p-4 rounded-xl bg-violet-500/10 border border-violet-500/20 flex items-center justify-between">
           <div>
             <span className="text-xs text-muted-foreground font-medium block">Total Demo Submissions</span>
-            <span className="text-2xl font-bold text-violet-400 font-mono">{stats.totalResponses}</span>
+            <span className="text-2xl font-semibold text-violet-400 font-mono">{stats.totalResponses}</span>
           </div>
           <MessageSquare className="h-7 w-7 text-violet-400 opacity-80" />
         </div>
@@ -168,7 +168,7 @@ export function DemoFeedbackDashboard() {
         <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-between">
           <div>
             <span className="text-xs text-muted-foreground font-medium block">App Usefulness Verdict</span>
-            <span className="text-2xl font-bold text-emerald-400 font-mono">{stats.usefulPercentage}% Useful</span>
+            <span className="text-2xl font-semibold text-emerald-400 font-mono">{stats.usefulPercentage}% Useful</span>
           </div>
           <ThumbsUp className="h-7 w-7 text-emerald-400 opacity-80" />
         </div>
@@ -176,7 +176,7 @@ export function DemoFeedbackDashboard() {
         <div className="p-4 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between">
           <div>
             <span className="text-xs text-muted-foreground font-medium block">Average App Rating</span>
-            <span className="text-2xl font-bold text-amber-400 font-mono">{stats.averageRating} / 5.0 ⭐</span>
+            <span className="text-2xl font-semibold text-amber-400 font-mono">{stats.averageRating} / 5.0 ⭐</span>
           </div>
           <Star className="h-7 w-7 text-amber-400 fill-amber-400 opacity-80" />
         </div>
@@ -184,7 +184,7 @@ export function DemoFeedbackDashboard() {
 
       {/* DETAILED USER FEEDBACK LOGS TABLE */}
       <div className="space-y-3">
-        <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
+        <h3 className="text-xs font-semibold text-muted-foreground normal-case">
           Individual User Responses ({stats.responses.length})
         </h3>
 
@@ -198,8 +198,8 @@ export function DemoFeedbackDashboard() {
               <div key={res.id || idx} className="p-3.5 rounded-xl border border-border/50 bg-background/50 space-y-2 hover:bg-background/80 transition-colors">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-bold text-foreground">{res.user_email || "Demo User"}</span>
-                    <Badge variant="outline" className="text-[10px] uppercase font-semibold">
+                    <span className="text-xs font-semibold text-foreground">{res.user_email || "Demo User"}</span>
+                    <Badge variant="outline" className="text-[10px] normal-case font-semibold">
                       {res.user_role || "member"}
                     </Badge>
                     <Badge className={
@@ -218,7 +218,7 @@ export function DemoFeedbackDashboard() {
                         }`}
                       />
                     ))}
-                    <span className="text-xs font-bold font-mono ml-1">{res.overall_rating || 5}/5</span>
+                    <span className="text-xs font-semibold font-mono ml-1">{res.overall_rating || 5}/5</span>
                   </div>
                 </div>
 

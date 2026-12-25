@@ -31,7 +31,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   notFoundComponent: () => (
     <div className="min-h-screen flex items-center justify-center bg-background text-foreground">
       <div className="text-center">
-        <h1 className="text-5xl font-bold">404</h1>
+        <h1 className="text-5xl font-semibold">404</h1>
         <p className="mt-2 text-muted-foreground">Page not found</p>
         <Link to="/" className="mt-4 inline-block text-primary underline">Go home</Link>
       </div>

@@ -188,7 +188,7 @@ export function UX4GAccessibilityToolbar({
       {/* Skip to main content keyboard access link */}
       <a
         href="#main-content"
-        className="sr-only-focusable z-50 bg-primary text-primary-foreground font-semibold px-3 py-1.5 rounded focus:not-sr-only focus:absolute focus:top-2 focus:left-2 shadow-md outline-none"
+        className="sr-only-focusable z-50 bg-primary text-primary-foreground font-semibold px-3 py-1.5 rounded focus:not-sr-only focus:absolute focus:top-2 focus:left-2 shadow-none outline-none"
       >
         Skip to main content <ArrowDownCircle className="inline h-3.5 w-3.5 ml-1" />
       </a>
@@ -203,13 +203,13 @@ export function UX4GAccessibilityToolbar({
             className="w-full max-w-md bg-background text-foreground h-full flex flex-col shadow-2xl border-l border-border overflow-hidden animate-in slide-in-from-right duration-300"
           >
             {/* Header Banner - Matches app card / border theme */}
-            <div className="bg-card text-card-foreground p-4 flex items-center justify-between border-b border-border shadow-sm">
+            <div className="bg-card text-card-foreground p-4 flex items-center justify-between border-b border-border shadow-none">
               <div className="flex items-center gap-2">
                 <div className="p-1.5 rounded-md bg-primary/10 text-primary">
                   <Accessibility className="h-5 w-5" />
                 </div>
                 <div>
-                  <h2 className="font-bold text-sm md:text-base tracking-wide text-foreground">
+                  <h2 className="font-semibold text-sm md:text-base tracking-wide text-foreground">
                     Accessibility Options
                   </h2>
                 </div>
@@ -254,7 +254,7 @@ export function UX4GAccessibilityToolbar({
             <div className="flex-1 overflow-y-auto p-4 space-y-6 bg-background">
               {/* Category 1: Color Adjustment */}
               <div>
-                <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3 flex items-center justify-between">
+                <h3 className="text-xs font-semibold text-muted-foreground normal-case mb-3 flex items-center justify-between">
                   <span>Color Adjustment</span>
                   <span className="text-[10px] bg-muted px-2 py-0.5 rounded text-muted-foreground font-mono">5 Options</span>
                 </h3>
@@ -305,7 +305,7 @@ export function UX4GAccessibilityToolbar({
 
               {/* Category 2: Content Adjustment */}
               <div>
-                <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3 flex items-center justify-between">
+                <h3 className="text-xs font-semibold text-muted-foreground normal-case mb-3 flex items-center justify-between">
                   <span>Content Adjustment</span>
                   <span className="text-[10px] bg-muted px-2 py-0.5 rounded text-muted-foreground font-mono">5 Options</span>
                 </h3>
@@ -331,7 +331,7 @@ export function UX4GAccessibilityToolbar({
                   />
                   <CardButton
                     label="Text Spacing"
-                    icon={<Type className="h-4 w-4 tracking-widest" />}
+                    icon={<Type className="h-4 w-4 normal-case" />}
                     active={textSpacing}
                     onClick={() => setTextSpacing(!textSpacing)}
                     viewMode={viewMode}
@@ -355,7 +355,7 @@ export function UX4GAccessibilityToolbar({
 
               {/* Category 3: Orientation Adjustment */}
               <div>
-                <h3 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3 flex items-center justify-between">
+                <h3 className="text-xs font-semibold text-muted-foreground normal-case mb-3 flex items-center justify-between">
                   <span>Orientation Adjustment</span>
                   <span className="text-[10px] bg-muted px-2 py-0.5 rounded text-muted-foreground font-mono">6 Options</span>
                 </h3>
@@ -459,7 +459,7 @@ function CardButton({
           <span className="text-xs font-medium">{label}</span>
         </div>
         {active && (
-          <span className="flex items-center gap-1 text-[10px] font-bold text-primary bg-primary/20 px-2 py-0.5 rounded-full">
+          <span className="flex items-center gap-1 text-[10px] font-semibold text-primary bg-primary/20 px-2 py-0.5 rounded-full">
             <Check className="h-3 w-3" /> Active
           </span>
         )}
@@ -472,7 +472,7 @@ function CardButton({
       type="button"
       onClick={onClick}
       className={cn(
-        "relative flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all bg-card text-card-foreground aspect-square shadow-sm hover:shadow-md",
+        "relative flex flex-col items-center justify-center p-3 rounded-xl border text-center transition-all bg-card text-card-foreground aspect-square shadow-none hover:shadow-none",
         active
           ? "border-primary ring-2 ring-primary/30 bg-primary/10 font-semibold"
           : "border-border hover:border-primary/50 hover:bg-accent/60 text-muted-foreground hover:text-foreground"
@@ -483,7 +483,7 @@ function CardButton({
         <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary ring-2 ring-background" />
       )}
       {badge && (
-        <span className="absolute top-1.5 left-1.5 text-[9px] font-bold bg-primary text-primary-foreground px-1 rounded">
+        <span className="absolute top-1.5 left-1.5 text-[9px] font-semibold bg-primary text-primary-foreground px-1 rounded">
           {badge}
         </span>
       )}

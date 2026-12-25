@@ -178,7 +178,7 @@ function PlanningPage() {
 
       {selected.size > 0 && (
         <div className="fixed bottom-16 md:bottom-3 left-3 right-3 z-40">
-          <Card className="p-2 flex flex-wrap items-center gap-2 shadow-lg border-primary/40">
+          <Card className="p-2 flex flex-wrap items-center gap-2 shadow-none border-primary/40">
             <span className="text-xs font-medium pl-1">{selected.size} selected</span>
             <Select onValueChange={bulkReassign}>
               <SelectTrigger className="h-8 w-36 text-xs"><UserIcon className="h-3 w-3 mr-1" /><SelectValue placeholder="Reassign" /></SelectTrigger>

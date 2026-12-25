@@ -37,7 +37,7 @@ export function AuthShowcase() {
       line: "Start the day with a plan the team can see.",
       detail: (
         <>
-          <b className="font-medium text-[#E4E6EB]">8h planned</b> across 5 tasks, owners assigned
+          <b className="font-medium text-foreground">8h planned</b> across 5 tasks, owners assigned
         </>
       ),
     },
@@ -47,7 +47,7 @@ export function AuthShowcase() {
       line: "Log time as it happens, against the plan.",
       detail: (
         <>
-          Month-end reconciliation <span className="text-[#8E98F2]"><LiveTimer reduced={reduced} /></span>
+          Month-end reconciliation <span className="text-foreground"><LiveTimer reduced={reduced} /></span>
         </>
       ),
     },
@@ -57,7 +57,7 @@ export function AuthShowcase() {
       line: "Raise what is stuck while it can still be fixed.",
       detail: (
         <>
-          <b className="font-medium text-[#E4E6EB]">Pune dispatch delay</b> raised, Finance replied in 12 min
+          <b className="font-medium text-foreground">Pune dispatch delay</b> raised, Finance replied in 12 min
         </>
       ),
     },
@@ -67,8 +67,8 @@ export function AuthShowcase() {
       line: "End with a report that matches what happened.",
       detail: (
         <>
-          <CheckCircle2 className="mr-1.5 -mt-0.5 inline h-3.5 w-3.5 text-[#5FD3A0]" />
-          <b className="font-medium text-[#E4E6EB]">5h 42m</b> logged, end-of-day report sent
+          <CheckCircle2 className="mr-1.5 -mt-0.5 inline h-3.5 w-3.5 text-emerald-400" />
+          <b className="font-medium text-foreground">5h 42m</b> logged, end-of-day report sent
         </>
       ),
     },
@@ -86,13 +86,13 @@ export function AuthShowcase() {
       className="relative hidden lg:flex flex-col justify-center px-12 xl:px-20 py-10 text-left"
     >
       {/* The two halves meet on a slant: the panel is cut diagonally and edged with a thin line. */}
-      <div aria-hidden="true" className="absolute inset-0 bg-[#0A0E1C]/35 [clip-path:polygon(0_0,100%_0,calc(100%-72px)_100%,0_100%)]" />
+      <div aria-hidden="true" className="absolute inset-0 bg-card/35 [clip-path:polygon(0_0,100%_0,calc(100%-72px)_100%,0_100%)]" />
       <svg aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
         <defs>
           <linearGradient id="sc-edge" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#5E6AD2" stopOpacity="0" />
-            <stop offset="0.5" stopColor="#8E98F2" stopOpacity="0.9" />
-            <stop offset="1" stopColor="#5E6AD2" stopOpacity="0" />
+            <stop offset="0" stopColor="#8a8a8a" stopOpacity="0" />
+            <stop offset="0.5" stopColor="#e0e0e0" stopOpacity="0.9" />
+            <stop offset="1" stopColor="#8a8a8a" stopOpacity="0" />
           </linearGradient>
         </defs>
         <line x1="100%" y1="0" x2="calc(100% - 72px)" y2="100%" stroke="url(#sc-edge)" strokeWidth="1.5" />
@@ -112,14 +112,14 @@ export function AuthShowcase() {
           <img
             src="/brand/operon-logo-on-dark.png"
             alt=""
-            className="h-12 [@media(max-height:700px)]:h-10 w-auto"
+            className="grayscale brightness-150 h-12 [@media(max-height:700px)]:h-10 w-auto"
           />
-          <span className="text-[30px] [@media(max-height:700px)]:text-[26px] font-semibold tracking-[0.18em] text-[#F7F8F8]">OPERON</span>
+          <span className="text-[30px] [@media(max-height:700px)]:text-[26px] font-semibold tracking-[0.18em] text-foreground">OPERON</span>
         </div>
 
         <h2
           id="auth-pitch"
-          className="sc-in mt-10 [@media(max-height:780px)]:mt-6 text-[44px] [@media(max-height:780px)]:text-[34px] font-semibold leading-[1.06] tracking-[-0.03em] text-[#F7F8F8]"
+          className="sc-in mt-10 [@media(max-height:780px)]:mt-6 text-[44px] [@media(max-height:780px)]:text-[34px] font-semibold leading-[1.06] tracking-[-0.03em] text-foreground"
           style={{ animationDelay: ".12s" }}
         >
           Know what got
@@ -127,7 +127,7 @@ export function AuthShowcase() {
           done today.
         </h2>
         <p
-          className="sc-in mt-4 max-w-[46ch] text-[16px] [@media(max-height:780px)]:text-[15px] leading-relaxed text-[#A4A9B3] [@media(max-height:680px)]:hidden"
+          className="sc-in mt-4 max-w-[46ch] text-[16px] [@media(max-height:780px)]:text-[15px] leading-relaxed text-muted-foreground [@media(max-height:680px)]:hidden"
           style={{ animationDelay: ".22s" }}
         >
           Daily execution and operations for your team, from the first plan of the morning to the last report of the
@@ -147,13 +147,13 @@ export function AuthShowcase() {
                   type="button"
                   onClick={() => setActive(i)}
                   aria-current={on ? "step" : undefined}
-                  className="group flex w-full items-start gap-4 py-2.5 [@media(max-height:780px)]:py-1.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#5E6AD2]/70 rounded-lg"
+                  className="group flex w-full items-start gap-4 py-2.5 [@media(max-height:780px)]:py-1.5 text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 rounded-lg"
                 >
                   <span
                     className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-500 ${
                       on
-                        ? "border-[#5E6AD2] bg-[#5E6AD2]/20 text-[#B7BDF5]"
-                        : "border-white/10 bg-white/[0.03] text-[#6F7480] group-hover:text-[#A4A9B3]"
+                        ? "border-ring bg-primary/20 text-foreground"
+                        : "border-white/10 bg-white/[0.03] text-muted-foreground group-hover:text-muted-foreground"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -161,7 +161,7 @@ export function AuthShowcase() {
                   <span className="min-w-0 flex-1">
                     <span
                       className={`block text-[16px] font-medium transition-colors duration-500 ${
-                        on ? "text-[#F7F8F8]" : "text-[#7C818C] group-hover:text-[#A4A9B3]"
+                        on ? "text-foreground" : "text-muted-foreground group-hover:text-muted-foreground"
                       }`}
                     >
                       {title}
@@ -172,15 +172,15 @@ export function AuthShowcase() {
                       }`}
                     >
                       <span className="overflow-hidden">
-                        <span key={active} className="sc-detail block pt-1 text-[14px] text-[#A4A9B3]">
+                        <span key={active} className="sc-detail block pt-1 text-[14px] text-muted-foreground">
                           {line}
                         </span>
-                        <span className="mt-2.5 block rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-[13px] text-[#A4A9B3]">
+                        <span className="mt-2.5 block rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-[13px] text-muted-foreground">
                           {detail}
                         </span>
                         <span className="mt-2.5 block h-[3px] overflow-hidden rounded-full bg-white/[0.08]">
-                          {on && !paused && !reduced && <span key={active} className="sc-bar block h-full rounded-full bg-[#5E6AD2]" />}
-                          {on && (paused || reduced) && <span className="block h-full w-full rounded-full bg-[#5E6AD2]/60" />}
+                          {on && !paused && !reduced && <span key={active} className="sc-bar block h-full rounded-full bg-primary" />}
+                          {on && (paused || reduced) && <span className="block h-full w-full rounded-full bg-primary/60" />}
                         </span>
                       </span>
                     </span>

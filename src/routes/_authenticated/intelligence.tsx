@@ -162,7 +162,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <div className="text-2xl font-semibold">{value}</div>
-      <div className="text-[10px] text-muted-foreground uppercase tracking-wide">{label}</div>
+      <div className="text-[10px] text-muted-foreground normal-case tracking-wide">{label}</div>
     </div>
   );
 }

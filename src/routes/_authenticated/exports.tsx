@@ -122,7 +122,7 @@ function MultiSelectFilter({
           onClick={() => setOpen(!open)}
           className={cn(
             "h-8 w-full px-2.5 text-xs bg-input/40 border rounded-md text-foreground flex items-center justify-between gap-1.5 focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer hover:bg-accent/40 transition-colors",
-            !isAllDefault && "border-primary/50 text-primary font-bold bg-primary/5"
+            !isAllDefault && "border-primary/50 text-primary font-semibold bg-primary/5"
           )}
         >
           <span className="truncate text-left font-medium">{displayText}</span>
@@ -137,7 +137,7 @@ function MultiSelectFilter({
                 <button
                   type="button"
                   onClick={handleSelectAllToggle}
-                  className="text-xs font-bold text-primary hover:underline flex items-center gap-1 cursor-pointer"
+                  className="text-xs font-semibold text-primary hover:underline flex items-center gap-1 cursor-pointer"
                 >
                   <CheckSquare className="h-3 w-3" />
                   <span>{isAllSelected ? "Deselect All" : `Select All (${options.length})`}</span>
@@ -508,7 +508,7 @@ function ExportsPage() {
               <Button
                 size="sm"
                 disabled={loading || exportingSheets || (isCurrentTabEmpty && !hasProjectSheets)}
-                className="h-8 text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm transition-colors cursor-pointer"
+                className="h-8 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground shadow-none transition-colors cursor-pointer"
               >
                 {exportingSheets ? (
                   <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin" />
@@ -551,14 +551,14 @@ function ExportsPage() {
       </div>
 
       {/* Prominent Top Report Selection Tabs */}
-      <div className="flex items-center gap-2 p-1 bg-card border border-border/80 rounded-xl shadow-xs">
+      <div className="flex items-center gap-2 p-1 bg-card border border-border/80 rounded-xl shadow-none">
         <button
           type="button"
           onClick={() => setActiveTab("member")}
           className={cn(
             "flex-1 flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-lg text-xs font-semibold transition-all cursor-pointer",
             activeTab === "member"
-              ? "bg-primary text-primary-foreground shadow-sm ring-1 ring-primary/20"
+              ? "bg-primary text-primary-foreground shadow-none ring-1 ring-primary/20"
               : "text-muted-foreground hover:text-foreground hover:bg-accent/40"
           )}
         >
@@ -572,7 +572,7 @@ function ExportsPage() {
           className={cn(
             "flex-1 flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-lg text-xs font-semibold transition-all cursor-pointer",
             activeTab === "project"
-              ? "bg-primary text-primary-foreground shadow-sm ring-1 ring-primary/20"
+              ? "bg-primary text-primary-foreground shadow-none ring-1 ring-primary/20"
               : "text-muted-foreground hover:text-foreground hover:bg-accent/40"
           )}
         >
@@ -582,9 +582,9 @@ function ExportsPage() {
       </div>
 
       {/* Filter Controls Card */}
-      <Card className="p-4 bg-card border-border/80 shadow-sm space-y-3.5">
+      <Card className="p-4 bg-card border-border/80 shadow-none space-y-3.5">
         <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold text-foreground uppercase tracking-wider flex items-center gap-1.5">
+          <h2 className="text-xs font-semibold text-foreground normal-case flex items-center gap-1.5">
             <Layers className="h-3.5 w-3.5 text-primary" /> Report Scope & Multi-Filters
           </h2>
           <div className="flex items-center gap-2">
@@ -622,7 +622,7 @@ function ExportsPage() {
                 className={cn(
                   "px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer",
                   dateMode === "month"
-                    ? "bg-primary text-primary-foreground shadow-xs"
+                    ? "bg-primary text-primary-foreground shadow-none"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -634,7 +634,7 @@ function ExportsPage() {
                 className={cn(
                   "px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer",
                   dateMode === "custom"
-                    ? "bg-primary text-primary-foreground shadow-xs"
+                    ? "bg-primary text-primary-foreground shadow-none"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
@@ -738,7 +738,7 @@ function ExportsPage() {
       </Card>
 
       {/* Active Table Preview Card */}
-      <Card className="bg-card border-border/80 shadow-sm overflow-hidden">
+      <Card className="bg-card border-border/80 shadow-none overflow-hidden">
         {/* Table Subheader Metadata */}
         <div className="p-3 border-b border-border/60 bg-muted/20 flex flex-wrap items-center justify-between gap-2">
           <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
@@ -757,7 +757,7 @@ function ExportsPage() {
               <span>Members: <strong className="text-foreground">{reportData.meta.totalMembers}</strong></span>
               <span>•</span>
               <span className="px-1.5 py-0.5 bg-primary/10 text-primary rounded border border-primary/20">
-                Team Gross Capacity: <strong className="text-primary font-bold">{reportData.meta.totalMembers * reportData.meta.totalWorkingHours}h</strong>
+                Team Gross Capacity: <strong className="text-primary font-semibold">{reportData.meta.totalMembers * reportData.meta.totalWorkingHours}h</strong>
               </span>
               {(() => {
                 // Till today (MTD): expected = working days so far x daily capacity x members in the active filters.
@@ -849,7 +849,7 @@ function ExportsPage() {
             <>
               <table className="w-full text-xs text-left border-collapse">
                 <thead>
-                  <tr className="bg-muted/40 border-b border-border text-muted-foreground font-medium text-[11px] uppercase tracking-wider">
+                  <tr className="bg-muted/40 border-b border-border text-muted-foreground font-medium text-[11px] normal-case">
                     <th className="py-2.5 px-4 w-1/3">Project</th>
                     <th className="py-2.5 px-4 text-right w-36">Team Hours</th>
                     <th
@@ -892,7 +892,7 @@ function ExportsPage() {
                           className={cn(
                             "transition-colors group",
                             isTotal
-                              ? "bg-primary/5 font-bold text-foreground border-t-2 border-border/80 cursor-default"
+                              ? "bg-primary/5 font-semibold text-foreground border-t-2 border-border/80 cursor-default"
                               : "hover:bg-accent/40 text-foreground cursor-pointer"
                           )}
                         >
@@ -900,7 +900,7 @@ function ExportsPage() {
                             {isTotal ? (
                               <span>{pRow.projectName}</span>
                             ) : (
-                              <span className="font-bold group-hover:text-primary transition-colors">
+                              <span className="font-semibold group-hover:text-primary transition-colors">
                                 {pRow.projectName}
                               </span>
                             )}
@@ -922,7 +922,7 @@ function ExportsPage() {
                               pRow.totalWorkingHours
                             )}
                           </td>
-                          <td className="py-2.5 px-4 text-right font-mono font-bold text-primary">
+                          <td className="py-2.5 px-4 text-right font-mono font-semibold text-primary">
                             <span className={cn(
                               "inline-block px-2 py-0.5 rounded text-[11px] transition-colors group-hover:bg-primary/20",
                               isTotal ? "bg-primary/20 text-primary" : "bg-primary/10 text-primary border border-primary/20"
@@ -943,7 +943,7 @@ function ExportsPage() {
                   <HelpCircle className="h-3.5 w-3.5 text-primary shrink-0" />
                   <span>
                     <strong className="text-foreground font-sans font-medium">Resource FTE Formula:</strong>{" "}
-                    <code className="text-primary font-bold">Team Logged Hours ÷ Per Member {periodWord} Hours</code> (e.g. 40.4h ÷ 168h = <strong className="text-emerald-400">0.2 FTE</strong>)
+                    <code className="text-primary font-semibold">Team Logged Hours ÷ Per Member {periodWord} Hours</code> (e.g. 40.4h ÷ 168h = <strong className="text-emerald-400">0.2 FTE</strong>)
                   </span>
                 </div>
                 {reportData?.meta && (
@@ -957,7 +957,7 @@ function ExportsPage() {
             /* TAB 1: Member Capacity Breakdown Table */
             <table className="w-full text-xs text-left border-collapse">
               <thead className="sticky top-0 z-10 bg-card shadow-[0_1px_0_0_var(--border)]">
-                <tr className="bg-muted/40 border-b border-border text-muted-foreground font-medium text-[11px] uppercase tracking-wider">
+                <tr className="bg-muted/40 border-b border-border text-muted-foreground font-medium text-[11px] normal-case">
                   <th className="py-2.5 px-3 w-1/4">Team Member</th>
                   <th className="py-2.5 px-1 w-4"></th>
                   <th className="py-2.5 px-3 w-1/4">Project</th>
@@ -1054,7 +1054,7 @@ function ExportsPage() {
                             </span>
                           ) : isTotal ? (
                             <div className="flex flex-col gap-0.5">
-                              <span className="font-bold text-foreground">Total</span>
+                              <span className="font-semibold text-foreground">Total</span>
                               {row.availableCapacity !== undefined && (
                                 <span className="text-[10px] font-normal text-muted-foreground font-mono">
                                   Capacity {row.totalWorkingHours}h − Leave {row.leaveHours ?? 0}h = Available{" "}
@@ -1089,7 +1089,7 @@ function ExportsPage() {
                           <span
                             className={cn(
                               "inline-block px-1.5 py-0.5 rounded text-[11px]",
-                              isTotal && "bg-primary/10 text-primary font-bold",
+                              isTotal && "bg-primary/10 text-primary font-semibold",
                               isTotal && parseFloat(row.pctProject) > 100 && "bg-red-500/10 text-red-400",
                               isOver && "text-red-400",
                               isLeave && "text-amber-400",
@@ -1561,7 +1561,7 @@ function ProjectDetailModal({
                 <Briefcase className="h-5 w-5" />
               </div>
               <div>
-                <DialogTitle className="text-lg font-bold text-foreground flex items-center gap-2">
+                <DialogTitle className="text-lg font-semibold text-foreground flex items-center gap-2">
                   <span>{projectName}</span>
                   <span className="text-xs font-normal text-muted-foreground px-2 py-0.5 rounded bg-muted/60 border border-border/40 font-mono">
                     {reportData?.meta.monthLabel}
@@ -1591,20 +1591,20 @@ function ProjectDetailModal({
           {/* Quick Metrics Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 font-mono">
             <div className="p-2 rounded-lg bg-background/60 border border-border/50 flex flex-col">
-              <span className="text-[10px] text-muted-foreground uppercase font-sans">Total Team Hours</span>
-              <span className="text-base font-bold text-emerald-400">{Math.round(totalProjectHours * 10) / 10}h</span>
+              <span className="text-[10px] text-muted-foreground normal-case font-sans">Total Team Hours</span>
+              <span className="text-base font-semibold text-emerald-400">{Math.round(totalProjectHours * 10) / 10}h</span>
             </div>
             <div className="p-2 rounded-lg bg-background/60 border border-border/50 flex flex-col">
-              <span className="text-[10px] text-muted-foreground uppercase font-sans">Resource FTE</span>
-              <span className="text-base font-bold text-primary">{projectSummaryMeta?.noOfResources ?? 0}</span>
+              <span className="text-[10px] text-muted-foreground normal-case font-sans">Resource FTE</span>
+              <span className="text-base font-semibold text-primary">{projectSummaryMeta?.noOfResources ?? 0}</span>
             </div>
             <div className="p-2 rounded-lg bg-background/60 border border-border/50 flex flex-col">
-              <span className="text-[10px] text-muted-foreground uppercase font-sans">Active Members</span>
-              <span className="text-base font-bold text-foreground">{memberRows.length}</span>
+              <span className="text-[10px] text-muted-foreground normal-case font-sans">Active Members</span>
+              <span className="text-base font-semibold text-foreground">{memberRows.length}</span>
             </div>
             <div className="p-2 rounded-lg bg-background/60 border border-border/50 flex flex-col">
-              <span className="text-[10px] text-muted-foreground uppercase font-sans">Total Tasks</span>
-              <span className="text-base font-bold text-amber-400">{loadingTasks ? "..." : projectTasks.length}</span>
+              <span className="text-[10px] text-muted-foreground normal-case font-sans">Total Tasks</span>
+              <span className="text-base font-semibold text-amber-400">{loadingTasks ? "..." : projectTasks.length}</span>
             </div>
           </div>
         </DialogHeader>
@@ -1618,7 +1618,7 @@ function ProjectDetailModal({
               className={cn(
                 "px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer",
                 activeModalTab === "members"
-                  ? "bg-primary text-primary-foreground shadow-xs"
+                  ? "bg-primary text-primary-foreground shadow-none"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -1631,7 +1631,7 @@ function ProjectDetailModal({
               className={cn(
                 "px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer",
                 activeModalTab === "daily"
-                  ? "bg-primary text-primary-foreground shadow-xs"
+                  ? "bg-primary text-primary-foreground shadow-none"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -1644,7 +1644,7 @@ function ProjectDetailModal({
               className={cn(
                 "px-3 py-1.5 rounded-md text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer",
                 activeModalTab === "tasks"
-                  ? "bg-primary text-primary-foreground shadow-xs"
+                  ? "bg-primary text-primary-foreground shadow-none"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -1697,7 +1697,7 @@ function ProjectDetailModal({
                 <div className="border border-border/80 rounded-lg overflow-hidden bg-card">
                   <table className="w-full text-xs text-left border-collapse">
                     <thead>
-                      <tr className="bg-muted/40 border-b border-border text-muted-foreground font-medium text-[11px] uppercase tracking-wider">
+                      <tr className="bg-muted/40 border-b border-border text-muted-foreground font-medium text-[11px] normal-case">
                         <th className="py-2.5 px-4">Team Member</th>
                         <th className="py-2.5 px-4 text-right">Logged Hours</th>
                         <th className="py-2.5 px-4 text-right">Auto Hours</th>
@@ -1725,7 +1725,7 @@ function ProjectDetailModal({
                           >
                             <td className="py-2.5 px-4 font-semibold flex items-center justify-between gap-2.5">
                               <div className="flex items-center gap-2.5">
-                                <div className="h-7 w-7 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs font-bold border border-primary/30 shrink-0 font-mono">
+                                <div className="h-7 w-7 rounded-full bg-primary/20 text-primary flex items-center justify-center text-xs font-semibold border border-primary/30 shrink-0 font-mono">
                                   {initial}
                                 </div>
                                 <div className="flex items-center gap-2">
@@ -1743,13 +1743,13 @@ function ProjectDetailModal({
                                 </div>
                               </div>
                             </td>
-                            <td className="py-2.5 px-4 text-right font-mono font-bold text-emerald-400">
+                            <td className="py-2.5 px-4 text-right font-mono font-semibold text-emerald-400">
                               {m.hours}h
                             </td>
                             <td className="py-2.5 px-4 text-right font-mono text-amber-400">
                               {m.autoHours ?? 0}h
                             </td>
-                            <td className="py-2.5 px-4 text-right font-mono font-bold text-primary">
+                            <td className="py-2.5 px-4 text-right font-mono font-semibold text-primary">
                               {pctOfProj}%
                             </td>
                             <td className="py-2.5 px-4">
@@ -1780,15 +1780,15 @@ function ProjectDetailModal({
                 groupedDailyLogs.map(([dateStr, logs]) => {
                   const dayTotalHours = logs.reduce((acc, l) => acc + (l.hours || 0), 0);
                   return (
-                    <div key={dateStr} className="border border-border/80 rounded-xl overflow-hidden bg-card/80 shadow-xs space-y-0">
+                    <div key={dateStr} className="border border-border/80 rounded-xl overflow-hidden bg-card/80 shadow-none space-y-0">
                       {/* Day Header */}
                       <div className="px-4 py-2.5 bg-muted/40 border-b border-border/60 flex items-center justify-between">
                         <div className="flex items-center gap-2">
                           <CalendarDays className="h-4 w-4 text-primary" />
-                          <span className="font-mono text-xs font-bold text-foreground">{dateStr}</span>
+                          <span className="font-mono text-xs font-semibold text-foreground">{dateStr}</span>
                           <span className="text-[11px] text-muted-foreground">({logs.length} logged entries)</span>
                         </div>
-                        <div className="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                        <div className="font-mono text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                           {Math.round(dayTotalHours * 10) / 10}h Logged Today
                         </div>
                       </div>
@@ -1796,7 +1796,7 @@ function ProjectDetailModal({
                       {/* Log Table */}
                       <table className="w-full text-xs text-left border-collapse">
                         <thead>
-                          <tr className="bg-muted/20 border-b border-border/40 text-muted-foreground font-medium text-[11px] uppercase tracking-wider">
+                          <tr className="bg-muted/20 border-b border-border/40 text-muted-foreground font-medium text-[11px] normal-case">
                             <th className="py-2 px-3 w-36">Member</th>
                             <th className="py-2 px-3 w-28 font-mono">Task Code</th>
                             <th className="py-2 px-3">Task & Activity</th>
@@ -1830,7 +1830,7 @@ function ProjectDetailModal({
                                     e.stopPropagation();
                                     handleTaskClick(log.task_id);
                                   }}
-                                  className="hover:underline font-mono text-primary font-bold cursor-pointer text-left flex items-center gap-1 group-hover:text-primary"
+                                  className="hover:underline font-mono text-primary font-semibold cursor-pointer text-left flex items-center gap-1 group-hover:text-primary"
                                   title="Click to open task details"
                                 >
                                   <span>{log.task_code}</span>
@@ -1853,18 +1853,18 @@ function ProjectDetailModal({
                                   <div className="text-[11px] text-muted-foreground italic mt-0.5">{log.notes}</div>
                                 )}
                               </td>
-                              <td className="py-2 px-3 text-right font-mono font-bold text-emerald-400">
+                              <td className="py-2 px-3 text-right font-mono font-semibold text-emerald-400">
                                 {log.hours}h
                               </td>
                             </tr>
                           ))}
                         </tbody>
                         <tfoot>
-                          <tr className="bg-muted/30 border-t border-border/60 text-xs font-bold font-mono">
-                            <td colSpan={3} className="py-2 px-3 text-right text-muted-foreground font-sans uppercase text-[10px] tracking-wider">
+                          <tr className="bg-muted/30 border-t border-border/60 text-xs font-semibold font-mono">
+                            <td colSpan={3} className="py-2 px-3 text-right text-muted-foreground font-sans normal-case text-[10px] normal-case">
                               Total Logged for {dateStr}:
                             </td>
-                            <td className="py-2 px-3 text-right text-emerald-400 font-bold">
+                            <td className="py-2 px-3 text-right text-emerald-400 font-semibold">
                               {Math.round(dayTotalHours * 10) / 10}h
                             </td>
                           </tr>
@@ -1882,16 +1882,16 @@ function ProjectDetailModal({
                   {fallbackDailyTasks.map(([dateStr, tasks]) => {
                     const dayTotalHours = tasks.reduce((acc, t) => acc + (t.actual_hours ?? t.planned_hours ?? 0), 0);
                     return (
-                      <div key={dateStr} className="border border-border/80 rounded-xl overflow-hidden bg-card/80 space-y-0 shadow-xs">
+                      <div key={dateStr} className="border border-border/80 rounded-xl overflow-hidden bg-card/80 space-y-0 shadow-none">
                         {/* Day Header */}
                         <div className="px-4 py-2 bg-muted/40 border-b border-border/60 flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <CalendarDays className="h-4 w-4 text-primary" />
-                            <span className="font-mono text-xs font-bold text-foreground">{dateStr}</span>
+                            <span className="font-mono text-xs font-semibold text-foreground">{dateStr}</span>
                           </div>
                           <div className="flex items-center gap-2.5">
                             <span className="text-xs text-muted-foreground font-mono">{tasks.length} Tasks</span>
-                            <div className="font-mono text-xs font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                            <div className="font-mono text-xs font-semibold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
                               {Math.round(dayTotalHours * 10) / 10}h Total
                             </div>
                           </div>
@@ -1900,7 +1900,7 @@ function ProjectDetailModal({
                         {/* Table */}
                         <table className="w-full text-xs text-left border-collapse">
                           <thead>
-                            <tr className="bg-muted/20 border-b border-border/40 text-muted-foreground text-[11px] uppercase tracking-wider">
+                            <tr className="bg-muted/20 border-b border-border/40 text-muted-foreground text-[11px] normal-case">
                               <th className="py-2 px-3 w-32 font-mono">Task Code</th>
                               <th className="py-2 px-3">Task Title</th>
                               <th className="py-2 px-3 w-32">Assignee</th>
@@ -1922,7 +1922,7 @@ function ProjectDetailModal({
                                       e.stopPropagation();
                                       handleTaskClick(t.id, t);
                                     }}
-                                    className="hover:underline font-mono text-primary font-bold cursor-pointer text-left flex items-center gap-1 group-hover:text-primary"
+                                    className="hover:underline font-mono text-primary font-semibold cursor-pointer text-left flex items-center gap-1 group-hover:text-primary"
                                     title="Click to open task details"
                                   >
                                     <span>{t.task_code || "TSK-—"}</span>
@@ -1957,18 +1957,18 @@ function ProjectDetailModal({
                                   </button>
                                 </td>
                                 <td className="py-2 px-3"><StatusBadge status={t.status as any} /></td>
-                                <td className="py-2 px-3 text-right font-mono font-bold text-emerald-400">
+                                <td className="py-2 px-3 text-right font-mono font-semibold text-emerald-400">
                                   {t.actual_hours ?? t.planned_hours ?? 0}h
                                 </td>
                               </tr>
                             ))}
                           </tbody>
                           <tfoot>
-                            <tr className="bg-muted/30 border-t border-border/60 text-xs font-bold font-mono">
-                              <td colSpan={4} className="py-2 px-3 text-right text-muted-foreground font-sans uppercase text-[10px] tracking-wider">
+                            <tr className="bg-muted/30 border-t border-border/60 text-xs font-semibold font-mono">
+                              <td colSpan={4} className="py-2 px-3 text-right text-muted-foreground font-sans normal-case text-[10px] normal-case">
                                 Total Hours for {dateStr}:
                               </td>
-                              <td className="py-2 px-3 text-right text-emerald-400 font-bold">
+                              <td className="py-2 px-3 text-right text-emerald-400 font-semibold">
                                 {Math.round(dayTotalHours * 10) / 10}h
                               </td>
                             </tr>
@@ -2012,7 +2012,7 @@ function ProjectDetailModal({
                 <div className="border border-border/80 rounded-lg overflow-hidden bg-card">
                   <table className="w-full text-xs text-left border-collapse">
                     <thead>
-                      <tr className="bg-muted/40 border-b border-border text-muted-foreground font-medium text-[11px] uppercase tracking-wider">
+                      <tr className="bg-muted/40 border-b border-border text-muted-foreground font-medium text-[11px] normal-case">
                         <th className="py-2.5 px-3 w-28 font-mono">Task Code</th>
                         <th className="py-2.5 px-3">Task Name</th>
                         <th className="py-2.5 px-3 w-36">Assignee</th>
@@ -2034,7 +2034,7 @@ function ProjectDetailModal({
                                 e.stopPropagation();
                                 handleTaskClick(t.id, t);
                               }}
-                              className="hover:underline font-mono text-primary font-bold cursor-pointer text-left flex items-center gap-1 group-hover:text-primary"
+                              className="hover:underline font-mono text-primary font-semibold cursor-pointer text-left flex items-center gap-1 group-hover:text-primary"
                               title="Click to open task details"
                             >
                               <span>{t.task_code || "TSK-—"}</span>
@@ -2279,11 +2279,11 @@ function MemberTasksModal({
         <DialogHeader className="p-4 md:p-5 bg-muted/20 border-b border-border/80 flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold border border-primary/30 font-mono text-sm shrink-0">
+              <div className="h-10 w-10 rounded-full bg-primary/20 text-primary flex items-center justify-center font-semibold border border-primary/30 font-mono text-sm shrink-0">
                 {memberName.charAt(0).toUpperCase()}
               </div>
               <div>
-                <DialogTitle className="text-base font-bold text-foreground flex items-center gap-2">
+                <DialogTitle className="text-base font-semibold text-foreground flex items-center gap-2">
                   <span>{memberName}</span>
                   {projectName && (
                     <span className="text-xs font-normal px-2 py-0.5 rounded bg-primary/10 text-primary border border-primary/20 font-sans">
@@ -2300,7 +2300,7 @@ function MemberTasksModal({
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <div className="px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold font-mono text-xs shrink-0">
+              <div className="px-2.5 py-1 rounded-md bg-amber-500/10 text-amber-400 border border-amber-500/20 font-semibold font-mono text-xs shrink-0">
                 Total Tasks: {memberTasks.length}
               </div>
               <button
@@ -2335,7 +2335,7 @@ function MemberTasksModal({
             <div className="border border-border/80 rounded-lg overflow-hidden bg-card">
               <table className="w-full text-xs text-left border-collapse">
                 <thead>
-                  <tr className="bg-muted/40 border-b border-border text-muted-foreground font-medium text-[11px] uppercase tracking-wider">
+                  <tr className="bg-muted/40 border-b border-border text-muted-foreground font-medium text-[11px] normal-case">
                     <th className="py-2.5 px-3 w-28 font-mono">Task Code</th>
                     <th className="py-2.5 px-3">Task Name</th>
                     <th className="py-2.5 px-3 w-28">Status</th>

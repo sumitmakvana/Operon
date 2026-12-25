@@ -382,7 +382,7 @@ function AdminPage() {
   return (
     <div className="max-w-4xl mx-auto px-4 py-6 space-y-6">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold tracking-tight text-foreground">Admin controls</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Admin controls</h1>
         <Button variant="outline" size="sm" onClick={() => { load(); loadAnnouncements(); }} disabled={loading} className="gap-2">
           <RefreshCw className={`h-4.5 w-4.5 ${loading ? "animate-spin" : ""}`} />
           Refresh
@@ -391,7 +391,7 @@ function AdminPage() {
 
       <Tabs defaultValue="feedback" className="w-full">
         <TabsList className="flex overflow-x-auto w-full justify-start md:grid md:grid-cols-3 bg-muted/40 p-1 rounded-xl scrollbar-none gap-1 h-auto min-h-11">
-          <TabsTrigger value="feedback" className="text-xs font-bold py-2 cursor-pointer text-primary whitespace-nowrap shrink-0 md:shrink px-3">⭐ App Guide Utility Feedback</TabsTrigger>
+          <TabsTrigger value="feedback" className="text-xs font-semibold py-2 cursor-pointer text-primary whitespace-nowrap shrink-0 md:shrink px-3">⭐ App Guide Utility Feedback</TabsTrigger>
           <TabsTrigger value="users" className="text-xs font-semibold py-2 cursor-pointer whitespace-nowrap shrink-0 md:shrink px-3">Users & Roles</TabsTrigger>
           <TabsTrigger value="announcements" className="text-xs font-semibold py-2 cursor-pointer whitespace-nowrap shrink-0 md:shrink px-3">Holiday Banners & Custom Notices</TabsTrigger>
         </TabsList>
@@ -413,10 +413,10 @@ function AdminPage() {
             </Button>
           </div>
 
-          <Card className="p-4 border-border/50 bg-card/60 backdrop-blur-sm shadow-md">
+          <Card className="p-4 border-border/50 bg-card/60 backdrop-blur-sm shadow-none">
             {/* Table Header */}
             {filteredProfiles.length > 0 && (
-              <div className="hidden md:grid grid-cols-[1fr_200px_160px_190px] gap-4 px-3 py-2 border-b border-border/60 text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
+              <div className="hidden md:grid grid-cols-[1fr_200px_160px_190px] gap-4 px-3 py-2 border-b border-border/60 text-xs font-semibold text-muted-foreground normal-case mb-2">
                 <div>User / Email</div>
                 <div>Manager</div>
                 <div>Role</div>
@@ -451,7 +451,7 @@ function AdminPage() {
 
                       {/* Manager Column */}
                       <div>
-                        <label className="text-[10px] uppercase font-bold text-muted-foreground md:hidden block mb-1">Manager</label>
+                        <label className="text-[10px] normal-case font-semibold text-muted-foreground md:hidden block mb-1">Manager</label>
                         <Select
                           value={currentManager ?? "__none"}
                           onValueChange={(v) => {
@@ -476,7 +476,7 @@ function AdminPage() {
 
                       {/* Role Column */}
                       <div>
-                        <label className="text-[10px] uppercase font-bold text-muted-foreground md:hidden block mb-1">Role</label>
+                        <label className="text-[10px] normal-case font-semibold text-muted-foreground md:hidden block mb-1">Role</label>
                         <Select 
                           value={currentRole} 
                           onValueChange={(v) => {
@@ -577,8 +577,8 @@ function AdminPage() {
 
         <TabsContent value="announcements" className="space-y-6 mt-4">
           {/* Create Custom Banner Form */}
-          <Card className="p-5 border-border/50 bg-card/60 backdrop-blur-sm shadow-md space-y-4">
-            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+          <Card className="p-5 border-border/50 bg-card/60 backdrop-blur-sm shadow-none space-y-4">
+            <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
               <Megaphone className="h-4.5 w-4.5 text-primary" />
               Create Custom Banner / Greeting Override
             </h2>
@@ -725,15 +725,15 @@ function AdminPage() {
                 </div>
               </div>
 
-              <Button type="submit" className="w-full text-xs py-2 font-bold cursor-pointer">
+              <Button type="submit" className="w-full text-xs py-2 font-semibold cursor-pointer">
                 Deploy Custom Banner Announcement
               </Button>
             </form>
           </Card>
 
           {/* List of custom banners */}
-          <Card className="p-5 border-border/50 bg-card/60 backdrop-blur-sm shadow-md space-y-4">
-            <h2 className="text-base font-bold text-foreground flex items-center gap-2">
+          <Card className="p-5 border-border/50 bg-card/60 backdrop-blur-sm shadow-none space-y-4">
+            <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
               <Calendar className="h-4.5 w-4.5 text-primary" />
               Scheduled Announcements
             </h2>
@@ -753,14 +753,14 @@ function AdminPage() {
                         <span className="text-xl p-1 bg-accent/40 rounded">{ann.emoji}</span>
                         <div>
                           <div className="flex items-center gap-2">
-                            <h3 className="font-bold text-xs text-foreground">{ann.title}</h3>
+                            <h3 className="font-semibold text-xs text-foreground">{ann.title}</h3>
                             {isActiveToday && (
-                              <Badge className="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[9px] font-bold px-1.5 py-0">
+                              <Badge className="bg-emerald-500/10 text-emerald-600 border border-emerald-500/20 text-[9px] font-semibold px-1.5 py-0">
                                 Active Today
                               </Badge>
                             )}
                             {!ann.is_active && (
-                              <Badge className="bg-muted text-muted-foreground text-[9px] font-bold px-1.5 py-0">
+                              <Badge className="bg-muted text-muted-foreground text-[9px] font-semibold px-1.5 py-0">
                                 Disabled
                               </Badge>
                             )}

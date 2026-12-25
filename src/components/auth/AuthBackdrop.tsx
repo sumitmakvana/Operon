@@ -8,7 +8,7 @@ import { useEffect, useRef, useState } from "react";
  * visitor prefers reduced motion.
  */
 
-const COLORS = { node: "110,130,255", pulse: "170,185,255" };
+const COLORS = { node: "150,150,150", pulse: "224,224,224" };
 const LINK_DISTANCE = 100;
 const POINTER_REACH = 190;
 
@@ -197,11 +197,11 @@ export function AuthBackdrop() {
         .auth-aurora { animation: auth-aurora 16s ease-in-out infinite }
         @media (prefers-reduced-motion: reduce) { .auth-aurora { animation: none } }
       `}</style>
-      <div className="auth-aurora absolute -top-40 left-1/2 h-[520px] w-[760px] -translate-x-1/2 rounded-full bg-[#2F4BD8]/25 blur-[130px]" />
-      <div className="auth-aurora absolute -bottom-52 right-[-10%] h-[420px] w-[560px] rounded-full bg-[#7C78F5]/12 blur-[120px]" style={{ animationDelay: "-8s" }} />
+      <div className="auth-aurora absolute -top-40 left-1/2 h-[520px] w-[760px] -translate-x-1/2 rounded-full bg-primary/25 blur-[130px]" />
+      <div className="auth-aurora absolute -bottom-52 right-[-10%] h-[420px] w-[560px] rounded-full bg-primary/12 blur-[120px]" style={{ animationDelay: "-8s" }} />
       <NeuralCanvas reduced={reduced} />
       {/* Keeps the form readable over the busiest part of the network. */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(8,10,16,0.55)_0%,rgba(8,10,16,0.12)_42%,transparent_70%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(9,9,9,0.55)_0%,rgba(9,9,9,0.12)_42%,transparent_70%)]" />
     </div>
   );
 }
