@@ -155,7 +155,7 @@ export function NotificationsModalContent({
   return (
     <div
       className={cn(
-        "bg-card/95 backdrop-blur-md border border-border/80 rounded-2xl p-3.5 sm:p-4 shadow-2xl space-y-3.5 transition-all duration-300 text-left w-full",
+        "bg-card/95 backdrop-blur-md border border-border/80 rounded-xl p-3.5 sm:p-4 shadow-2xl space-y-3.5 transition-all duration-300 text-left w-full",
         isEmbedded
           ? "max-w-xl mx-auto"
           : isExpanded
@@ -166,7 +166,7 @@ export function NotificationsModalContent({
       {/* Header Title & Expand / Close Actions */}
       <div className="flex items-start justify-between gap-2 pb-2 border-b border-border/50">
         <div>
-          <h2 className="text-lg font-bold tracking-tight text-foreground flex items-center gap-2">
+          <h2 className="text-lg font-semibold tracking-tight text-foreground flex items-center gap-2">
             Notifications
           </h2>
           <p className="text-[11px] text-muted-foreground mt-0.5">
@@ -222,7 +222,7 @@ export function NotificationsModalContent({
             className={cn(
               "px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all flex items-center gap-1",
               activeTab === "all"
-                ? "bg-primary text-primary-foreground shadow-xs"
+                ? "bg-primary text-primary-foreground shadow-none"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
             )}
           >
@@ -234,13 +234,13 @@ export function NotificationsModalContent({
             className={cn(
               "px-2.5 py-1 rounded-md text-[11px] font-semibold transition-all flex items-center gap-1",
               activeTab === "unread"
-                ? "bg-primary text-primary-foreground shadow-xs"
+                ? "bg-primary text-primary-foreground shadow-none"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
             )}
           >
             Unread
             {unreadCount > 0 && (
-              <span className="inline-grid place-items-center min-w-4 h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[9px] font-bold">
+              <span className="inline-grid place-items-center min-w-4 h-4 px-1 rounded-full bg-destructive text-destructive-foreground text-[9px] font-semibold">
                 {unreadCount}
               </span>
             )}
@@ -263,7 +263,7 @@ export function NotificationsModalContent({
           {groupedItems.map((group) => (
             <div key={group.title} className="space-y-1.5">
               {/* Date Section Subheader */}
-              <h3 className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider px-1">
+              <h3 className="text-[10px] font-semibold text-muted-foreground normal-case px-1">
                 {group.title}
               </h3>
 
@@ -285,10 +285,10 @@ export function NotificationsModalContent({
                       className={cn(
                         "group relative flex items-start gap-2.5 p-2.5 rounded-xl border transition-all duration-200",
                         isUnread
-                          ? "bg-card border-border/80 shadow-xs"
+                          ? "bg-card border-border/80 shadow-none"
                           : "bg-muted/20 border-border/40 opacity-90",
                         isClickable
-                          ? "cursor-pointer hover:bg-accent/40 hover:border-border hover:shadow-xs"
+                          ? "cursor-pointer hover:bg-accent/40 hover:border-border hover:shadow-none"
                           : ""
                       )}
                     >
@@ -328,7 +328,7 @@ export function NotificationsModalContent({
                       {/* Right Red Dot Unread Indicator */}
                       {isUnread && (
                         <div className="flex items-center h-full pt-1">
-                          <span className="h-2 w-2 rounded-full bg-destructive shadow-xs ring-4 ring-destructive/10 shrink-0" />
+                          <span className="h-2 w-2 rounded-full bg-destructive shadow-none ring-4 ring-destructive/10 shrink-0" />
                         </div>
                       )}
                     </div>

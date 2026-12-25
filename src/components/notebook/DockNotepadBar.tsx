@@ -15,7 +15,7 @@ export function DockNotepadBar({ onOpenNote, activeNoteId }: DockNotepadBarProps
 
   return (
     <div className="hidden md:flex fixed bottom-2 left-4 z-40 items-center gap-1.5 select-none">
-      <div className="flex items-center gap-1 max-w-full bg-[#141824]/90 backdrop-blur-md border border-border/80 px-2 py-1 rounded-lg shadow-xl text-xs">
+      <div className="flex items-center gap-1 max-w-full bg-secondary/90 backdrop-blur-md border border-border/80 px-2 py-1 rounded-lg shadow-xl text-xs">
         <button
           type="button"
           onClick={() => onOpenNote()}

@@ -78,18 +78,18 @@ export function DesktopNotificationPromptBanner() {
   };
 
   return (
-    <div className="relative z-40 w-full border-b border-[#5C8EFA]/30 bg-gradient-to-r from-[#0B1426] via-[#101D38] to-[#0B1426] px-3 sm:px-4 py-2 text-slate-100 shadow-md animate-in fade-in slide-in-from-top-2 duration-300">
+    <div className="relative z-40 w-full border-b border-ring/30 bg-gradient-to-r from-card via-secondary to-card px-3 sm:px-4 py-2 text-slate-100 shadow-none animate-in fade-in slide-in-from-top-2 duration-300">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
         {/* Left Side: Bell Icon & Message */}
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#5C8EFA]/20 text-[#5C8EFA] border border-[#5C8EFA]/40 shadow-xs ring-1 ring-[#5C8EFA]/20">
-            <BellRing className="h-3.5 w-3.5 animate-pulse text-[#5C8EFA]" />
+          <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-foreground border border-ring/40 shadow-none ring-1 ring-ring/20">
+            <BellRing className="h-3.5 w-3.5 animate-pulse text-foreground" />
           </div>
           <div className="text-xs">
             <div className="font-semibold text-white flex items-center gap-2 flex-wrap">
               <span>Don't let important updates slip by. Enable real-time notifications.</span>
-              <span className="hidden md:inline-flex items-center gap-1 rounded bg-[#5C8EFA]/20 px-1.5 py-0.5 text-[10px] font-semibold text-[#5C8EFA] border border-[#5C8EFA]/30">
-                <Sparkles className="h-2.5 w-2.5 text-[#5C8EFA]" /> Real-time
+              <span className="hidden md:inline-flex items-center gap-1 rounded bg-primary/20 px-1.5 py-0.5 text-[10px] font-semibold text-foreground border border-ring/30">
+                <Sparkles className="h-2.5 w-2.5 text-foreground" /> Real-time
               </span>
             </div>
           </div>
@@ -101,9 +101,9 @@ export function DesktopNotificationPromptBanner() {
             size="sm"
             onClick={handleEnable}
             disabled={isActivating}
-            className="h-7 px-3.5 text-xs font-bold bg-[#5C8EFA] hover:bg-[#4B7DE7] text-[#0A0F1D] shadow-xs gap-1.5 cursor-pointer border-0 transition-all hover:scale-[1.02] active:scale-[0.98]"
+            className="h-7 px-3.5 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground shadow-none gap-1.5 cursor-pointer border-0 transition-all hover:scale-[1.02] active:scale-[0.98]"
           >
-            <Check className="h-3 w-3 text-[#0A0F1D]" />
+            <Check className="h-3 w-3 text-primary-foreground" />
             <span>{isActivating ? "Enabling…" : "Enable"}</span>
           </Button>
 

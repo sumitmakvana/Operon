@@ -25,12 +25,15 @@ import {
   Accessibility,
   Search,
   PlusSquare,
+  Plus,
   Eye,
   HelpCircle,
   LayoutGrid,
   Loader2,
   X,
   ChevronRight,
+  SquarePen,
+  PanelLeft,
   User,
   Palmtree,
   Clock,
@@ -100,6 +103,26 @@ const managerNav = [
   { to: "/exports", icon: Download, label: "Exports & Reports" },
   { to: "/desktop-hub", icon: Download, label: "Install" },
 ];
+
+/** Sidebar sections. Items and visibility still come from memberNav / managerNav above. */
+const navSections: Array<{ title: string | null; paths: string[] }> = [
+  { title: null, paths: ["/notifications", "/reviews", "/tasks", "/notebook"] },
+  { title: "Workspace", paths: ["/team-capacity", "/executive"] },
+  { title: "Work", paths: ["/my-day", "/calendar"] },
+  { title: "Tracking", paths: ["/leaves", "/eod", "/eod-tasks", "/blockers"] },
+  { title: "Reports", paths: ["/exports", "/desktop-hub"] },
+];
+const SIDEBAR_KEY = "operon_sidebar_hidden";
+const readSidebarHidden = () => {
+  try {
+    return window.localStorage.getItem(SIDEBAR_KEY) === "1";
+  } catch {
+    return false;
+  }
+};
+
+const iconButton = "flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground";
+const footerButton = "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2 text-xs transition-colors hover:bg-secondary hover:text-foreground";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, isManager, isAdmin } = useAuth();
@@ -227,6 +250,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   const nav = isManager ? managerNav : memberNav;
 
+  const [sidebarHidden, setSidebarHidden] = useState(false);
+  const [closedSections, setClosedSections] = useState<string[]>([]);
+  useEffect(() => setSidebarHidden(readSidebarHidden()), []);
+  const toggleSidebar = () =>
+    setSidebarHidden((hidden) => {
+      try {
+        window.localStorage.setItem(SIDEBAR_KEY, hidden ? "0" : "1");
+      } catch {
+        // storage unavailable: the sidebar just opens again after a reload
+      }
+      return !hidden;
+    });
+  const toggleSection = (title: string) =>
+    setClosedSections((list) => (list.includes(title) ? list.filter((t) => t !== title) : [...list, title]));
+  const isActive = (to: string) => location.pathname === to || location.pathname.startsWith(to + "/");
+  const pageTitle =
+    nav.find((n) => isActive(n.to))?.label ??
+    (location.pathname.split("/")[1] || "Operon").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase());
+
   const mobileBottomNav = isManager
     ? [
         { to: "/team-capacity", icon: Users, label: "Capacity" },
@@ -263,60 +305,124 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const userAvatarInitial = displayName.charAt(0).toUpperCase();
 
   return (
-    <div className="min-h-screen flex flex-col bg-background font-sans">
+    <div className="min-h-screen bg-sidebar font-sans">
       {/* Desktop Notification Banner */}
       <DesktopNotificationPromptBanner />
 
       {/* UX4G Accessibility Toolbar */}
       <UX4GAccessibilityToolbar isOpen={accessibilityOpen} onOpenChange={setAccessibilityOpen} />
 
-      {/* 1. TOP HEADER - Unified App Theme Background */}
-      <header className="sticky top-0 z-30 bg-background text-foreground border-b border-border/60 shadow-2xs transform-gpu">
-        <div className="flex h-14 items-center px-3 sm:px-4 gap-2 md:gap-4 w-full justify-between relative">
-          
-          {/* Logo Section with Official Manifest Icon SVG & Styled Operon Title */}
-          <Link
-            to={isManager ? "/team-capacity" : "/my-day"}
-            className="flex items-center gap-2.5 select-none group shrink-0"
-          >
-            <img
-              src="/brand/operon-logo-on-dark.png"
-              alt=""
-              className="h-9 w-auto shrink-0 transition-transform group-hover:scale-105 object-contain"
-            />
-            <span className="hidden sm:inline text-[17px] font-semibold tracking-[0.18em] text-white">OPERON</span>
-          </Link>
+      {/* SIDEBAR - desktop only (mobile uses the bottom bar and drawer) */}
+      <aside
+        className={cn(
+          "fixed inset-y-0 left-0 z-20 hidden w-60 flex-col bg-sidebar p-2 pb-12 transition-transform duration-200 ease-out md:flex",
+          sidebarHidden && "-translate-x-full",
+        )}
+        {...(sidebarHidden ? { inert: true } : {})}
+      >
+        <div className="mb-2 flex h-9 items-center gap-1">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button type="button" className="flex h-8 cursor-pointer items-center gap-2 rounded-lg px-1.5 text-sm font-semibold outline-none transition-colors hover:bg-secondary">
+                <img src="/brand/operon-logo-on-dark.png" alt="" className="h-5 w-auto object-contain grayscale brightness-150" />
+                Operon
+                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuItem asChild>
+                <Link to={isManager ? "/team-capacity" : "/my-day"} className="cursor-pointer">Home</Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link to="/settings/notifications" className="cursor-pointer">Settings</Link>
+              </DropdownMenuItem>
+              {isAdmin && (
+                <>
+                  <DropdownMenuItem asChild>
+                    <Link to="/configure" className="cursor-pointer">Configure</Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link to="/admin" className="cursor-pointer">Admin Controls</Link>
+                  </DropdownMenuItem>
+                </>
+              )}
+              <DropdownMenuItem asChild>
+                <Link to="/desktop-hub" className="cursor-pointer">Download desktop app</Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">Sign Out</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <button type="button" className={cn(iconButton, "ml-auto")} onClick={() => setSearchModalOpen(true)} title="Search" aria-label="Search">
+            <Search className="h-4 w-4" />
+          </button>
+          <button type="button" className={cn(iconButton, "h-8 w-8 border border-border bg-secondary")} onClick={() => setAddTaskOpen(true)} title="New task" aria-label="New task">
+            <SquarePen className="h-4 w-4" />
+          </button>
+        </div>
 
-          {/* Center ClickUp-Style Command Search Bar */}
-          <div className="hidden md:flex flex-1 max-w-xl mx-2 lg:mx-6 relative items-center">
-            <button
-              type="button"
-              onClick={() => setSearchModalOpen(true)}
-              className="w-full bg-[#070B14] hover:bg-[#0D1525] text-slate-100 pl-10 pr-4 py-1.5 rounded-lg text-xs sm:text-sm font-normal border border-[#1A2538] hover:border-slate-700/80 shadow-inner transition-all flex items-center justify-between text-left group cursor-pointer"
-            >
-              <div className="flex items-center gap-2 text-slate-400 group-hover:text-slate-200">
-                <Search className="h-4 w-4 text-slate-400 group-hover:text-indigo-400 transition-colors" />
-                <span className="truncate">Search tasks, team members...</span>
+        <nav aria-label="Main" className="flex-1 overflow-y-auto scrollbar-none">
+          {navSections.map(({ title, paths }) => {
+            const items = paths.flatMap((path) => nav.filter((n) => n.to === path));
+            if (!items.length) return null;
+            const closed = !!title && closedSections.includes(title);
+            return (
+              <div key={title ?? "top"} className={cn(title && "mt-4")}>
+                {title && (
+                  <button type="button" aria-expanded={!closed} onClick={() => toggleSection(title)} className="flex h-7 cursor-pointer items-center gap-1 rounded-md px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-secondary">
+                    {title}
+                    <ChevronDown className={cn("h-3.5 w-3.5 opacity-60 transition-transform duration-200", closed && "-rotate-90")} />
+                  </button>
+                )}
+                <div className={cn("grid transition-[grid-template-rows,opacity,visibility] duration-200", closed ? "invisible grid-rows-[0fr] opacity-0" : "grid-rows-[1fr] opacity-100")}>
+                  <div className="min-h-0 overflow-hidden">
+                    {items.map((n) => (
+                      <Link
+                        key={n.to}
+                        to={n.to}
+                        aria-current={isActive(n.to) ? "page" : undefined}
+                        className={cn(
+                          "flex h-[30px] items-center gap-2.5 rounded-md px-2 text-[13px] font-medium transition-colors",
+                          isActive(n.to) ? "bg-accent text-foreground" : "text-foreground/70 hover:bg-secondary hover:text-foreground",
+                        )}
+                      >
+                        <n.icon className={cn("h-4 w-4 shrink-0", !isActive(n.to) && "text-muted-foreground")} />
+                        <span className="truncate">{n.label}</span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
               </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                <span className="text-[10px] font-mono font-medium text-slate-500 bg-slate-800/80 px-1.5 py-0.5 rounded border border-slate-700">
-                  Ctrl K
-                </span>
-              </div>
+            );
+          })}
+        </nav>
+      </aside>
+
+      {/* MAIN COLUMN - a rounded panel; the window still does the scrolling */}
+      <div className={cn("flex min-h-screen flex-col transition-[margin] duration-200 ease-out md:pr-2", sidebarHidden ? "md:ml-2" : "md:ml-60")}>
+        <div className="sticky top-0 z-30 bg-sidebar md:pt-2">
+          <header className="flex h-12 items-center gap-2 border-b border-border bg-background px-3 md:rounded-t-xl md:border-x md:border-t md:px-4">
+            <img src="/brand/operon-logo-on-dark.png" alt="Operon" className="h-6 w-auto shrink-0 object-contain grayscale brightness-150 md:hidden" />
+            <button type="button" className={cn(iconButton, "hidden md:flex")} onClick={toggleSidebar} title="Toggle sidebar" aria-label="Toggle sidebar">
+              <PanelLeft className="h-4 w-4" />
             </button>
-          </div>
+            <p className="min-w-0 truncate text-sm font-medium">{pageTitle}</p>
 
-          {/* Right Header Options */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            
-            {/* Mobile Search Button */}
             <button
               type="button"
               onClick={() => setSearchModalOpen(true)}
-              className="md:hidden flex items-center justify-center h-8 w-8 rounded text-slate-300 hover:text-white hover:bg-slate-800/60 transition-colors"
-              title="Search"
+              className="ml-auto hidden h-7 w-56 cursor-pointer items-center gap-2 rounded-full border border-border px-2.5 text-xs text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:flex"
             >
+              <Search className="h-3.5 w-3.5" />
+              <span className="truncate">Search…</span>
+              <kbd className="ml-auto font-mono text-[10px]">Ctrl K</kbd>
+            </button>
+            <button type="button" className={cn(iconButton, "ml-auto lg:hidden")} onClick={() => setSearchModalOpen(true)} title="Search" aria-label="Search">
               <Search className="h-4 w-4" />
+            </button>
+            <button type="button" onClick={() => setAddTaskOpen(true)} aria-label="Add Task" className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-input bg-secondary px-2.5 text-xs font-medium transition-[background-color,transform] hover:bg-accent active:scale-[0.97]">
+              <Plus className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Add Task</span>
             </button>
 
             {/* Realtime Sync Status Badge - hidden on mobile for space */}
@@ -324,29 +430,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <SyncStatusBadge />
             </span>
 
-            {/* Notifications Icon Button */}
-            <button
-              type="button"
-              onClick={() => setNotifModalOpen(true)}
-              className="relative flex items-center justify-center h-8 w-8 rounded-md text-slate-300 hover:text-white hover:bg-slate-800/50 transition-colors"
-              title="Notifications"
-            >
+            <button type="button" onClick={() => setNotifModalOpen(true)} className={cn(iconButton, "relative")} title="Notifications" aria-label="Notifications">
               <Bell className="h-4 w-4" />
               {unread > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 h-3.5 min-w-3.5 rounded-full bg-[#5C8EFA] text-[#0A0F1D] text-[9px] font-bold flex items-center justify-center px-0.5">
+                <span className="absolute -right-0.5 -top-0.5 flex h-3.5 min-w-3.5 items-center justify-center rounded-full bg-primary px-0.5 text-[9px] font-semibold text-primary-foreground">
                   {unread}
                 </span>
               )}
             </button>
 
-            {/* Quick Draggable Notepad Top Bar Button */}
-            <button
-              type="button"
-              onClick={() => handleOpenDockNote()}
-              className="md:hidden flex items-center justify-center h-8 w-8 rounded-md text-slate-300 hover:text-white hover:bg-slate-800/50 transition-colors"
-              title="Open Draggable Notepad"
-            >
-              <BookOpen className="h-4 w-4 text-primary" />
+            <button type="button" onClick={() => handleOpenDockNote()} className={cn(iconButton, "md:hidden")} title="Open Draggable Notepad">
+              <BookOpen className="h-4 w-4" />
             </button>
 
             {/* Profile Dropdown */}
@@ -355,23 +449,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="flex items-center gap-2 pl-2 border-l border-slate-800 text-slate-200 hover:text-white cursor-pointer select-none outline-none group"
+                    className="group flex h-7 cursor-pointer select-none items-center gap-2 rounded-full pl-0.5 pr-2 text-muted-foreground outline-none transition-colors hover:bg-secondary hover:text-foreground"
                   >
                     {profile?.avatar_url ? (
                       <img
                         src={profile.avatar_url}
                         alt={displayName}
-                        className="h-7 w-7 rounded-full border border-slate-700 object-cover shrink-0"
+                        className="h-6 w-6 rounded-full object-cover shrink-0"
                       />
                     ) : (
-                      <div className="h-7 w-7 rounded-full bg-[#5C8EFA]/20 text-[#5C8EFA] flex items-center justify-center text-xs font-bold border border-[#5C8EFA]/40 shrink-0">
+                      <div className="h-6 w-6 rounded-full bg-accent text-foreground flex items-center justify-center text-[10px] font-semibold shrink-0">
                         {userAvatarInitial}
                       </div>
                     )}
-                    <span className="text-xs font-semibold max-w-[120px] truncate hidden sm:inline-block">
+                    <span className="hidden max-w-[120px] truncate text-xs font-medium lg:inline-block">
                       {displayName}
                     </span>
-                    <ChevronDown className="h-3.5 w-3.5 text-slate-400 group-hover:text-white transition-colors hidden sm:block" />
+                    <ChevronDown className="hidden h-3.5 w-3.5 lg:block" />
                   </button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="w-56">
@@ -404,152 +498,34 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : null}
-
-          </div>
+          </header>
         </div>
-      </header>
 
-      {/* 2. SECONDARY NAVIGATION BAR - Desktop only (mobile uses bottom nav + drawer) */}
-      <nav className="sticky top-14 z-20 bg-background border-b border-border/60 text-foreground transform-gpu hidden md:block">
-        <div className="flex h-10 items-center px-2 md:px-4 w-full justify-between overflow-x-auto no-scrollbar scrollbar-none">
-          
-          {/* Main Horizontal Links */}
-          <div className="flex items-center gap-0.5 min-w-0 flex-1 overflow-x-auto no-scrollbar scrollbar-none py-0.5">
-            
-            {/* Quick Action: Add Task */}
-            <button
-              type="button"
-              onClick={() => setAddTaskOpen(true)}
-              className="px-3 py-1 rounded-md text-xs font-bold text-[#0A0F1D] bg-[#5C8EFA] hover:bg-[#4A7DE7] flex items-center gap-1.5 transition-all cursor-pointer shadow-xs shrink-0 group"
-            >
-              <PlusSquare className="h-3.5 w-3.5 text-[#0A0F1D] group-hover:scale-110 transition-transform" />
-              <span>Add Task</span>
+        {/* MAIN CONTENT AREA */}
+        <main id="main-content" tabIndex={-1} className="flex-1 bg-background pb-16 focus:outline-none md:border-x md:border-border md:pb-0">
+          <HolidayBanner />
+          {/* <AnnouncementNoticeBanner /> */}
+          {children}
+        </main>
+
+        {/* Panel bottom edge + quick tools */}
+        <div className="sticky bottom-0 z-20 hidden bg-sidebar md:block">
+          <div className="h-2 rounded-b-xl border-x border-b border-border bg-background" />
+          <div className="flex h-9 items-center justify-end gap-1 text-muted-foreground">
+            <button type="button" onClick={() => window.dispatchEvent(new Event(OPEN_FEEDBACK_EVENT))} className={footerButton} aria-label="Give App Feedback">
+              <MessageSquarePlus className="h-3.5 w-3.5" />
+              Feedback
             </button>
-
-            <span className="text-slate-700 select-none px-1.5 font-light">|</span>
-
-            {/* Nav Items */}
-            {nav.map((n, idx) => {
-              const active =
-                location.pathname === n.to || location.pathname.startsWith(n.to + "/");
-              return (
-                <div key={n.to} className="flex items-center shrink-0">
-                  <Link
-                    to={n.to}
-                    className={cn(
-                      "px-2.5 py-1 rounded-md text-xs font-semibold transition-all flex items-center gap-1.5 whitespace-nowrap",
-                      active
-                        ? "text-white bg-[#141F36] font-bold border-b-2 border-[#5C8EFA]"
-                        : "text-slate-300 hover:text-white hover:bg-slate-800/50",
-                    )}
-                  >
-                    <n.icon className={cn("h-3.5 w-3.5 shrink-0", active ? "text-[#5C8EFA]" : "text-slate-400")} />
-                    <span>{n.label}</span>
-                  </Link>
-                  {idx < nav.length - 1 && (
-                    <span className="text-slate-700 select-none px-1 font-light">|</span>
-                  )}
-                </div>
-              );
-            })}
+            <button type="button" onClick={() => setAccessibilityOpen(true)} className={footerButton} aria-label="Accessibility Toolbar">
+              <Accessibility className="h-3.5 w-3.5" />
+              Accessibility
+            </button>
           </div>
-
         </div>
-      </nav>
-
-      {/* RIGHT VERTICAL TOOLBAR - Desktop only. Holds the tools that used to be hidden in the account menu */}
-      <aside
-        aria-label="Quick tools"
-        className="hidden md:flex fixed right-0 top-24 bottom-0 z-20 w-12 flex-col items-center justify-between border-l border-border/60 bg-background py-3"
-      >
-        <div className="flex flex-col items-center gap-2">
-          {/* TEMP DISABLED: Time Tracking (manager/admin) - re-enable together with the /time-tracking route
-          {(isManager || isAdmin) && (
-            <Link
-              to="/time-tracking"
-              title="Time Tracking"
-              aria-label="Time Tracking"
-              className={cn(
-                "flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-slate-800/60",
-                location.pathname.startsWith("/time-tracking") ? "bg-[#141F36]" : "bg-slate-800/30",
-              )}
-            >
-              <Clock className="h-4 w-4 text-amber-400" />
-            </Link>
-          )}
-          */}
-          {isAdmin && (
-            <>
-              <Link
-                to="/configure"
-                title="Configure"
-                aria-label="Configure"
-                className={cn(
-                  "flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-slate-800/60",
-                  location.pathname.startsWith("/configure") ? "bg-[#141F36]" : "bg-slate-800/30",
-                )}
-              >
-                <Settings className="h-4 w-4 text-slate-300" />
-              </Link>
-              <Link
-                to="/admin"
-                title="Admin Controls"
-                aria-label="Admin Controls"
-                className={cn(
-                  "flex h-9 w-9 items-center justify-center rounded-lg transition-colors hover:bg-slate-800/60",
-                  location.pathname.startsWith("/admin") ? "bg-[#141F36]" : "bg-slate-800/30",
-                )}
-              >
-                <ShieldAlert className="h-4 w-4 text-rose-400" />
-              </Link>
-            </>
-          )}
-        </div>
-        <div className="flex flex-col items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handleOpenDockNote()}
-            title="Open Quick Notepad"
-            aria-label="Open Quick Notepad"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-slate-800/30 transition-colors hover:bg-slate-800/60"
-          >
-            <BookOpen className="h-4 w-4 text-primary" />
-          </button>
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event(OPEN_FEEDBACK_EVENT))}
-            title="Give App Feedback"
-            aria-label="Give App Feedback"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-slate-800/30 transition-colors hover:bg-slate-800/60"
-          >
-            <MessageSquarePlus className="h-4 w-4 text-[#5C8EFA]" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setAccessibilityOpen(true)}
-            title="Accessibility Toolbar"
-            aria-label="Accessibility Toolbar"
-            className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg bg-slate-800/30 text-slate-300 transition-colors hover:bg-slate-800/60 hover:text-white"
-          >
-            {/* Universal-access symbol: figure inside a circle */}
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="9.25" />
-              <circle cx="12" cy="7.6" r="1.2" fill="currentColor" stroke="none" />
-              <path d="M7.5 10.4h9M12 10.4v3.4M12 13.8l-2.2 3.9M12 13.8l2.2 3.9" />
-            </svg>
-          </button>
-        </div>
-      </aside>
-
-      {/* MAIN CONTENT AREA */}
-      <main id="main-content" tabIndex={-1} className="flex-1 pb-16 md:pb-0 md:pr-12 focus:outline-none">
-        <HolidayBanner />
-        {/* <AnnouncementNoticeBanner /> */}
-        {children}
-      </main>
+      </div>
 
       {/* MOBILE BOTTOM NAVIGATION BAR */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#1A2336] bg-[#0B111E]/95 backdrop-blur md:hidden">
+      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-border bg-card/95 backdrop-blur md:hidden">
         <div
           className="h-14 grid"
           style={{ gridTemplateColumns: `repeat(${mobileBottomNav.length + 1}, minmax(0, 1fr))` }}
@@ -562,13 +538,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 to={n.to}
                 className={cn(
                   "flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors",
-                  active ? "text-[#5C8EFA] font-bold" : "text-slate-400",
+                  active ? "text-foreground font-semibold" : "text-muted-foreground",
                 )}
               >
                 <div className="relative">
                   <n.icon className="h-5 w-5" />
                   {n.to === "/notifications" && unread > 0 && (
-                    <span className="absolute -top-1 -right-2 h-3.5 min-w-3.5 rounded-full bg-[#5C8EFA] text-[#0A0F1D] text-[9px] font-bold flex items-center justify-center px-0.5">
+                    <span className="absolute -top-1 -right-2 h-3.5 min-w-3.5 rounded-full bg-primary text-primary-foreground text-[9px] font-semibold flex items-center justify-center px-0.5">
                       {unread}
                     </span>
                   )}
@@ -580,7 +556,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="flex flex-col items-center justify-center gap-0.5 text-[10px] text-slate-400 hover:text-[#5C8EFA] transition-colors cursor-pointer"
+            className="flex flex-col items-center justify-center gap-0.5 text-[10px] text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
           >
             <Menu className="h-5 w-5" />
             <span>Menu</span>
@@ -592,23 +568,23 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
         <SheetContent
           side="right"
-          className="w-72 p-0 flex flex-col h-full bg-[#0B111E] text-white border-l border-[#1A2336]"
+          className="w-72 p-0 flex flex-col h-full bg-card text-foreground border-l border-border"
         >
-          <div className="p-4 bg-[#070B14] border-b border-[#1A2336] flex flex-col gap-3">
+          <div className="p-4 bg-card border-b border-border flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
-              <img src="/brand/operon-logo-on-dark.png" alt="" className="h-8 w-auto object-contain" />
-              <span className="text-[16px] font-semibold tracking-[0.18em] text-white">OPERON</span>
+              <img src="/brand/operon-logo-on-dark.png" alt="" className="h-6 w-auto object-contain grayscale brightness-150" />
+              <span className="text-sm font-semibold">Operon</span>
             </div>
             {profile && (
-              <div className="flex items-center gap-3 pt-1 border-t border-[#1A2336]">
+              <div className="flex items-center gap-3 pt-1 border-t border-border">
                 {profile.avatar_url ? (
                   <img
                     src={profile.avatar_url}
                     alt={displayName}
-                    className="h-8 w-8 rounded-full border border-slate-700 object-cover shrink-0"
+                    className="h-8 w-8 rounded-full border border-border object-cover shrink-0"
                   />
                 ) : (
-                  <div className="h-8 w-8 rounded-full bg-[#5C8EFA]/20 text-[#5C8EFA] flex items-center justify-center text-xs font-bold border border-[#5C8EFA]/40 shrink-0">
+                  <div className="h-8 w-8 rounded-full bg-primary/20 text-foreground flex items-center justify-center text-xs font-semibold border border-ring/40 shrink-0">
                     {userAvatarInitial}
                   </div>
                 )}
@@ -617,7 +593,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     {displayName}
                   </span>
                   {profile.email && (
-                    <span className="text-[11px] text-slate-400 truncate leading-tight mt-0.5">
+                    <span className="text-[11px] text-muted-foreground truncate leading-tight mt-0.5">
                       {profile.email}
                     </span>
                   )}
@@ -636,7 +612,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   setMobileMenuOpen(false);
                   setAddTaskOpen(true);
                 }}
-                className="w-full py-2 px-3 rounded-md bg-[#5C8EFA] text-[#0A0F1D] text-xs font-bold flex items-center justify-center gap-2 shadow-xs hover:bg-[#4A7DE7] transition-colors"
+                className="w-full py-2 px-3 rounded-md bg-primary text-primary-foreground text-xs font-semibold flex items-center justify-center gap-2 shadow-none hover:bg-primary/90 transition-colors"
               >
                 <PlusSquare className="h-4 w-4" />
                 <span>Create New Task</span>
@@ -645,7 +621,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {/* Navigation Modules */}
             <div className="space-y-1">
-              <div className="px-3 mb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="px-3 mb-1.5 text-[10px] font-semibold text-muted-foreground normal-case">
                 Modules
               </div>
               {nav.map((n) => {
@@ -658,14 +634,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       className={cn(
                         "flex items-center gap-3 px-3 py-2 rounded-md text-xs font-semibold transition-colors",
                         active
-                          ? "bg-[#141F36] text-[#5C8EFA] font-bold"
-                          : "text-slate-300 hover:text-white hover:bg-slate-800/50",
+                          ? "bg-accent text-foreground font-semibold"
+                          : "text-foreground/70 hover:text-foreground hover:bg-secondary",
                       )}
                     >
                       <div className="relative">
                         <n.icon className="h-4 w-4" />
                         {n.to === "/notifications" && unread > 0 && (
-                          <span className="absolute -top-1 -right-2 h-3.5 min-w-3.5 rounded-full bg-[#5C8EFA] text-[#0A0F1D] text-[9px] font-bold flex items-center justify-center px-0.5">
+                          <span className="absolute -top-1 -right-2 h-3.5 min-w-3.5 rounded-full bg-primary text-primary-foreground text-[9px] font-semibold flex items-center justify-center px-0.5">
                             {unread}
                           </span>
                         )}
@@ -680,7 +656,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {/* Admin Controls */}
             {isAdmin && (
               <div className="space-y-1">
-                <div className="px-3 mb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                <div className="px-3 mb-1.5 text-[10px] font-semibold text-muted-foreground normal-case">
                   Admin Tools
                 </div>
                 <SheetClose asChild>
@@ -689,8 +665,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className={cn(
                       "flex items-center gap-3 px-3 py-2 rounded-md text-xs font-semibold transition-colors",
                       location.pathname === "/configure"
-                        ? "bg-[#141F36] text-[#5C8EFA] font-bold"
-                        : "text-slate-300 hover:text-white hover:bg-slate-800/50",
+                        ? "bg-accent text-foreground font-semibold"
+                        : "text-foreground/70 hover:text-foreground hover:bg-secondary",
                     )}
                   >
                     <Settings className="h-4 w-4" />
@@ -703,8 +679,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className={cn(
                       "flex items-center gap-3 px-3 py-2 rounded-md text-xs font-semibold transition-colors",
                       location.pathname === "/admin"
-                        ? "bg-[#141F36] text-[#5C8EFA] font-bold"
-                        : "text-slate-300 hover:text-white hover:bg-slate-800/50",
+                        ? "bg-accent text-foreground font-semibold"
+                        : "text-foreground/70 hover:text-foreground hover:bg-secondary",
                     )}
                   >
                     <ShieldAlert className="h-4 w-4" />
@@ -716,7 +692,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {/* Account Controls */}
             <div className="space-y-1">
-              <div className="px-3 mb-1.5 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+              <div className="px-3 mb-1.5 text-[10px] font-semibold text-muted-foreground normal-case">
                 Account & Data
               </div>
               {(isManager || isAdmin) && (
@@ -726,11 +702,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     className={cn(
                       "flex items-center gap-3 px-3 py-2 rounded-md text-xs font-semibold transition-colors",
                       location.pathname === "/exports"
-                        ? "bg-[#141F36] text-[#5C8EFA] font-bold"
-                        : "text-slate-300 hover:text-white hover:bg-slate-800/50",
+                        ? "bg-accent text-foreground font-semibold"
+                        : "text-foreground/70 hover:text-foreground hover:bg-secondary",
                     )}
                   >
-                    <Download className="h-4 w-4 text-[#5C8EFA]" />
+                    <Download className="h-4 w-4 text-foreground" />
                     <span>Exports & Reports</span>
                   </Link>
                 </SheetClose>
@@ -741,8 +717,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   className={cn(
                     "flex items-center gap-3 px-3 py-2 rounded-md text-xs font-semibold transition-colors",
                     location.pathname.startsWith("/settings")
-                      ? "bg-[#141F36] text-[#5C8EFA] font-bold"
-                      : "text-slate-300 hover:text-white hover:bg-slate-800/50",
+                      ? "bg-accent text-foreground font-semibold"
+                      : "text-foreground/70 hover:text-foreground hover:bg-secondary",
                   )}
                 >
                   <Settings className="h-4 w-4" />
@@ -752,7 +728,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <SheetClose asChild>
                 <Link
                   to="/settings/password"
-                  className="flex items-center gap-3 px-3 py-2 rounded-md text-xs font-semibold text-slate-300 hover:text-white hover:bg-slate-800/50 transition-colors"
+                  className="flex items-center gap-3 px-3 py-2 rounded-md text-xs font-semibold text-foreground/70 hover:text-foreground hover:bg-secondary transition-colors"
                 >
                   <KeyRound className="h-4 w-4" />
                   <span>Change password</span>

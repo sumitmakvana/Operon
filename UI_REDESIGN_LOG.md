@@ -55,3 +55,10 @@ tests/services/workload.test.ts :: services/workload.snapshotToday upserts rows
 - Inter font is self-hosted in `public/fonts/` (no outside requests).
 - Buttons, inputs, tabs, cards, dialogs, menus, tables and toasts restyled in `components/ui`.
 - Accessibility themes unchanged, plus a sidebar color for both high-contrast modes.
+
+## Phase 2 – layout (gate passed)
+- Left sidebar (collapsible, remembered per browser) replaces the two top bars and right toolbar. Sections: top, Workspace, Work, Tracking, Reports.
+- Same menu items and the same manager/member/admin rules as before; only grouping changed.
+- Header: page title, search, Add Task, sync status, notifications, user menu. Bottom bar: Feedback, Accessibility (Notepad stays in the dock).
+- Configure and Admin Controls moved into the "Operon" menu (admins only).
+- Phone bottom bar and drawer restyled, structure unchanged. No new shortcuts.
