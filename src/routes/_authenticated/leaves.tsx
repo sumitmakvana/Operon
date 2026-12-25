@@ -3,8 +3,10 @@ import { useState, useEffect, useMemo, useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { leavesService } from "@/services/leaves";
 import { LeaveDialog } from "@/components/LeaveDialog";
-import { MyLeaveReportDialog, CARD_TONE } from "@/components/MyLeaveReportDialog";
+import { MyLeaveReportDialog } from "@/components/MyLeaveReportDialog";
 import { LEAVE_TYPES } from "@/components/LeaveDialog";
+import { holidaysService } from "@/services/operations";
+import { getHolidayDateStr } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -17,22 +19,15 @@ import {
   Search,
   Plus,
   Palmtree,
-  Home,
-  Clock,
   Trash2,
   RefreshCw,
   Users,
   Filter,
-  CheckCircle2,
-  XCircle,
-  Clock3,
   Pencil,
-  Ban,
 } from "lucide-react";
 
 import type { Leave } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { leaveColor, leaveDot } from "@/lib/colors";
 
 export const Route = createFileRoute("/_authenticated/leaves")({
   component: TeamMemberLeavesPage,
@@ -54,6 +49,16 @@ export function TeamMemberLeavesPage() {
   const [reportOpen, setReportOpen] = useState(false);
   const [editingLeave, setEditingLeave] = useState<Leave | null>(null);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
+
+  // Office holidays from today onwards, for the summary strip
+  const [upcomingHolidays, setUpcomingHolidays] = useState<number | null>(null);
+  useEffect(() => {
+    const today = new Date().toISOString().split("T")[0];
+    holidaysService
+      .list()
+      .then((rows) => setUpcomingHolidays(rows.filter((h) => getHolidayDateStr(h) >= today).length))
+      .catch(() => setUpcomingHolidays(null));
+  }, []);
 
   const loadLeaves = useCallback(async () => {
     setLoading(true);
@@ -153,7 +158,10 @@ export function TeamMemberLeavesPage() {
     const wfhToday = leaves.filter(
       (l) => l.status === "approved" && l.leave_type === "wfh" && todayStr >= l.start_date && todayStr <= l.end_date
     ).length;
-    return { pending, onLeaveToday, wfhToday, total: leaves.length };
+    const approvedThisMonth = leaves.filter(
+      (l) => l.status === "approved" && (l.start_date || "").slice(0, 7) === todayStr.slice(0, 7)
+    ).length;
+    return { pending, onLeaveToday, wfhToday, approvedThisMonth };
   }, [leaves]);
 
   // Filter options come from the loaded leave records
@@ -214,19 +222,8 @@ export function TeamMemberLeavesPage() {
 
   return (
     <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4">
-      {/* Top Banner & Header matching screenshot */}
-      <div className="relative flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pb-3 border-b border-border">
-        <div className="space-y-1">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-semibold text-primary normal-case">
-            <Users className="h-3.5 w-3.5" /> Team Member Leaves
-          </div>
-          <h1 className="text-[15px] font-medium text-foreground">
-            Leave & WFH Management
-          </h1>
-          <p className="text-xs text-muted-foreground">
-            Review, approve, and track all team availability, time-off requests, and work-from-home schedules.
-          </p>
-        </div>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <h1 className="sr-only">Leave & WFH Management</h1>
 
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -262,56 +259,38 @@ export function TeamMemberLeavesPage() {
         </div>
       </div>
 
-      {/* Metrics Row */}
+      {/* Summary strip */}
       <div className="stat-strip grid grid-cols-2 lg:grid-cols-4">
         {[
-          { label: "Pending Approvals", value: metrics.pending, icon: Clock3, tint: "bg-status-hold/15", text: "text-status-hold" },
-          { label: "On Leave Today", value: metrics.onLeaveToday, icon: Palmtree, tint: "bg-status-review/15", text: "text-status-review" },
-          { label: "WFH Today", value: metrics.wfhToday, icon: Home, tint: "bg-status-progress/15", text: "text-status-progress" },
-          { label: "Total Records", value: metrics.total, icon: Calendar, tint: "bg-primary/15", text: "text-primary" },
+          { label: "On Leave Today", value: metrics.onLeaveToday, note: metrics.wfhToday ? `${metrics.wfhToday} working from home` : "" },
+          { label: "Pending Requests", value: metrics.pending, note: "" },
+          { label: "Approved This Month", value: metrics.approvedThisMonth, note: "" },
+          { label: "Upcoming Holidays", value: upcomingHolidays ?? "—", note: "" },
         ].map((m) => (
-          <div key={m.label} className="flex items-center gap-3 rounded-xl border border-border bg-card p-3.5 shadow-none">
-            <span className={cn("flex h-10 w-10 shrink-0 items-center justify-center rounded-xl", m.tint)}>
-              <m.icon className={cn("h-5 w-5", m.text)} />
-            </span>
-            <div className="min-w-0">
-              <div className={cn("text-2xl font-semibold leading-none", m.text)}>{m.value}</div>
-              <div className="mt-1 truncate text-xs font-medium text-muted-foreground">{m.label}</div>
-            </div>
+          <div key={m.label} className="bg-card px-4 py-3">
+            <div className="text-xs text-muted-foreground">{m.label}</div>
+            <div className="mt-1 text-[22px] font-medium tabular-nums leading-tight text-foreground">{m.value}</div>
+            {m.note && <div className="text-xs text-muted-foreground">{m.note}</div>}
           </div>
         ))}
       </div>
 
-      {/* Leave summary by type (follows the filters below) */}
-      <div className="stat-strip grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
-        {typeSummary.map((t) => {
-          const tone = CARD_TONE[t.id] ?? CARD_TONE.planned;
-          const Icon = t.icon;
-          return (
-            <div key={t.id} className="rounded-xl border border-border bg-card p-3 text-center shadow-none">
-              <div className="truncate text-xs font-semibold text-foreground">{t.label}</div>
-              <span className={cn("mx-auto my-2.5 flex h-10 w-10 items-center justify-center rounded-xl", tone.bubble)}>
-                <Icon className={cn("h-5 w-5", tone.icon)} />
-              </span>
-              <div className="space-y-1 border-t border-border/60 pt-2 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Records</span>
-                  <span className="font-semibold tabular-nums text-foreground">{t.records}</span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">Days</span>
-                  <span className="font-semibold tabular-nums text-foreground">{Number.isInteger(t.days) ? t.days : t.days.toFixed(1)}</span>
-                </div>
-              </div>
-            </div>
-          );
-        })}
+      {/* Records and days by type (follows the filters below) */}
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        {typeSummary.map((t) => (
+          <span key={t.id} className="whitespace-nowrap">
+            {t.label}{" "}
+            <span className="tabular-nums text-foreground">{t.records}</span>
+            {" · "}
+            <span className="tabular-nums">{Number.isInteger(t.days) ? t.days : t.days.toFixed(1)}d</span>
+          </span>
+        ))}
       </div>
 
       {/* Main Table Card */}
-      <div className="rounded-xl border border-border bg-card shadow-none overflow-hidden">
+      <div className="overflow-hidden rounded-lg border border-border bg-card">
         {/* Table Top Controls Bar (entries, status tabs, type filter & search) */}
-        <div className="p-3 sm:p-4 border-b border-border flex flex-col gap-3 bg-muted/20 lg:flex-row lg:items-center lg:justify-between">
+        <div className="p-3 border-b border-border flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span>Show</span>
@@ -346,8 +325,8 @@ export function TeamMemberLeavesPage() {
                   className={cn(
                     "shrink-0 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer",
                     statusFilter === tab.id
-                      ? "bg-primary text-primary-foreground font-semibold shadow-none"
-                      : "text-muted-foreground hover:bg-muted"
+                      ? "bg-accent text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
                   )}
                 >
                   {tab.label}
@@ -406,43 +385,36 @@ export function TeamMemberLeavesPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-border bg-muted/40 text-muted-foreground normal-case text-[10px] normal-case font-semibold">
-                <th className="py-3 px-3 sm:px-4 w-12 text-center">Sr.</th>
-                <th className="py-3 px-3 sm:px-4">Employee</th>
-                <th className="py-3 px-3 sm:px-4">Apply Date</th>
-                <th className="py-3 px-3 sm:px-4">From Date</th>
-                <th className="py-3 px-3 sm:px-4">To Date</th>
-                <th className="py-3 px-3 sm:px-4">Duration</th>
-                <th className="py-3 px-3 sm:px-4">Request To</th>
-                <th className="py-3 px-3 sm:px-4 min-w-[150px]">Reason for leave</th>
-                <th className="py-3 px-3 sm:px-4 text-center">Status</th>
-                <th className="py-3 px-3 sm:px-4 text-center min-w-[190px]">Actions</th>
+              <tr className="border-b border-border text-xs text-muted-foreground">
+                <th className="px-4 py-2.5 font-medium">Member</th>
+                <th className="px-4 py-2.5 font-medium">Type</th>
+                <th className="px-4 py-2.5 font-medium">From</th>
+                <th className="px-4 py-2.5 font-medium">To</th>
+                <th className="px-4 py-2.5 font-medium">Days</th>
+                <th className="px-4 py-2.5 font-medium">Status</th>
+                <th className="px-4 py-2.5 font-medium">Action</th>
               </tr>
             </thead>
 
             <tbody className="divide-y divide-border">
               {loading ? (
                 <tr>
-                  <td colSpan={10} className="py-12 text-center text-muted-foreground">
+                  <td colSpan={7} className="py-12 text-center text-muted-foreground">
                     <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
                     Loading leave records...
                   </td>
                 </tr>
               ) : paginatedLeaves.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-12 text-center text-muted-foreground">
+                  <td colSpan={7} className="py-12 text-center text-muted-foreground">
                     <Palmtree className="h-7 w-7 mx-auto mb-2 text-muted-foreground/50" />
                     No leave or WFH records found.
                   </td>
                 </tr>
               ) : (
                 paginatedLeaves.map((l, index) => {
-                  const srNo = (currentPage - 1) * pageSize + index + 1;
                   const isWfh = l.leave_type === "wfh";
                   const isHalfDay = l.leave_type === "half_day" || l.days_count === 0.5;
-                  const daysDisplay = `${l.days_count ?? 1} ${l.days_count === 1 ? "day" : "days"} (${isHalfDay ? "Half day" : isWfh ? "WFH" : "Full day"})`;
-                  const colorClass = leaveColor[l.leave_type] || leaveColor.planned;
-                  const dotClass = leaveDot[l.leave_type] || leaveDot.planned;
                   const initials = (l.user_name || "TM")
                     .split(" ")
                     .map((n) => n[0])
@@ -455,103 +427,45 @@ export function TeamMemberLeavesPage() {
                       key={l.id}
                       className="hover:bg-muted/30 transition-colors"
                     >
-                      {/* Sr. No. */}
-                      <td className="py-3.5 px-3 sm:px-4 font-medium text-muted-foreground text-center">
-                        {srNo}
-                      </td>
-
-                      {/* Name & Type */}
-                      <td className="py-3.5 px-3 sm:px-4">
+                      <td
+                        className="px-4 py-2.5"
+                        title={`Applied ${formatDate(l.created_at)} · Request to ${l.request_to_name || "Manager / Admin"}`}
+                      >
                         <div className="flex items-center gap-2.5">
-                          <div className="h-7 w-7 rounded-full bg-primary/10 border border-primary/20 flex items-center justify-center text-[10px] font-semibold text-primary shrink-0">
-                            {initials}
-                          </div>
-                          <div>
-                            <div className="font-semibold text-foreground text-xs">
-                              {l.user_name || "Team Member"}
-                            </div>
-                            <span className={cn(
-                              "inline-flex items-center gap-1 text-[9px] px-1.5 py-0.2 rounded font-medium border mt-0.5",
-                              colorClass
-                            )}>
-                              <span className={cn("w-1.5 h-1.5 rounded-full shrink-0", dotClass)} />
-                              {isWfh ? "WFH" : l.leave_type.replace("_", " ").toUpperCase()}
-                            </span>
-                          </div>
+                          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-accent text-[10px] font-semibold text-muted-foreground">{initials}</span>
+                          <span className="whitespace-nowrap text-[13px] text-foreground">{l.user_name || "Team Member"}</span>
                         </div>
                       </td>
-
-                      {/* Apply Date */}
-                      <td className="py-3.5 px-3 sm:px-4 text-muted-foreground whitespace-nowrap">
-                        {formatDate(l.created_at)}
+                      <td className="max-w-xs px-4 py-2.5">
+                        <div className="whitespace-nowrap text-[13px] capitalize text-foreground">
+                          {isWfh ? "WFH" : l.leave_type.replace("_", " ")}
+                          {isHalfDay && l.leave_type !== "half_day" ? " (half day)" : ""}
+                        </div>
+                        {l.reason && <div className="truncate text-muted-foreground" title={l.reason}>{l.reason}</div>}
+                        {l.handover_note && <div className="truncate text-muted-foreground" title={l.handover_note}>Handover: {l.handover_note}</div>}
                       </td>
-
-                      {/* From Date */}
-                      <td className="py-3.5 px-3 sm:px-4 text-foreground font-semibold whitespace-nowrap">
-                        {formatDate(l.start_date)}
-                      </td>
-
-                      {/* To Date */}
-                      <td className="py-3.5 px-3 sm:px-4 text-foreground font-semibold whitespace-nowrap">
-                        {formatDate(l.end_date)}
-                      </td>
-
-                      {/* Duration */}
-                      <td className="py-3.5 px-3 sm:px-4 whitespace-nowrap font-medium text-muted-foreground">
-                        <span className="bg-muted/40 px-2 py-0.5 rounded border border-border/60">
-                          {daysDisplay}
+                      <td className="whitespace-nowrap px-4 py-2.5 text-[13px] tabular-nums text-foreground">{formatDate(l.start_date)}</td>
+                      <td className="whitespace-nowrap px-4 py-2.5 text-[13px] tabular-nums text-foreground">{formatDate(l.end_date)}</td>
+                      <td className="px-4 py-2.5 text-[13px] tabular-nums text-foreground">{l.days_count ?? 1}</td>
+                      <td className="whitespace-nowrap px-4 py-2.5">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 capitalize text-muted-foreground">
+                          <span
+                            className={cn(
+                              "h-1.5 w-1.5 rounded-full",
+                              l.status === "approved"
+                                ? "bg-muted-foreground"
+                                : l.status === "rejected"
+                                  ? "bg-rose-400"
+                                  : "border border-muted-foreground",
+                            )}
+                          />
+                          {l.status}
                         </span>
                       </td>
 
-                      {/* Request To */}
-                      <td className="py-3.5 px-3 sm:px-4 text-muted-foreground whitespace-nowrap">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-foreground font-medium">{l.request_to_name || "Manager / Admin"}</span>
-                        </div>
-                      </td>
-
-                      {/* Reason */}
-                      <td className="py-3.5 px-3 sm:px-4 text-foreground/90 max-w-xs" title={l.reason}>
-                        {l.reason ? (
-                          <span className="text-xs">{l.reason}</span>
-                        ) : (
-                          <span className="text-muted-foreground/50 italic text-[11px]">No reason specified</span>
-                        )}
-                        {l.handover_note && (
-                          <div className="text-[10px] text-muted-foreground italic mt-0.5">
-                            Handover: {l.handover_note}
-                          </div>
-                        )}
-                      </td>
-
-                      {/* Status Column */}
-                      <td className="py-3.5 px-3 sm:px-4 text-center whitespace-nowrap">
-                        {l.status === "pending" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-status-hold/15 text-status-hold border border-status-hold/40 shadow-none">
-                            <Clock3 className="h-3 w-3 animate-pulse" /> Pending
-                          </span>
-                        ) : l.status === "approved" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-status-completed/15 text-status-completed border border-status-completed/40 shadow-none">
-                            <CheckCircle2 className="h-3 w-3" /> Approved
-                          </span>
-                        ) : l.status === "tentative" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-orange-500/10 text-orange-400 border border-dashed border-orange-500/50 shadow-none">
-                            <Clock3 className="h-3 w-3" /> Tentative
-                          </span>
-                        ) : l.status === "rejected" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-status-blocked/15 text-status-blocked border border-status-blocked/40 shadow-none">
-                            <XCircle className="h-3 w-3" /> Rejected
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-muted text-muted-foreground border border-border/80 shadow-none">
-                            <Ban className="h-3 w-3" /> Cancelled
-                          </span>
-                        )}
-                      </td>
-
                       {/* Actions Column */}
-                      <td className="py-3.5 px-3 sm:px-4 text-center whitespace-nowrap">
-                        <div className="inline-flex items-center justify-center gap-1.5 flex-nowrap">
+                      <td className="whitespace-nowrap px-4 py-2.5">
+                        <div className="inline-flex items-center gap-1.5 flex-nowrap">
                           {/* Edit Button for the creator or manager/admin */}
                           {(l.user_id === user?.id || isManager) && (
                             <Button
@@ -574,7 +488,8 @@ export function TeamMemberLeavesPage() {
                                 size="sm"
                                 onClick={() => handleApprove(l.id)}
                                 disabled={actionLoadingId === l.id}
-                                className="h-7 px-2.5 text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-700 text-white rounded-md cursor-pointer shadow-none gap-1"
+                                variant="outline"
+                                className="h-7 px-2.5 text-xs border-input bg-transparent text-foreground hover:bg-accent rounded-full cursor-pointer gap-1"
                               >
                                 <Check className="h-3.5 w-3.5" /> Approve
                               </Button>
@@ -583,7 +498,7 @@ export function TeamMemberLeavesPage() {
                                 variant="outline"
                                 onClick={() => handleReject(l.id)}
                                 disabled={actionLoadingId === l.id}
-                                className="h-7 px-2.5 text-[11px] font-semibold text-destructive border-destructive/40 hover:bg-destructive/15 rounded-md cursor-pointer shadow-none gap-1"
+                                className="h-7 px-2.5 text-xs border-input bg-transparent text-foreground hover:bg-accent rounded-full cursor-pointer gap-1"
                               >
                                 <X className="h-3.5 w-3.5" /> Reject
                               </Button>
@@ -605,7 +520,7 @@ export function TeamMemberLeavesPage() {
                               variant="outline"
                               onClick={() => handleApprove(l.id)}
                               disabled={actionLoadingId === l.id}
-                              className="h-7 px-2 text-[11px] font-medium text-emerald-400 hover:bg-emerald-400/10 border-emerald-400/30 rounded-md cursor-pointer gap-1 shadow-none"
+                              className="h-7 px-2 text-[11px] font-medium text-muted-foreground hover:bg-accent border-input rounded-full cursor-pointer gap-1 shadow-none"
                             >
                               <Check className="h-3 w-3" /> Re-approve
                             </Button>

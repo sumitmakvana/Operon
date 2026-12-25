@@ -491,12 +491,12 @@ function ExportsPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-3 md:px-6 py-5 space-y-5">
+    <div className="max-w-6xl mx-auto px-3 md:px-6 py-4 space-y-3">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border/60">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h1 className="text-[15px] font-medium flex items-center gap-2 text-foreground">
-            <FileSpreadsheet className="h-5 w-5 text-primary" /> Reports & Capacity Analytics
+            Reports & Capacity Analytics
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
             Export team member capacity allocation or overall project resource FTE reports in Excel (.xlsx) or CSV (.csv)
@@ -508,7 +508,8 @@ function ExportsPage() {
               <Button
                 size="sm"
                 disabled={loading || exportingSheets || (isCurrentTabEmpty && !hasProjectSheets)}
-                className="h-8 text-xs font-medium bg-primary hover:bg-primary/90 text-primary-foreground shadow-none transition-colors cursor-pointer"
+                variant="outline"
+                className="h-8 rounded-full border-input bg-transparent text-xs font-medium text-foreground hover:bg-accent cursor-pointer"
               >
                 {exportingSheets ? (
                   <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin" />
@@ -543,7 +544,7 @@ function ExportsPage() {
             variant="outline"
             onClick={handleExportCSV}
             disabled={loading || isCurrentTabEmpty}
-            className="h-8 text-xs font-medium border-border hover:bg-accent text-foreground transition-colors cursor-pointer"
+            className="h-8 rounded-full border-input bg-transparent text-xs font-medium text-foreground hover:bg-accent cursor-pointer"
           >
             <Download className="h-3.5 w-3.5 mr-1.5" /> Download CSV (.csv)
           </Button>
@@ -551,15 +552,15 @@ function ExportsPage() {
       </div>
 
       {/* Prominent Top Report Selection Tabs */}
-      <div className="flex items-center gap-2 p-1 bg-card border border-border/80 rounded-xl shadow-none">
+      <div className="flex flex-wrap items-center gap-1.5">
         <button
           type="button"
           onClick={() => setActiveTab("member")}
           className={cn(
-            "flex-1 flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+            "flex h-8 items-center gap-2 rounded-full border border-border px-3 text-xs font-medium transition-colors cursor-pointer",
             activeTab === "member"
-              ? "bg-accent text-foreground shadow-none"
-              : "text-muted-foreground hover:text-foreground hover:bg-accent/40"
+              ? "border-input bg-raised text-foreground"
+              : "text-muted-foreground hover:text-foreground"
           )}
         >
           <Users className="h-4 w-4" />
@@ -570,10 +571,10 @@ function ExportsPage() {
           type="button"
           onClick={() => setActiveTab("project")}
           className={cn(
-            "flex-1 flex items-center justify-center gap-2.5 py-2.5 px-4 rounded-lg text-xs font-semibold transition-all cursor-pointer",
+            "flex h-8 items-center gap-2 rounded-full border border-border px-3 text-xs font-medium transition-colors cursor-pointer",
             activeTab === "project"
-              ? "bg-accent text-foreground shadow-none"
-              : "text-muted-foreground hover:text-foreground hover:bg-accent/40"
+              ? "border-input bg-raised text-foreground"
+              : "text-muted-foreground hover:text-foreground"
           )}
         >
           <Briefcase className="h-4 w-4" />
@@ -582,10 +583,10 @@ function ExportsPage() {
       </div>
 
       {/* Filter Controls Card */}
-      <Card className="p-4 bg-card border-border/80 shadow-none space-y-3.5">
+      <Card className="rounded-lg p-3 bg-card border-border shadow-none space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-xs font-semibold text-foreground normal-case flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5 text-primary" /> Report Scope & Multi-Filters
+            Report Scope
           </h2>
           <div className="flex items-center gap-2">
             {isAnyFilterActive && (
@@ -655,7 +656,7 @@ function ExportsPage() {
                   try { e.currentTarget.showPicker(); } catch {}
                 }}
                 style={{ colorScheme: "dark" }}
-                className="picker-dark h-8 text-xs font-medium bg-input/40 border-primary/40 text-white cursor-pointer focus-visible:ring-1 focus-visible:ring-primary font-mono"
+                className="picker-dark h-8 text-xs font-medium bg-transparent border-border text-foreground cursor-pointer focus-visible:ring-1 focus-visible:ring-primary font-mono"
               />
             </div>
           ) : (
@@ -672,7 +673,7 @@ function ExportsPage() {
                     try { e.currentTarget.showPicker(); } catch {}
                   }}
                   style={{ colorScheme: "dark" }}
-                  className="picker-dark h-8 text-xs font-medium bg-input/40 border-primary/40 text-white cursor-pointer focus-visible:ring-1 focus-visible:ring-primary font-mono"
+                  className="picker-dark h-8 text-xs font-medium bg-transparent border-border text-foreground cursor-pointer focus-visible:ring-1 focus-visible:ring-primary font-mono"
                 />
               </div>
               <div className="space-y-1 w-36">
@@ -687,7 +688,7 @@ function ExportsPage() {
                     try { e.currentTarget.showPicker(); } catch {}
                   }}
                   style={{ colorScheme: "dark" }}
-                  className="picker-dark h-8 text-xs font-medium bg-input/40 border-primary/40 text-white cursor-pointer focus-visible:ring-1 focus-visible:ring-primary font-mono"
+                  className="picker-dark h-8 text-xs font-medium bg-transparent border-border text-foreground cursor-pointer focus-visible:ring-1 focus-visible:ring-primary font-mono"
                 />
               </div>
             </div>
@@ -738,7 +739,7 @@ function ExportsPage() {
       </Card>
 
       {/* Active Table Preview Card */}
-      <Card className="bg-card border-border/80 shadow-none overflow-hidden">
+      <Card className="rounded-lg bg-card border-border shadow-none overflow-hidden">
         {/* Table Subheader Metadata */}
         <div className="p-3 border-b border-border/60 bg-muted/20 flex flex-wrap items-center justify-between gap-2">
           <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
@@ -961,8 +962,8 @@ function ExportsPage() {
                   <th className="py-2.5 px-3 w-1/4">Team Member</th>
                   <th className="py-2.5 px-1 w-4"></th>
                   <th className="py-2.5 px-3 w-1/4">Project</th>
-                  <th className="py-2.5 px-3 text-right w-28 text-emerald-400">User Logged</th>
-                  <th className="py-2.5 px-3 text-right w-28 text-amber-400">Auto Tracked</th>
+                  <th className="py-2.5 px-3 text-right w-28 text-muted-foreground">User Logged</th>
+                  <th className="py-2.5 px-3 text-right w-28 text-muted-foreground">Auto Tracked</th>
                   <th className="py-2.5 px-3 text-right w-44">Total Hours (working days in {periodWord.toLowerCase()})</th>
                   <th className="py-2.5 px-3 text-right w-28">% Project</th>
                 </tr>

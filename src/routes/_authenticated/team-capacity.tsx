@@ -187,6 +187,13 @@ function TeamCapacityPage() {
   const [statusFilter, setStatusFilter] = useState("all");
   const [availabilityFilter, setAvailabilityFilter] = useState("all");
   // Card view is the default on every screen size.
+  const [collapsedProjects, setCollapsedProjects] = useState<Set<string>>(new Set());
+  const toggleProject = (name: string) =>
+    setCollapsedProjects((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(name)) next.add(name);
+      return next;
+    });
   const [viewMode, setViewMode] = useState<"table" | "card" | "grid">("card");
   const [selectedAssignMemberId, setSelectedAssignMemberId] = useState<string | null>(null);
   const [selectedPresetProjectName, setSelectedPresetProjectName] = useState<string | null>(null);
@@ -1332,17 +1339,15 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
             statusFilter === "all" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to reset filters and view all tasks"
         >
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <ListTodo className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Total Tasks</span>
           </div>
           <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.totalTasksCount}</div>
-          <div className="text-[11px] text-muted-foreground">Across all projects</div>
         </div>
 
         {/* Card 2: Completed Today */}
@@ -1352,19 +1357,15 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
             statusFilter === "completed" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to filter members who completed tasks today"
         >
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <CheckCircle2 className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Completed Today</span>
           </div>
           <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.completedTodayCount}</div>
-          <div className="text-[11px] text-muted-foreground font-mono">
-            {kpis.completedTodayHoursTotal} hrs logged
-          </div>
         </div>
 
         {/* Card 3: In Progress */}
@@ -1374,17 +1375,15 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
             statusFilter === "in_progress" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to filter members with tasks in progress"
         >
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <Clock className="h-3.5 w-3.5 text-muted-foreground" />
             <span>In Progress</span>
           </div>
           <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.inProgressCount}</div>
-          <div className="text-[11px] text-muted-foreground">{kpis.inProgressPct}% of total</div>
         </div>
 
         {/* Card: In Review (tasks waiting on their reviewers) */}
@@ -1394,13 +1393,12 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
             statusFilter === "in_review" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to see every task waiting for review, with reviewer status and approve / request-changes actions"
         >
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <Eye className="h-3.5 w-3.5 text-review" />
             <span>In Review</span>
           </div>
           <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.inReviewCount}</div>
@@ -1416,17 +1414,15 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
             statusFilter === "to_do" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to filter members with queued To Do tasks"
         >
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <TrendingUp className="h-3.5 w-3.5 text-muted-foreground" />
             <span>To Do</span>
           </div>
           <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.toDoCount}</div>
-          <div className="text-[11px] text-muted-foreground">{kpis.toDoPct}% queued</div>
         </div>
 
         {/* Card 5: Overdue */}
@@ -1436,17 +1432,15 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
             statusFilter === "overdue" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to filter members with overdue tasks"
         >
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <AlertOctagon className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Overdue</span>
           </div>
-          <div className={cn("text-2xl md:text-3xl font-semibold font-mono tracking-tight", kpis.overdueCount > 0 ? "text-rose-400" : "text-foreground")}>{kpis.overdueCount}</div>
-          <div className="text-[11px] text-muted-foreground">{kpis.overduePct}% past due</div>
+          <div className={cn("text-[22px] font-medium tabular-nums tracking-tight", kpis.overdueCount > 0 ? "text-rose-400" : "text-foreground")}>{kpis.overdueCount}</div>
         </div>
 
         {/* Card 6: Low Backlog (<16h) */}
@@ -1456,17 +1450,15 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
-            availabilityFilter === "low_queue" ? "border-emerald-500/50 ring-1 ring-emerald-500/30 bg-emerald-500/5" : "border-border/70"
+            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            availabilityFilter === "low_queue" ? "bg-raised" : ""
           )}
           title="Click to filter members with less than 16 hours of queued work (<2 days)"
         >
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <Gauge className="h-3.5 w-3.5 text-emerald-400" />
-            <span>Low Queue (&lt;16h)</span>
+            <span>Low Queue</span>
           </div>
-          <div className="text-[22px] font-medium text-emerald-400 tabular-nums tracking-tight">{kpis.lowQueueCount}</div>
-          <div className="text-[11px] text-emerald-400/80 font-medium">High Capacity</div>
+          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.lowQueueCount}</div>
         </div>
 
         {/* Card 7: Total Members */}
@@ -1479,27 +1471,25 @@ function TeamCapacityPage() {
             setAvailabilityFilter("all");
             setCurrentPage(1);
           }}
-          className="bg-background px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary"
+          className="bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary"
           title="Click to view all active members"
         >
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <Users className="h-3.5 w-3.5 text-muted-foreground" />
             <span>Total Members</span>
           </div>
           <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.totalMembersCount}</div>
-          <div className="text-[11px] text-muted-foreground">Active Team Members</div>
         </div>
       </div>
 
       {/* Filter Toolbar */}
-      <div className="bg-card border border-border/70 rounded-xl p-3 space-y-2.5 shadow-none">
+      <div className="flex flex-wrap items-center gap-2">
         {/* Row 1: Search + View Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="contents">
           {/* Search Input */}
-          <div className="relative w-full sm:flex-1 sm:min-w-[220px] max-w-md">
+          <div className="relative w-full sm:w-56">
             <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
             <Input
-              placeholder="Search members, projects, tasks..."
+              placeholder="Filter members..."
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -1510,7 +1500,7 @@ function TeamCapacityPage() {
           </div>
 
           {/* Right: Info Popover, Active Work Switch, and View Mode Toggle */}
-          <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div className="order-last flex w-full flex-wrap items-center gap-2 sm:w-auto xl:ml-auto">
             <Popover>
               <PopoverTrigger asChild>
                 <Button
@@ -1623,7 +1613,7 @@ function TeamCapacityPage() {
         </div>
 
         {/* Row 2: Select Filter Dropdowns */}
-        <div className="flex flex-wrap items-center gap-2 pt-1 border-t border-border/40">
+        <div className="contents">
           <Select
             value={teamFilter}
             onValueChange={(val) => {
@@ -1919,16 +1909,34 @@ function TeamCapacityPage() {
                   return bActive - aActive;
                 });
 
+                const collapsed = collapsedProjects.has(group.projectName);
+                // Average of the members' daily load (8h base), as shown on their cards
+                const load = sortedMembers.length
+                  ? Math.round(
+                      sortedMembers.reduce((sum, m) => sum + Math.min(100, memberData.find((md) => md.profile.id === m.profile.id)?.capacityPct ?? 0), 0) /
+                        sortedMembers.length,
+                    )
+                  : 0;
+
                 return (
                   <Card
                     key={group.projectName}
-                    className="bg-card border border-border rounded-lg overflow-hidden"
+                    className="bg-card/50 border border-border rounded-lg overflow-hidden"
                   >
                     {/* Project Card Header */}
                     <div>
                       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-raised px-3 py-2 md:px-4">
                         <div className="min-w-0 flex flex-1 flex-wrap items-center gap-x-3 gap-y-1">
                           <div className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-foreground">
+                            <button
+                              type="button"
+                              onClick={() => toggleProject(group.projectName)}
+                              aria-expanded={!collapsed}
+                              aria-label={`${collapsed ? "Expand" : "Collapse"} ${group.projectName}`}
+                              className="grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+                            >
+                              <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", collapsed && "-rotate-90")} />
+                            </button>
                             <Briefcase className="h-4 w-4 text-muted-foreground shrink-0" />
                             <span className="truncate" title={group.projectName}>{group.projectName}</span>
                           </div>
@@ -1946,6 +1954,13 @@ function TeamCapacityPage() {
                               </Badge>
                             )}
                           </div>
+                        </div>
+
+                        <div className="hidden items-center gap-2 lg:flex" title="Average daily load of these members">
+                          <div className="h-1 w-32 overflow-hidden rounded-full bg-border">
+                            <div className="h-full rounded-full bg-muted-foreground" style={{ width: `${load}%` }} />
+                          </div>
+                          <span className="w-9 text-right text-xs tabular-nums text-muted-foreground">{load}%</span>
                         </div>
 
                         <Button
@@ -1984,9 +1999,9 @@ function TeamCapacityPage() {
                       </div>
 
                       {/* Active Members & Work Status List inside Card */}
-                      <div>
+                      <div className={cn(collapsed && "hidden")}>
                         {sortedMembers.length > 0 ? (
-                          <div className="divide-y divide-border">
+                          <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 xl:grid-cols-4">
                             {sortedMembers.map((m) => {
                               const p = m.profile;
                               const liveTask = m.activeTasks[0]; // ONLY In Progress task!
@@ -2003,54 +2018,45 @@ function TeamCapacityPage() {
                                 <div
                                   key={p.id}
                                   className={cn(
-                                    "grid gap-2 px-3 py-2.5 text-xs transition-colors hover:bg-raised md:px-4 md:grid-cols-[minmax(0,17rem)_minmax(0,1fr)_13rem] md:items-center",
+                                    "flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-3 text-xs transition-colors hover:bg-raised",
                                     isOnLeave && "opacity-70"
                                   )}
                                 >
-                                  {/* Header: Avatar, Name, Live Status Pill & Queued Hours */}
-                                  <div className="flex items-center justify-between gap-2">
-                                    <div className="flex items-center gap-2 min-w-0">
-                                      <Avatar className="h-6 w-6 border border-border/40 shrink-0">
+                                  {/* Header: avatar, name, availability */}
+                                  <div className="space-y-2">
+                                    <div className="flex min-w-0 items-center gap-2">
+                                      <Avatar className="h-6 w-6 shrink-0">
                                         {p.avatar_url ? (
                                           <AvatarImage src={p.avatar_url} alt={p.display_name} />
                                         ) : (
-                                          <AvatarFallback className="bg-muted text-muted-foreground text-[9px] font-medium">
+                                          <AvatarFallback className="bg-accent text-muted-foreground text-[10px] font-semibold">
                                             {p.display_name.slice(0, 2).toUpperCase()}
                                           </AvatarFallback>
                                         )}
                                       </Avatar>
-                                      <div className="min-w-0 flex items-center gap-1.5">
-                                        <span className="font-semibold text-foreground truncate text-xs">{p.display_name}</span>
-                                        {isOnLeave ? (
-                                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 shrink-0">
-                                            <Palmtree className="h-3 w-3" /> ON LEAVE
-                                          </span>
-                                        ) : isWfh ? (
-                                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-sky-500/10 text-sky-400 border border-sky-500/20 shrink-0">
-                                            🏠 WFH
-                                          </span>
-                                        ) : isWorkingNow ? (
-                                          liveTask?.started_at ? (
-                                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
-                                              <Zap className="h-2.5 w-2.5 fill-emerald-400 text-emerald-400 animate-pulse" /> ACTIVE
-                                            </span>
-                                          ) : (
-                                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20 shrink-0">
-                                              <Pause className="h-2.5 w-2.5 text-amber-400" /> PAUSED
-                                            </span>
-                                          )
-                                        ) : isFree ? (
-                                          <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0">
-                                            FREE
-                                          </span>
-                                        ) : null}
-                                        <MemberProjectsBadge projectsBreakdown={memberInfo?.projectsBreakdown} />
-                                      </div>
+                                      <span className="truncate text-[13px] font-medium text-foreground" title={p.display_name}>{p.display_name}</span>
                                     </div>
-
-                                    <span className="font-mono text-[11px] text-muted-foreground/80 shrink-0">
-                                      {memberInfo?.plannedHours || 0}h queued
-                                    </span>
+                                    <div className="flex flex-wrap items-center gap-1.5">
+                                      <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground">
+                                        <span
+                                          className={cn(
+                                            "h-1.5 w-1.5 rounded-full",
+                                            isOnLeave
+                                              ? "bg-status-hold"
+                                              : memberInfo?.capacityStatus === "overloaded"
+                                                ? "bg-rose-400"
+                                                : memberInfo?.capacityStatus === "free"
+                                                  ? "border border-muted-foreground"
+                                                  : "bg-muted-foreground",
+                                          )}
+                                        />
+                                        {isOnLeave
+                                          ? "On Leave"
+                                          : { free: "Free Today", available: "Available", partially: "Partially Available", overloaded: "Overloaded", leave: "On Leave" }[memberInfo?.capacityStatus ?? "available"]}
+                                      </span>
+                                      {isWfh && !isOnLeave && <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">WFH</span>}
+                                      <MemberProjectsBadge projectsBreakdown={memberInfo?.projectsBreakdown} />
+                                    </div>
                                   </div>
 
                                   {/* Task Details - Explicitly label Task Status */}
@@ -2163,81 +2169,59 @@ function TeamCapacityPage() {
                                         </button>
                                       </div>
                                     </div>
-                                  ) : isOnLeave ? (
-                                    <div className="p-1.5 px-2 rounded-md bg-background/50 border border-border/30 text-xs flex items-center justify-between gap-2">
-                                      <div className="flex items-center gap-1.5 min-w-0 text-muted-foreground/70">
-                                        <Palmtree className="h-3 w-3 text-amber-400/80 shrink-0" />
-                                        <span className="truncate italic text-[11px]" title={liveTask ? liveTask.task_name : queuedTask ? queuedTask.task_name : undefined}>
-                                          {liveTask ? `Task Paused: ${liveTask.task_name}` : queuedTask ? `Task Paused: ${queuedTask.task_name}` : "Member currently on leave"}
-                                        </span>
-                                      </div>
-                                      <span className="font-mono text-[10px] text-muted-foreground/50 shrink-0">Paused</span>
-                                    </div>
-                                  ) : isWorkingNow ? (
-                                    <div
-                                      onClick={() => setActiveTaskModalItem({ task: liveTask, member: p })}
-                                      className={cn(
-                                        "group/task min-w-0 cursor-pointer space-y-1"
-                                      )}
-                                    >
-                                      <div className="text-[10px] font-semibold flex items-center justify-between normal-case">
-                                        {liveTask.started_at ? (
-                                          <span className="text-emerald-400/90 flex items-center gap-1">
-                                            <Zap className="h-2.5 w-2.5 fill-emerald-400 text-emerald-400 animate-pulse" /> In progress · Timer on
-                                          </span>
-                                        ) : (
-                                          <span className="text-amber-400/90 flex items-center gap-1">
-                                            <Pause className="h-2.5 w-2.5 text-amber-400" /> In progress · Timer paused
-                                          </span>
-                                        )}
-                                      </div>
-                                      <div className="font-medium text-foreground text-xs truncate flex items-center gap-1.5">
-                                        {liveTask.started_at ? (
-                                          <Zap className="h-3 w-3 text-emerald-400 fill-emerald-400 shrink-0" />
-                                        ) : (
-                                          <Pause className="h-3 w-3 text-amber-400 shrink-0" />
-                                        )}
-                                        <span
-                                          className={cn(
-                                            "truncate transition-colors",
-                                            liveTask.started_at ? "group-hover/task:text-emerald-400" : "group-hover/task:text-amber-400"
-                                          )}
-                                          title={liveTask.task_name}
-                                        >
-                                          {liveTask.task_name}
-                                        </span>
-                                      </div>
-                                      <TaskHoursBadges task={liveTask} variant="badges" className="shrink-0 text-[10px] max-w-full mt-1.5" />
-                                    </div>
-                                  ) : queuedTask ? (
-                                    <div
-                                      onClick={() => setActiveTaskModalItem({ task: queuedTask, member: p })}
-                                      className="group/task min-w-0 cursor-pointer space-y-0.5"
-                                    >
-                                      <div className="text-[10px] font-medium text-muted-foreground/70 flex items-center justify-between normal-case">
-                                        <span className="text-[9px]">Queued:</span>
-                                        <span className="font-mono text-[10px]">{queuedTask.planned_hours || 0}h</span>
-                                      </div>
-                                      <div className="font-medium text-muted-foreground text-xs truncate flex items-center gap-1.5">
-                                        <Clock className="h-3 w-3 text-muted-foreground/70 shrink-0" />
-                                        <span className="truncate group-hover/task:text-foreground transition-colors" title={queuedTask.task_name}>{queuedTask.task_name}</span>
-                                      </div>
-                                    </div>
                                   ) : (
-                                    <div className="flex min-w-0 items-center justify-between gap-2 text-xs">
-                                      <span className="text-emerald-400/90 font-medium text-[11px]">⚡ Available for new task</span>
-                                      <button
-                                        type="button"
-                                        onClick={() => handleAssignTask(p.id, group.projectName)}
-                                        className="text-[11px] font-medium text-blue-400 hover:text-blue-300 hover:underline"
-                                      >
-                                        + Assign Now
-                                      </button>
+                                    <div className="space-y-2">
+                                      {[
+                                        { label: "Current", task: liveTask, empty: isOnLeave ? "On leave" : "No active task" },
+                                        { label: "Next", task: queuedTask, empty: "—" },
+                                      ].map((slot) => (
+                                        <div key={slot.label} className="min-w-0">
+                                          <div className="flex items-center gap-1.5 text-muted-foreground">
+                                            {slot.label}
+                                            {slot.label === "Current" && slot.task && (
+                                              <span>· {slot.task.started_at ? "Timer on" : "Timer paused"}</span>
+                                            )}
+                                          </div>
+                                          {slot.task ? (
+                                            <button
+                                              type="button"
+                                              onClick={() => setActiveTaskModalItem({ task: slot.task!, member: p })}
+                                              title={slot.task.task_name}
+                                              className="line-clamp-2 cursor-pointer break-words text-left text-[13px] text-foreground hover:underline"
+                                            >
+                                              {slot.task.task_name}
+                                            </button>
+                                          ) : (
+                                            <div className="text-[13px] text-muted-foreground">{slot.empty}</div>
+                                          )}
+                                        </div>
+                                      ))}
+                                      {liveTask?.started_at && <TaskHoursBadges task={liveTask} variant="badges" className="max-w-full shrink-0 text-[11px]" />}
+                                      {!liveTask && !isOnLeave && (
+                                        <button
+                                          type="button"
+                                          onClick={() => handleAssignTask(p.id, group.projectName)}
+                                          className="cursor-pointer text-muted-foreground hover:text-foreground"
+                                        >
+                                          + Assign
+                                        </button>
+                                      )}
                                     </div>
                                   )}
 
+                                  {/* Daily load against the 8h base */}
+                                  <div className="mt-auto flex items-center gap-2">
+                                    <div className="h-1 flex-1 overflow-hidden rounded-full bg-border">
+                                      <div
+                                        className={cn("h-full rounded-full", memberInfo?.capacityStatus === "overloaded" ? "bg-rose-400" : "bg-muted-foreground")}
+                                        style={{ width: `${Math.min(100, memberInfo?.capacityPct ?? 0)}%` }}
+                                      />
+                                    </div>
+                                    <span className="tabular-nums text-muted-foreground">{Math.round(Number(memberInfo?.plannedHours || 0) * 10) / 10}/8h</span>
+                                  </div>
+
                                   {/* Footer: Completed Today & History Trigger */}
-                                  <div className="flex items-center justify-between gap-2 text-[11px] md:justify-end md:gap-3">
+                                  <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-[11px]">
                                     <button
                                       type="button"
                                       onClick={(e) => {
