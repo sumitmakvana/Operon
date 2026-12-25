@@ -41,8 +41,9 @@ services:
       PGRST_DB_ANON_ROLE: anon
       PGRST_JWT_SECRET: ${PGRST_JWT_SECRET:?run scripts/auth/generate-keys.mjs on your env file}
       PGRST_DB_USE_LEGACY_GUCS: "true"
-    expose:
-      - "3000"
+    # Host nginx proxies /rest/v1/ here and strips that prefix.
+    ports:
+      - "127.0.0.1:7051:3000"
 
   app:
     container_name: operon-prod-app
@@ -83,19 +84,3 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-
-  caddy:
-    container_name: operon-prod-proxy-caddy
-    image: caddy:2
-    restart: unless-stopped
-    ports:
-      - "127.0.0.1:7051:7051"
-      - "127.0.0.1:7053:7053"
-      - "127.0.0.1:7054:443"
-    environment:
-      API_DOMAIN: ${API_DOMAIN}
-      FILES_DOMAIN: ${FILES_DOMAIN}
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - /data/docker_volumes/daily-flow/caddy_data:/data
-      - /data/docker_volumes/daily-flow/caddy_config:/config
