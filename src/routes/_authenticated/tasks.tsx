@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { TaskCard } from "@/components/TaskCard";
+import { KanbanBoard } from "@/components/KanbanBoard";
 import { useRealtimeTasks } from "@/hooks/use-realtime-tasks";
 import { TaskFormDialog } from "@/components/TaskFormDialog";
 import { Button } from "@/components/ui/button";
@@ -11,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
-import { Plus, Search, Upload, Download, Calendar, ArrowUpDown, Copy, Filter, RotateCcw, List, ChevronLeft, ChevronRight, CheckCircle2, Clock, User, Users } from "lucide-react";
+import { Plus, Search, Upload, Download, Calendar, ArrowUpDown, Copy, Filter, RotateCcw, List, LayoutGrid, ChevronLeft, ChevronRight, CheckCircle2, Clock, User, Users } from "lucide-react";
 import { TASK_PRIORITIES, TASK_STATUSES, type Profile, type Task } from "@/lib/types";
 import { getDefaultStartDate, toLocalISO } from "@/lib/format";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -178,6 +179,17 @@ function TasksPage() {
   const [selectedPriorities, setSelectedPriorities] = useState<Set<string>>(new Set());
   const [assignee, setAssignee] = useState<string>(assigneeParam || ALL);
   const [dialogOpen, setDialogOpen] = useState(false);
+  // Set when "+" on a board column opens the create dialog
+  const [createStatus, setCreateStatus] = useState<Task["status"]>();
+  const [view, setView] = useState<"board" | "list">(() => (localStorage.getItem("operon_tasks_view") === "list" ? "list" : "board"));
+  const changeView = (next: "board" | "list") => {
+    setView(next);
+    try {
+      localStorage.setItem("operon_tasks_view", next);
+    } catch {
+      // storage unavailable: the choice lasts until reload
+    }
+  };
   const [importOpen, setImportOpen] = useState(false);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [selectedDetailTask, setSelectedDetailTask] = useState<Task | null>(null);
@@ -688,6 +700,26 @@ function TasksPage() {
     );
   };
 
+  // The board and the list show the same page of results
+  const renderTasks = (taskList: Task[]) =>
+    // a notification link highlights one task, which the list can scroll to
+    view === "board" && !highlightId && !activeHighlight ? (
+      <KanbanBoard
+        tasks={taskList}
+        profiles={profiles}
+        userId={user.id}
+        isManager={isManager}
+        onChanged={() => load(true)}
+        completedTodayOnly={false}
+        onAddTask={(status) => {
+          setCreateStatus(status);
+          setDialogOpen(true);
+        }}
+      />
+    ) : (
+      renderWhatsAppGroupedTasks(taskList)
+    );
+
   // Render skeleton rows for fast initial loading UX
   const renderSkeletons = () => (
     <div className="divide-y divide-border">
@@ -892,37 +924,8 @@ function TasksPage() {
     <div className="px-3 md:px-4 py-3 text-foreground flex flex-col h-full lg:h-[calc(100vh-93px)] overflow-y-auto lg:overflow-hidden w-full pb-16 md:pb-4">
       
       {/* Top Header Row & KPI Metric Cards */}
-      <div className="flex justify-end select-none shrink-0 mb-2">
+      <div className="sr-only">
         <h1 className="sr-only">Tasks</h1>
-
-        {/* KPI Summary Cards - compact micro-cards on mobile */}
-        <div className={"flex flex-wrap items-center gap-x-4 gap-y-1"}>
-          <div className="flex flex-row-reverse items-baseline gap-1.5">
-            <div>
-              <p className="text-[13px] font-medium tabular-nums text-foreground">
-                {header?.mine ?? 0}
-              </p>
-              <p className="text-xs text-muted-foreground">My Tasks</p>
-            </div>
-          </div>
-
-          <div className={cn("flex flex-row-reverse items-baseline gap-1.5", !canSeeAll && "hidden")}>
-            <div>
-              <p className="text-[13px] font-medium tabular-nums text-foreground">
-                {canSeeAll ? Math.max(0, (header?.total ?? 0) - (header?.mine ?? 0)) : 0}
-              </p>
-              <p className="text-xs text-muted-foreground">Team Tasks</p>
-            </div>
-          </div>
-
-          <div className="flex flex-row-reverse items-baseline gap-1.5">
-            <div>
-              <p className="text-xs sm:text-base font-semibold text-rose-400 leading-none">{overdueCount}</p>
-              <p className="text-xs text-muted-foreground">Overdue</p>
-            </div>
-          </div>
-        </div>
-
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 min-h-0 flex flex-col overflow-hidden">
@@ -931,75 +934,82 @@ function TasksPage() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0 mb-1.5 sm:mb-2">
           
           {/* Tabs List */}
-          <TabsList className="bg-transparent border-none flex overflow-x-auto justify-start scrollbar-none gap-1 sm:gap-2 h-auto p-0 w-full sm:w-auto">
+          <TabsList className="scrollbar-none flex h-auto w-full justify-start gap-1.5 overflow-x-auto border-none bg-transparent p-0 sm:w-auto">
+            <TabsTrigger
+              hidden={!canSeeAll}
+              value="all_tasks"
+              className="h-8 cursor-pointer whitespace-nowrap rounded-full border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-input data-[state=active]:bg-raised data-[state=active]:text-foreground"
+            >
+              All <span className="ml-1 tabular-nums text-muted-foreground">{shownTabCounts?.all ?? 0}</span>
+            </TabsTrigger>
             <TabsTrigger
               value="my_tasks"
-              className="text-xs px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-medium transition-all text-muted-foreground hover:text-white data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=active]:border data-[state=active]:border-input data-[state=active]:font-semibold cursor-pointer whitespace-nowrap"
+              className="h-8 cursor-pointer whitespace-nowrap rounded-full border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-input data-[state=active]:bg-raised data-[state=active]:text-foreground"
             >
-              My Tasks ({shownTabCounts?.my ?? 0})
+              My Tasks <span className="ml-1 tabular-nums text-muted-foreground">{shownTabCounts?.my ?? 0}</span>
             </TabsTrigger>
             <TabsTrigger
               hidden={!canSeeAll}
               value="team_tasks"
-              className="text-xs px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-medium transition-all text-muted-foreground hover:text-white data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=active]:border data-[state=active]:border-input data-[state=active]:font-semibold cursor-pointer whitespace-nowrap"
+              className="h-8 cursor-pointer whitespace-nowrap rounded-full border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground data-[state=active]:border-input data-[state=active]:bg-raised data-[state=active]:text-foreground"
             >
-              Team Tasks ({shownTabCounts?.team ?? 0})
-            </TabsTrigger>
-            <TabsTrigger
-              hidden={!canSeeAll}
-              value="all_tasks"
-              className="text-xs px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full font-medium transition-all text-muted-foreground hover:text-white data-[state=active]:bg-accent data-[state=active]:text-foreground data-[state=active]:border data-[state=active]:border-input data-[state=active]:font-semibold cursor-pointer whitespace-nowrap"
-            >
-              All Tasks ({shownTabCounts?.all ?? 0})
+              Team <span className="ml-1 tabular-nums text-muted-foreground">{shownTabCounts?.team ?? 0}</span>
             </TabsTrigger>
           </TabsList>
 
           {/* Actions Bar */}
           <div className="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto justify-between sm:justify-end">
             
-            {/* Mobile Filter Button (< lg) */}
             <Button
               size="sm"
               variant="outline"
               onClick={() => setMobileFilterOpen(true)}
-              className="lg:hidden h-7 sm:h-8 text-xs border-border bg-card hover:bg-accent text-slate-200 cursor-pointer px-2.5"
+              className="h-8 cursor-pointer rounded-full border-border bg-transparent px-3 text-xs text-muted-foreground hover:text-foreground"
             >
-              <Filter className="h-3.5 w-3.5 mr-1 text-foreground" />
-              <span>Filters</span>
+              <Filter className="mr-1.5 h-3.5 w-3.5" />
+              Filters
               {activeFilterCount > 0 && (
-                <span className="ml-1 text-[10px] font-semibold bg-primary text-primary-foreground px-1.5 py-0.2 rounded-full">
-                  {activeFilterCount}
-                </span>
+                <span className="ml-1.5 rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">{activeFilterCount}</span>
               )}
             </Button>
 
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <Button size="sm" variant="outline" className="h-7 sm:h-8 text-xs border-border bg-card hover:bg-accent text-slate-200 cursor-pointer px-2 sm:px-3" onClick={() => setImportOpen(true)}>
-                <Upload className="h-3.5 w-3.5 sm:mr-1.5 text-foreground" />
-                <span className="hidden xs:inline">Import</span>
+            <div className="flex items-center gap-1.5">
+              {overdueCount > 0 && <span className="whitespace-nowrap text-xs tabular-nums text-rose-400">{overdueCount} overdue</span>}
+              <Button size="sm" variant="outline" className="h-8 w-8 cursor-pointer rounded-full border-border bg-transparent p-0 text-muted-foreground hover:text-foreground" onClick={() => setImportOpen(true)} title="Import" aria-label="Import">
+                <Upload className="h-3.5 w-3.5" />
               </Button>
-              <Button size="sm" variant="outline" className="h-7 sm:h-8 text-xs border-border bg-card hover:bg-accent text-slate-200 cursor-pointer px-2 sm:px-3" onClick={exportCSV}>
-                <Download className="h-3.5 w-3.5 sm:mr-1.5 text-foreground" />
-                <span className="hidden xs:inline">Export</span>
+              <Button size="sm" variant="outline" className="h-8 w-8 cursor-pointer rounded-full border-border bg-transparent p-0 text-muted-foreground hover:text-foreground" onClick={exportCSV} title="Export" aria-label="Export">
+                <Download className="h-3.5 w-3.5" />
               </Button>
-              <Button size="sm" variant="outline" className="h-7 sm:h-8 text-xs border-input bg-accent hover:bg-accent text-foreground font-semibold px-2.5 sm:px-3 cursor-pointer whitespace-nowrap" onClick={() => setDialogOpen(true)}>
-                <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-1 text-foreground" />
-                <span>New task</span>
+              {view === "list" && (
+                <Select value={String(pageSize)} onValueChange={(val) => setPageSize(Number(val))}>
+                  <SelectTrigger className="hidden h-8 w-[118px] border-border bg-transparent text-xs sm:flex">
+                    <SelectValue placeholder="Per page" />
+                  </SelectTrigger>
+                  <SelectContent className="border-border bg-popover">
+                    <SelectItem value="25">25 per page</SelectItem>
+                    <SelectItem value="50">50 per page</SelectItem>
+                  </SelectContent>
+                </Select>
+              )}
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 w-8 cursor-pointer rounded-full border-border bg-transparent p-0 text-muted-foreground hover:text-foreground"
+                onClick={() => changeView(view === "board" ? "list" : "board")}
+                title={view === "board" ? "Show as list" : "Show as board"}
+                aria-label={view === "board" ? "Show as list" : "Show as board"}
+              >
+                {view === "board" ? <List className="h-3.5 w-3.5" /> : <LayoutGrid className="h-3.5 w-3.5" />}
               </Button>
             </div>
-
           </div>
         </div>
 
         {/* 2-Column Layout: Left Desktop Sidebar Filters + Right Task List */}
         <div className="flex-1 min-h-0 flex flex-col lg:flex-row gap-4 lg:gap-5 items-stretch overflow-hidden">
           
-          {/* DESKTOP SIDEBAR FILTER PANEL (Hidden on mobile < lg) */}
-          <aside className="hidden lg:block w-64 shrink-0 border border-border rounded-lg p-4 overflow-y-auto custom-scrollbar h-full">
-            {renderFilterControls()}
-          </aside>
-
-          {/* MOBILE SLIDE-OVER FILTER SHEET (< lg) */}
+          {/* FILTER SHEET */}
           <Sheet open={mobileFilterOpen} onOpenChange={setMobileFilterOpen}>
             <SheetContent side="left" className="w-80 p-4 bg-secondary text-slate-100 border-r border-border overflow-y-auto custom-scrollbar">
               <SheetHeader className="mb-3 text-left">
@@ -1014,39 +1024,12 @@ function TasksPage() {
           {/* RIGHT MAIN PANEL: Task List + Page Size Header + Bottom Pagination */}
           <div className="flex-1 min-w-0 flex flex-col h-full overflow-hidden bg-transparent">
             
-            {/* List Header Toolbar */}
-            <div className="flex flex-wrap items-center justify-between gap-2 px-1 shrink-0 pb-2">
-              <div className="text-xs text-muted-foreground font-medium">
-                Showing {rangeStart}–{rangeEnd} of {totalItems} tasks
-              </div>
-
-              <div className="flex items-center gap-2">
-                {/* List View Indicator Pill */}
-                <div className="inline-flex items-center bg-card p-0.5 rounded-lg border border-border">
-                  <span className="flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-md bg-accent text-foreground border border-input">
-                    <List className="h-3.5 w-3.5" /> List
-                  </span>
-                </div>
-
-                {/* Items Per Page Selector matching screenshot */}
-                <Select value={String(pageSize)} onValueChange={(val) => setPageSize(Number(val))}>
-                  <SelectTrigger className="h-8 text-xs bg-secondary border-border text-slate-200 w-[120px]">
-                    <SelectValue placeholder="Per page" />
-                  </SelectTrigger>
-                  <SelectContent className="bg-secondary border-border text-slate-200">
-                    <SelectItem value="25">25 per page</SelectItem>
-                    <SelectItem value="50">50 per page</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
             {/* Task List Content - ONLY THIS AREA SCROLLS */}
             <TabsContent value="my_tasks" className="flex-1 min-h-0 overflow-y-auto pr-1.5 custom-scrollbar space-y-3 mt-0 focus-visible:outline-none">
               {initialLoading ? (
                 renderSkeletons()
               ) : paginatedTasks.length > 0 ? (
-                renderWhatsAppGroupedTasks(paginatedTasks)
+                renderTasks(paginatedTasks)
               ) : (
                 <p className="text-sm text-muted-foreground italic py-12 text-center bg-secondary/60 rounded-xl border border-dashed border-border">
                   No tasks assigned to you.
@@ -1058,7 +1041,7 @@ function TasksPage() {
               {initialLoading ? (
                 renderSkeletons()
               ) : paginatedTasks.length > 0 ? (
-                renderWhatsAppGroupedTasks(paginatedTasks)
+                renderTasks(paginatedTasks)
               ) : (
                 <p className="text-sm text-muted-foreground italic py-12 text-center bg-secondary/60 rounded-xl border border-dashed border-border">
                   No team tasks found.
@@ -1070,7 +1053,7 @@ function TasksPage() {
               {initialLoading ? (
                 renderSkeletons()
               ) : paginatedTasks.length > 0 ? (
-                renderWhatsAppGroupedTasks(paginatedTasks)
+                renderTasks(paginatedTasks)
               ) : (
                 <p className="text-sm text-muted-foreground italic py-12 text-center bg-secondary/60 rounded-xl border border-dashed border-border">
                   No tasks match the filters.
@@ -1243,7 +1226,14 @@ function TasksPage() {
         </div>
       )}
 
-      <TaskFormDialog open={dialogOpen} onOpenChange={setDialogOpen} userId={user.id} onSaved={() => load(true)} />
+      <TaskFormDialog
+        open={dialogOpen}
+        onOpenChange={(open) => {
+          setDialogOpen(open);
+          if (!open) setCreateStatus(undefined);
+        }}
+        initial={createStatus ? ({ status: createStatus } as Partial<Task> as Task) : undefined}
+        userId={user.id} onSaved={() => load(true)} />
       <CSVImportDialog open={importOpen} onOpenChange={setImportOpen} profiles={profiles} userId={user.id} isManager={isManager} onDone={() => load(true)} />
       
       {/* Search & Direct Navigation Task Detail Modal */}

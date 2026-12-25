@@ -1,5 +1,6 @@
 import React, { useState } from "react";
-import { Plus, CheckCircle2, PlayCircle, AlertOctagon, CircleDashed, Eye } from "lucide-react";
+import { Plus } from "lucide-react";
+import { StatusGlyph } from "./StatusGlyph";
 import { TaskCard } from "./TaskCard";
 import type { Profile, Task, TaskStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -39,48 +40,12 @@ export function KanbanBoard({
 
   // Visible board columns. In Review is its own column: tasks enter it via "Send for review"
   // and leave it through the reviewer's Approve / Request changes.
-  const columns: {
-    key: TaskStatus;
-    label: string;
-    icon: React.ReactNode;
-    badgeStyle: string;
-    addBtnStyle: string;
-  }[] = [
-    {
-      key: "To Do",
-      label: "TO DO",
-      icon: <CircleDashed className="h-3.5 w-3.5 text-slate-400" />,
-      badgeStyle: "bg-accent text-slate-200 border-input",
-      addBtnStyle: "text-slate-400 hover:text-slate-200 hover:bg-accent",
-    },
-    {
-      key: "In Progress",
-      label: "IN PROGRESS",
-      icon: <PlayCircle className="h-3.5 w-3.5 text-blue-400 fill-blue-400/20" />,
-      badgeStyle: "bg-accent text-blue-400 border-blue-500/40",
-      addBtnStyle: "text-blue-400 hover:text-blue-300 hover:bg-accent",
-    },
-    {
-      key: "In Review",
-      label: "IN REVIEW",
-      icon: <Eye className="h-3.5 w-3.5 text-review" />,
-      badgeStyle: "bg-review/15 text-review border-review/30",
-      addBtnStyle: "text-review hover:text-review/80 hover:bg-review/10",
-    },
-    {
-      key: "Completed",
-      label: "COMPLETE",
-      icon: <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" />,
-      badgeStyle: "bg-green-950 text-emerald-400 border-emerald-500/40",
-      addBtnStyle: "text-emerald-400 hover:text-emerald-300 hover:bg-green-950",
-    },
-    {
-      key: "Blocked",
-      label: "BLOCKED",
-      icon: <AlertOctagon className="h-3.5 w-3.5 text-amber-400" />,
-      badgeStyle: "bg-amber-950 text-amber-400 border-amber-500/40",
-      addBtnStyle: "text-amber-400 hover:text-amber-300 hover:bg-amber-950",
-    },
+  const columns: { key: TaskStatus; label: string }[] = [
+    { key: "In Progress", label: "In Progress" },
+    { key: "In Review", label: "In Review" },
+    { key: "To Do", label: "To Do" },
+    { key: "Blocked", label: "Blocked / On Hold" },
+    { key: "Completed", label: "Completed" },
   ];
 
   const finishDrag = () => {
@@ -165,7 +130,7 @@ export function KanbanBoard({
   return (
     <div className="space-y-3">
       {/* Dynamic Grid Columns Container (Fits on screen without horizontal scroll) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 w-full pt-1 select-none items-start">
+      <div className="grid w-full select-none grid-cols-1 items-start gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {columns.map((col) => {
           const colTasks = tasks.filter((t) => {
             if (col.key === "To Do") return t.status === "To Do" || !t.status;
@@ -201,42 +166,28 @@ export function KanbanBoard({
                 }
               }}
               className={cn(
-                "flex flex-col bg-card border border-border rounded-xl p-2.5 min-w-0 w-full shrink-0 shadow-none space-y-2.5 transition-colors",
-                // the In Review column gets the same soft lavender outline as its cards
-                col.key === "In Review" && "border-review/40",
-                dropTargetStatus === col.key && "border-primary/70 bg-primary/5",
+                "flex w-full min-w-0 flex-col gap-2 rounded-lg bg-card/60 p-1.5 transition-colors",
+                dropTargetStatus === col.key && "bg-raised ring-1 ring-ring",
               )}
             >
-              {/* Column Header Bar (Screenshot 4) */}
-              <div className="flex items-center justify-between gap-2 px-1 pt-0.5">
-                <div className="flex items-center gap-2">
-                  <div
-                    className={cn(
-                      "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-xs font-semibold border shadow-none",
-                      col.badgeStyle
-                    )}
-                  >
-                    {col.icon}
-                    <span>{col.label}</span>
-                    <span className="ml-1 opacity-80 font-mono">{colTasks.length}</span>
-                  </div>
-                </div>
-
+              <div className="flex h-8 items-center gap-2 px-1.5">
+                <StatusGlyph status={col.key} className="h-3.5 w-3.5" />
+                <span className="truncate text-[13px] font-medium text-foreground">{col.label}</span>
+                <span className="text-xs tabular-nums text-muted-foreground">{colTasks.length}</span>
                 {col.key !== "In Review" && (
-                  <div className="flex items-center gap-1 text-slate-400">
-                    <button
-                      type="button"
-                      onClick={() => onAddTask?.(col.key)}
-                      className="p-1 hover:text-slate-200 rounded hover:bg-accent"
-                    >
-                      <Plus className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => onAddTask?.(col.key)}
+                    aria-label={`Add task to ${col.label}`}
+                    className="ml-auto grid h-6 w-6 cursor-pointer place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
                 )}
               </div>
 
               {/* Column Cards List */}
-              <div className="space-y-2.5 max-h-[calc(100vh-280px)] min-h-24 overflow-y-auto pr-0.5">
+              <div className="max-h-[calc(100vh-240px)] space-y-2 sm:min-h-24 overflow-y-auto">
                 {colTasks.map((t) => (
                   <div
                     key={t.id}
@@ -264,18 +215,6 @@ export function KanbanBoard({
                   </div>
                 ))}
               </div>
-
-              {/* Column Add Task Button (Screenshot 4). Tasks only enter review via "Send for review". */}
-              {col.key !== "In Review" && <button
-                type="button"
-                onClick={() => onAddTask?.(col.key)}
-                className={cn(
-                  "w-full flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer text-left",
-                  col.addBtnStyle
-                )}
-              >
-                <Plus className="h-4 w-4" /> Add Task
-              </button>}
             </div>
           );
         })}
