@@ -14,16 +14,16 @@ export function DockNotepadBar({ onOpenNote, activeNoteId }: DockNotepadBarProps
   const [collapsed, setCollapsed] = useState(false);
 
   return (
-    <div className="hidden md:flex fixed bottom-2 left-4 z-40 items-center gap-1.5 select-none">
-      <div className="flex items-center gap-1 max-w-full bg-secondary/90 backdrop-blur-md border border-border/80 px-2 py-1 rounded-lg shadow-xl text-xs">
+    <div className="hidden md:flex fixed bottom-1 right-[13.5rem] z-40 items-center gap-1.5 select-none">
+      <div className="flex items-center gap-1 max-w-full text-xs text-muted-foreground">
         <button
           type="button"
           onClick={() => onOpenNote()}
-          className="flex items-center gap-1.5 px-2 py-1 rounded-md text-foreground hover:bg-accent/40 font-medium transition-colors"
+          className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2 text-xs transition-colors hover:bg-secondary hover:text-foreground"
           title="Open Quick Notepad"
         >
-          <BookOpen className="w-3.5 h-3.5 text-primary" />
-          <span className="hidden sm:inline font-semibold text-[11px]">Notepad</span>
+          <BookOpen className="w-3.5 h-3.5" />
+          <span className="hidden sm:inline">Notepad</span>
         </button>
 
         {!collapsed && (
