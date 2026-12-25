@@ -578,3 +578,41 @@ input.picker-dark::-webkit-calendar-picker-indicator:hover {
 
 
 
+
+/* ==========================================================================
+   Motion: quick, quiet transitions (same timing as operon-ui-preview.html)
+   ========================================================================== */
+@layer base {
+  a, button {
+    transition-property: color, background-color, border-color, opacity, transform;
+    transition-duration: 150ms;
+    transition-timing-function: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+}
+
+/* A new page fades up once. "backwards" leaves no transform behind, so fixed popups inside pages are unaffected. */
+@keyframes page-enter {
+  from { opacity: 0; transform: translateY(6px); }
+}
+#main-content > * {
+  animation: page-enter 0.24s cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #main-content > * { animation: none; }
+  a, button, aside, [data-state] { transition: none !important; }
+  [data-state] { animation: none !important; }
+}
+
+/* High-contrast light: darker success/warning/error text, and a visible logo. */
+html.ux4g-high-contrast-light {
+  --status-blocked: #a30000;
+  --status-hold: #6b4a00;
+  --status-completed: #0b5d1e;
+  --priority-high: #a30000;
+  --color-green-300: #0b5d1e; --color-green-400: #0b5d1e; --color-green-500: #0b5d1e;
+  --color-emerald-300: #0b5d1e; --color-emerald-400: #0b5d1e; --color-emerald-500: #0b5d1e;
+  --color-amber-300: #6b4a00; --color-amber-400: #6b4a00; --color-amber-500: #6b4a00;
+  --color-red-300: #a30000; --color-red-400: #a30000; --color-red-500: #a30000;
+}
+html.ux4g-high-contrast-light img[src*="operon-logo-on-dark"] { filter: brightness(0) !important; }

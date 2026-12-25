@@ -502,7 +502,7 @@ function ExportsPage() {
             Export team member capacity allocation or overall project resource FTE reports in Excel (.xlsx) or CSV (.csv)
           </p>
         </div>
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button

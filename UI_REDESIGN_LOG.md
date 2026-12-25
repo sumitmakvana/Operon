@@ -81,3 +81,25 @@ tests/services/workload.test.ts :: services/workload.snapshotToday upserts rows
 - Exports, Install, Inbox, Settings, Admin, Configure, Login, set-password, feedback and accessibility panels, hidden pages.
 - Login artwork and logo are gray; the Excel download button is now the standard light button. The Noesis logo is unchanged.
 - Downloaded Excel/CSV files and emails were not touched.
+
+## Phase 7 – motion and final checks (gate passed)
+- Buttons and links transition in 150 ms; each new page fades up once; reduced-motion setting turns this off.
+- Header button rows now wrap on narrow screens (Team Leaves, Exports, Admin feedback panel).
+- High-contrast light mode: darker status text and a visible logo.
+
+### Checked
+- Every page at 390, 820 and 1280 px wide: no page crashed; sideways scrolling found on 3 pages and fixed.
+- Member account: menu shows Inbox, Reviews, Tasks, Notebook, My Day, Calendar, EOD, Blockers, Install; manager and admin pages redirect to My Day.
+- Sidebar hide is remembered after reload; section collapse works; high-contrast and extra-large text modes render.
+- TypeScript error count is the same as before (12).
+
+### Please test with real data (the fake setup could not)
+- Executive charts, Notebook notes, Reviews list, Forecast, Intelligence, the Settings > Notifications / Operations / Email pages.
+- Creating, editing, timing and completing a task; approvals; EOD submit; exports download.
+- The Android app and desktop app (they show this design only after deploy).
+
+### Differences from the preview
+- Pages keep their own structure (for example task cards and large page headings); colors, type, spacing details, layout frame and components follow the preview.
+- Not added, as agreed: Search page, new keyboard shortcuts, "What's new" card.
+
+Nothing was pushed or deployed.
