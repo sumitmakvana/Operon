@@ -154,3 +154,15 @@ Layout and presentation only. No API calls, permissions, statuses or priorities 
 
 - **Board cards (follow-up):** hover actions sit inside the card beside the date, wider columns, lighter cards,
   full-height columns on Tasks. "Carry to tomorrow" is in the card menu instead of on the card.
+
+## New logo and login blueprint (27 December 2026)
+
+- **Logo:** the "Modular blocks" mark (three blocks with one open corner) replaces the old logo in the sidebar, mobile
+  header and drawer, and login screens. File: `public/brand/operon-mark-on-dark.svg`.
+- **Favicon and app icons:** new `favicon.svg`, with new PNG favicons, Apple touch icon and 192/512 install icons.
+- **Login showcase:** the logo's construction drawing (`public/brand/operon-blueprint-dark.svg`) sits faintly behind the
+  showcase panel, up to 600px wide and faded toward the text. Decorative only, and hidden on small screens with the panel.
+- **Offline cache:** the service worker cache is now v5, so installed copies pick up the new icons.
+- **High-contrast light mode:** the rule that darkens the logo now covers the new files.
+
+Not changed: the desktop app icons (`desktop/build/`) and the old logo files in `public/brand/`, which the app no longer uses.
