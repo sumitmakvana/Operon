@@ -20,6 +20,8 @@ interface KanbanBoardProps {
   onChanged: () => void;
   onAddTask?: (initialStatus?: TaskStatus) => void;
   completedTodayOnly?: boolean;
+  /** Stretch the columns to the bottom of the screen (Tasks page). */
+  fillHeight?: boolean;
 }
 
 export function KanbanBoard({
@@ -30,6 +32,7 @@ export function KanbanBoard({
   onChanged,
   onAddTask,
   completedTodayOnly = true,
+  fillHeight = false,
 }: KanbanBoardProps) {
   const [draggingTaskId, setDraggingTaskId] = useState<string | null>(null);
   const [dropTargetStatus, setDropTargetStatus] = useState<TaskStatus | null>(null);
@@ -130,7 +133,12 @@ export function KanbanBoard({
   return (
     <div className="space-y-3">
       {/* One row of columns; scrolls sideways when the screen is too narrow */}
-      <div className="flex w-full select-none flex-col gap-2 pb-1 sm:flex-row sm:items-start sm:overflow-x-auto">
+      <div
+        className={cn(
+          "flex w-full select-none flex-col gap-2 pb-1 sm:flex-row sm:items-stretch sm:overflow-x-auto",
+          fillHeight ? "sm:min-h-[calc(100dvh-180px)]" : "sm:min-h-[22rem]",
+        )}
+      >
         {columns.map((col) => {
           const colTasks = tasks.filter((t) => {
             if (col.key === "To Do") return t.status === "To Do" || !t.status;
@@ -166,7 +174,7 @@ export function KanbanBoard({
                 }
               }}
               className={cn(
-                "flex w-full min-w-0 flex-col gap-2 rounded-lg bg-card/60 p-1.5 transition-colors sm:min-w-[11rem] sm:flex-1",
+                "flex w-full min-w-0 flex-col gap-2 rounded-lg bg-card/60 p-1.5 transition-colors sm:min-w-[17rem] sm:flex-1",
                 dropTargetStatus === col.key && "bg-raised ring-1 ring-ring",
               )}
             >

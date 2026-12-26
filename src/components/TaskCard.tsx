@@ -293,7 +293,7 @@ export function TaskCard({
         <div
           className={cn(
             "flex items-center gap-1 rounded-lg z-20 transition-opacity duration-150",
-            row ? "sm:absolute sm:right-full sm:mr-2 sm:top-1/2 sm:-translate-y-1/2 sm:bg-popover sm:border sm:border-border sm:p-0.5" : "relative ml-auto shrink-0 md:absolute md:right-2 md:-top-3.5 md:p-0.5 md:bg-popover md:border md:border-border",
+            row ? "sm:absolute sm:right-full sm:mr-2 sm:top-1/2 sm:-translate-y-1/2 sm:bg-popover sm:border sm:border-border sm:p-0.5" : "relative ml-auto shrink-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2 md:p-0.5 md:bg-popover md:border md:border-border",
             completeModalOpen ? "opacity-100 pointer-events-auto" : "opacity-100 pointer-events-auto md:opacity-0 md:pointer-events-none md:group-hover:opacity-100 md:group-hover:pointer-events-auto md:focus-within:opacity-100 md:focus-within:pointer-events-auto"
           )}
         >
@@ -903,7 +903,7 @@ export function TaskCard({
       ) : (
         <Card
           className={cn(
-            "group relative flex cursor-pointer flex-col gap-2 rounded-lg border border-border bg-card p-3 shadow-none transition-colors hover:bg-raised",
+            "group relative flex cursor-pointer flex-col gap-2 rounded-lg border border-border bg-raised p-3 shadow-none transition-colors hover:bg-accent",
             task.status === "In Review" && "border-l-2 border-l-review/60",
             needsSplit && "bg-amber-500/[0.06] ring-1 ring-amber-500/40"
           )}
@@ -922,7 +922,7 @@ export function TaskCard({
           >
             {task.task_name}
           </button>
-          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+          <div className="relative flex min-h-7 flex-wrap items-center gap-x-1.5 gap-y-1">
             {priorityControl}
             {datePicker}
             {!hideStatusBadge && statusControl}
@@ -930,7 +930,6 @@ export function TaskCard({
               <span className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground">On Hold</span>
             )}
             <CompletionBadges task={task} />
-            {carryControl}
             {quickActions}
           </div>
           {task.started_at && (

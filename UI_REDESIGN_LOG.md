@@ -151,3 +151,6 @@ Layout and presentation only. No API calls, permissions, statuses or priorities 
 - **My Day:** neutral tabs, a single Overdue heading.
 - **Exports:** the on-screen "View" filters were removed (they never affected totals or downloads). Flat filter
   row, summary stat strip, member name shown once per group.
+
+- **Board cards (follow-up):** hover actions sit inside the card beside the date, wider columns, lighter cards,
+  full-height columns on Tasks. "Carry to tomorrow" is in the card menu instead of on the card.

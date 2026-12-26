@@ -705,6 +705,7 @@ function TasksPage() {
     // a notification link highlights one task, which the list can scroll to
     view === "board" && !highlightId && !activeHighlight ? (
       <KanbanBoard
+        fillHeight
         tasks={taskList}
         profiles={profiles}
         userId={user.id}
