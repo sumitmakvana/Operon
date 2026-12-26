@@ -293,7 +293,7 @@ export function TaskCard({
         <div
           className={cn(
             "flex items-center gap-1 rounded-lg z-20 transition-opacity duration-150",
-            row ? "sm:absolute sm:right-full sm:mr-2 sm:top-1/2 sm:-translate-y-1/2 sm:bg-popover sm:border sm:border-border sm:p-0.5" : "relative ml-auto shrink-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2 md:p-0.5 md:bg-popover md:border md:border-border",
+            row ? "sm:absolute sm:right-full sm:mr-2 sm:top-1/2 sm:-translate-y-1/2 sm:bg-popover sm:border sm:border-border sm:p-0.5" : "relative ml-auto shrink-0 md:absolute md:right-2 md:top-2 md:gap-0 md:p-0.5 md:bg-popover md:border md:border-border",
             completeModalOpen ? "opacity-100 pointer-events-auto" : "opacity-100 pointer-events-auto md:opacity-0 md:pointer-events-none md:group-hover:opacity-100 md:group-hover:pointer-events-auto md:focus-within:opacity-100 md:focus-within:pointer-events-auto"
           )}
         >
@@ -373,7 +373,7 @@ export function TaskCard({
                     e.stopPropagation();
                     setFormOpen(true);
                   }}
-                  className="h-6 w-6 grid place-items-center rounded hover:bg-accent text-slate-300 hover:text-amber-400 transition-colors"
+                  className={cn("h-6 w-6 place-items-center rounded hover:bg-accent text-slate-300 hover:text-amber-400 transition-colors", row ? "grid" : "hidden")}
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
@@ -922,7 +922,7 @@ export function TaskCard({
           >
             {task.task_name}
           </button>
-          <div className="relative flex min-h-7 flex-wrap items-center gap-x-1.5 gap-y-1">
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
             {priorityControl}
             {datePicker}
             {!hideStatusBadge && statusControl}

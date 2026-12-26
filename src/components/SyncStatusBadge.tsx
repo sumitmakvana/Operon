@@ -34,11 +34,11 @@ export function SyncStatusBadge() {
       to="/sync"
       aria-label={`Sync status: ${label}`}
       className={cn(
-        "flex items-center gap-1.5 rounded-md px-2 h-7 text-[11px] font-medium border transition-colors",
-        variant === "offline" && "bg-amber-50 border-amber-200 text-amber-800 dark:bg-amber-900/30 dark:text-amber-200",
-        variant === "failed" && "bg-red-50 border-red-200 text-red-700 dark:bg-red-900/30 dark:text-red-200",
-        variant === "pending" && "bg-blue-50 border-blue-200 text-blue-700 dark:bg-blue-900/30 dark:text-blue-200",
-        variant === "ok" && "bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-200",
+        "flex items-center gap-1.5 rounded-full px-2 h-7 text-[11px] font-medium border transition-colors",
+        variant === "offline" && "border-amber-500/30 text-amber-400",
+        variant === "failed" && "border-red-500/30 text-red-400",
+        variant === "pending" && "border-border text-foreground",
+        variant === "ok" && "border-transparent text-muted-foreground hover:bg-accent hover:text-foreground",
       )}
     >
       <Icon className={cn("h-3 w-3", syncing && "animate-spin")} />

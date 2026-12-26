@@ -154,3 +154,5 @@ Layout and presentation only. No API calls, permissions, statuses or priorities 
 
 - **Board cards (follow-up):** hover actions sit inside the card beside the date, wider columns, lighter cards,
   full-height columns on Tasks. "Carry to tomorrow" is in the card menu instead of on the card.
+- **Follow-up:** all five board columns fit a laptop screen; hover actions sit top-right of the card; the review box
+  stacks in narrow columns; "Synced" is a quiet grey (colour only for offline, failed or pending).
