@@ -35,7 +35,7 @@ function Stat({
     <div
       className={cn(
         "grid min-w-0 grid-cols-[3.5rem_minmax(0,1fr)] items-baseline",
-        wide && "col-span-full",
+        wide && "col-span-2",
       )}
       title={title}
     >
@@ -112,7 +112,7 @@ export function ReviewPanel({
         )}
       </header>
 
-      <dl className="grid grid-cols-1 gap-x-3 gap-y-0.5 @[14rem]:grid-cols-2">
+      <dl className="grid grid-cols-2 gap-x-3 gap-y-0.5">
         <Stat wide label="Submitted" value={submitted ? formatReviewTime(submitted) : "—"} />
         <Stat label="Waiting" value={waiting} tone={aging ? "warn" : "muted"} />
         <Stat
@@ -139,7 +139,7 @@ export function ReviewPanel({
       </div>
 
       {children && (
-        <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-review/10 pt-1.5 empty:hidden [&_button]:h-auto [&_button]:min-h-6 [&_button]:max-w-full [&_button]:whitespace-normal">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-review/10 pt-1.5 empty:hidden">
           {children}
         </div>
       )}

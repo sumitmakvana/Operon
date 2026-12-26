@@ -174,7 +174,7 @@ export function KanbanBoard({
                 }
               }}
               className={cn(
-                "flex w-full min-w-0 flex-col gap-2 rounded-lg bg-card/60 p-1.5 transition-colors sm:min-w-[11.5rem] sm:flex-1",
+                "flex w-full min-w-0 flex-col gap-2 rounded-lg bg-card/60 p-1.5 transition-colors sm:min-w-[17rem] sm:flex-1",
                 dropTargetStatus === col.key && "bg-raised ring-1 ring-ring",
               )}
             >
