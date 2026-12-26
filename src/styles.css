@@ -617,7 +617,7 @@ html.ux4g-high-contrast-light {
   --color-amber-300: #6b4a00; --color-amber-400: #6b4a00; --color-amber-500: #6b4a00;
   --color-red-300: #a30000; --color-red-400: #a30000; --color-red-500: #a30000;
 }
-html.ux4g-high-contrast-light img[src*="/brand/operon-"] { filter: brightness(0) !important; }
+html.ux4g-high-contrast-light img[src*="operon-logo-on-dark"] { filter: brightness(0) !important; }
 
 /* A row of stat cells separated by hairlines, as in the preview */
 @layer components {

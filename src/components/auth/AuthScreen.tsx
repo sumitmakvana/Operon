@@ -42,7 +42,7 @@ export function AuthScreen({ title, children }: { title: string; children: React
               <span className="auth-ring absolute left-[11%] top-1/2 h-16 w-16 rounded-full border border-ring/40" />
               <span className="auth-ring absolute left-[11%] top-1/2 h-16 w-16 rounded-full border border-ring/30" style={{ animationDelay: "1.8s" }} />
               <div className="auth-mark relative flex items-center gap-3">
-                <img src="/brand/operon-mark-on-dark.svg" alt="" className="h-[48px] w-auto [@media(max-height:780px)]:h-[40px]" />
+                <img src="/brand/operon-logo-on-dark.png" alt="" className="h-[48px] w-auto grayscale brightness-150 [@media(max-height:780px)]:h-[40px]" />
                 <span className="text-[26px] [@media(max-height:780px)]:text-[22px] font-semibold tracking-[0.18em] text-foreground">OPERON</span>
               </div>
             </div>

@@ -1,9 +1,9 @@
-const CACHE_NAME = 'execution-os-cache-v5';
+const CACHE_NAME = 'execution-os-cache-v4';
 const ASSETS_TO_CACHE = [
   '/manifest.json',
   '/icon-192.png',
   '/icon-512.png',
-  '/brand/operon-mark-on-dark.svg',
+  '/brand/operon-logo-on-dark.png',
 ];
 
 self.addEventListener('install', (event) => {

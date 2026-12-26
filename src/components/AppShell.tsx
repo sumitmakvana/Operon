@@ -324,7 +324,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button type="button" className="flex h-8 cursor-pointer items-center gap-2 rounded-lg px-1.5 text-sm font-semibold outline-none transition-colors hover:bg-secondary">
-                <img src="/brand/operon-mark-on-dark.svg" alt="" className="h-5 w-auto object-contain" />
+                <img src="/brand/operon-logo-on-dark.png" alt="" className="h-5 w-auto object-contain grayscale brightness-150" />
                 Operon
                 <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
               </button>
@@ -402,7 +402,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className={cn("flex min-h-screen flex-col transition-[margin] duration-200 ease-out md:pr-2", sidebarHidden ? "md:ml-2" : "md:ml-60")}>
         <div className="sticky top-0 z-30 bg-sidebar md:pt-2">
           <header className="flex h-12 items-center gap-2 border-b border-border bg-background px-3 md:rounded-t-xl md:border-x md:border-t md:px-4">
-            <img src="/brand/operon-mark-on-dark.svg" alt="Operon" className="h-6 w-auto shrink-0 object-contain md:hidden" />
+            <img src="/brand/operon-logo-on-dark.png" alt="Operon" className="h-6 w-auto shrink-0 object-contain grayscale brightness-150 md:hidden" />
             <button type="button" className={cn(iconButton, "hidden md:flex")} onClick={toggleSidebar} title="Toggle sidebar" aria-label="Toggle sidebar">
               <PanelLeft className="h-4 w-4" />
             </button>
@@ -572,7 +572,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <div className="p-4 bg-card border-b border-border flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
-              <img src="/brand/operon-mark-on-dark.svg" alt="" className="h-6 w-auto object-contain" />
+              <img src="/brand/operon-logo-on-dark.png" alt="" className="h-6 w-auto object-contain grayscale brightness-150" />
               <span className="text-sm font-semibold">Operon</span>
             </div>
             {profile && (

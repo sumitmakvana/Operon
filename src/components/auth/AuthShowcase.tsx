@@ -107,19 +107,12 @@ export function AuthShowcase() {
         @media (prefers-reduced-motion: reduce) { .sc-in, .sc-bar, .sc-detail { animation: none } .sc-bar { transform: none } }
       `}</style>
 
-      {/* Construction drawing of the logo, faint and faded toward the text so it stays in the background. */}
-      <img
-        src="/brand/operon-blueprint-dark.svg"
-        alt=""
-        className="pointer-events-none absolute bottom-7 right-8 w-[600px] max-w-[calc(100%-32px)] opacity-30 [mask-image:linear-gradient(to_left,black_35%,transparent_72%)]"
-      />
-
-      <div className="relative mx-auto w-full max-w-[520px]">
+      <div className="mx-auto w-full max-w-[520px]">
         <div className="sc-in flex items-center gap-3">
           <img
-            src="/brand/operon-mark-on-dark.svg"
+            src="/brand/operon-logo-on-dark.png"
             alt=""
-            className="h-12 [@media(max-height:700px)]:h-10 w-auto"
+            className="grayscale brightness-150 h-12 [@media(max-height:700px)]:h-10 w-auto"
           />
           <span className="text-[30px] [@media(max-height:700px)]:text-[26px] font-semibold tracking-[0.18em] text-foreground">OPERON</span>
         </div>
