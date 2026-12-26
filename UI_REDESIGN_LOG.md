@@ -134,3 +134,20 @@ Pages reworked to match screenshots of the preview.
 - **Exports & Reports:** pill tabs and quieter buttons.
 
 No Active or All Projects pills on Tasks: the page has no such filters.
+
+## Page-by-page pass
+
+Layout and presentation only. No API calls, permissions, statuses or priorities changed.
+
+- **Tasks:** List is the default view (a saved "board" choice is kept). Board cards show ID, assignee, title,
+  priority bars and date. The hover actions sit on the card's top edge instead of over the ID. "Send for
+  review" is an icon in that action bar (rows and cards). One avatar per task; "Assigned by" stays in its popover.
+  Board columns stay in one row and scroll sideways when narrow; no nested column scrolling.
+- **Team Capacity:** Table, Cards and Grid are all grouped by project, with a "No current tasks" section for
+  members with no matching task. Table: Member, Current, Upcoming, Capacity, Overdue, Availability. Grid adds
+  Done & History and Projects. The table is no longer paginated. Smaller member cards. One-row filter bar;
+  Teams, Status, "Active work only" and the capacity rules moved under "More".
+- **Executive:** header and filters wrap instead of clipping on narrow or zoomed screens.
+- **My Day:** neutral tabs, a single Overdue heading.
+- **Exports:** the on-screen "View" filters were removed (they never affected totals or downloads). Flat filter
+  row, summary stat strip, member name shown once per group.

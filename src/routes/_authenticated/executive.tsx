@@ -500,13 +500,13 @@ function ExecutivePage() {
   return (
     <div className="max-w-7xl mx-auto px-3 md:px-6 pt-4 pb-24 md:py-6 space-y-6 overflow-x-hidden">
       {/* Header controls */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-3 2xl:flex-row 2xl:items-end 2xl:justify-between">
         <div className="min-w-0">
-          <h1 className="text-[15px] font-medium truncate text-foreground flex items-center gap-2">
-            <Gauge className="h-6 w-6 text-indigo-400" /> Executive Command Center
+          <h1 className="text-[15px] font-medium text-foreground flex items-center gap-2">
+            <Gauge className="h-4 w-4 shrink-0 text-muted-foreground" /> Executive Command Center
           </h1>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs md:text-sm text-muted-foreground">
-            <Badge variant="secondary" className="gap-1 font-medium bg-secondary/80">
+            <Badge variant="secondary" className="gap-1 whitespace-nowrap font-medium bg-secondary/80">
               <Building2 className="h-3 w-3" /> Scope: {scopeLabel}
             </Badge>
             <span>· {RANGE_LABEL[range]}</span>
@@ -517,7 +517,7 @@ function ExecutivePage() {
             )}
           </div>
         </div>
-        <div className="flex flex-wrap gap-2 sm:shrink-0 items-center">
+        <div className="flex min-w-0 flex-wrap items-center gap-2 2xl:justify-end">
           <ScopeSelect
             scope={scope || { kind: "org" }}
             boot={boot || { userId: "", displayName: null, isAdmin: true, isManager: true, primaryTeamId: null, primaryTeamName: null }}
@@ -1102,7 +1102,7 @@ function ExecutiveRealDashboard({
                 <th className="py-2.5 px-3 font-semibold text-center">Pending</th>
                 <th className="py-2.5 px-3 font-semibold text-center">Blocked</th>
                 <th className="py-2.5 px-3 font-semibold text-center">Total</th>
-                <th className="py-2.5 px-3 font-semibold min-w-[200px]">Capacity</th>
+                <th className="py-2.5 px-3 font-semibold min-w-[130px]">Capacity</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/40 font-medium">
@@ -1212,9 +1212,9 @@ function ExecutiveRealDashboard({
         </div>
 
         {/* Row 1: Memberwise Task Status & Team Velocity */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
           {/* Memberwise Task Breakdown Stacked Bar Chart */}
-          <div className="lg:col-span-7 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none space-y-3">
+          <div className="xl:col-span-7 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h4 className="text-sm font-semibold text-foreground tracking-tight">Memberwise Task Status</h4>
@@ -1295,7 +1295,7 @@ function ExecutiveRealDashboard({
           </div>
 
           {/* Team Completion Velocity Line Chart */}
-          <div className="lg:col-span-5 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none space-y-3">
+          <div className="xl:col-span-5 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none space-y-3">
             <div>
               <h4 className="text-sm font-semibold text-foreground tracking-tight">Team Completion Velocity</h4>
               <p className="text-xs text-muted-foreground">Daily task completions over {RANGE_LABEL[range as RangeKey]}</p>
@@ -1337,9 +1337,9 @@ function ExecutiveRealDashboard({
         </div>
 
         {/* Row 2: Planned vs Actual Hours & Task Aging & Workload Distribution */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
           {/* Planned vs Actual Hours BarChart */}
-          <div className="lg:col-span-5 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none space-y-3">
+          <div className="xl:col-span-5 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none space-y-3">
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-sm font-semibold text-foreground tracking-tight flex items-center gap-1.5">
@@ -1423,7 +1423,7 @@ function ExecutiveRealDashboard({
           </div>
 
           {/* Task Aging BarChart */}
-          <div className="lg:col-span-4 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none space-y-3">
+          <div className="xl:col-span-4 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none space-y-3">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <h4 className="text-sm font-semibold text-foreground tracking-tight flex items-center gap-1.5">
@@ -1482,7 +1482,7 @@ function ExecutiveRealDashboard({
           </div>
 
           {/* Workload Distribution Donut */}
-          <div className="lg:col-span-3 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none flex flex-col justify-between space-y-3">
+          <div className="xl:col-span-3 bg-card border border-border/70 rounded-xl p-4 md:p-5 shadow-none flex flex-col justify-between space-y-3">
             <div>
               <h4 className="text-sm font-semibold text-foreground tracking-tight">Workload Mix</h4>
               <p className="text-xs text-muted-foreground">Status proportion</p>

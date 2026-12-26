@@ -232,74 +232,7 @@ function ExportsPage() {
   const latestRequest = useRef(0);
   const rangeError = dateMode === "custom" ? customRangeError(customFrom, customTo) : null;
 
-  // View-only filters for the Member Capacity table. They narrow the rows already loaded; the report
-  // is not re-run, and the Total / FTE / Till Today figures and the exports are not affected.
-  const [viewMember, setViewMember] = useState("all");
-  const [viewProject, setViewProject] = useState("all");
-  const [viewRowType, setViewRowType] = useState<"all" | "project" | "leave" | "capacity">("all");
-
-  const viewMemberOptions = useMemo(() => {
-    const names = new Set<string>();
-    (reportData?.rows ?? []).forEach((r) => {
-      if (!r.isSeparatorRow && r.teamMember) names.add(r.teamMember);
-    });
-    return Array.from(names);
-  }, [reportData]);
-
-  const viewProjectOptions = useMemo(() => {
-    const names = new Set<string>();
-    (reportData?.rows ?? []).forEach((r) => {
-      if (!r.isSeparatorRow && !r.isTotalRow && r.rowType === "project") names.add(r.projectName);
-    });
-    return Array.from(names).sort((a, b) => a.localeCompare(b));
-  }, [reportData]);
-
-  // A previously picked member/project that is not in the freshly loaded report counts as "all".
-  const effViewMember = viewMemberOptions.includes(viewMember) ? viewMember : "all";
-  const effViewProject = viewProjectOptions.includes(viewProject) ? viewProject : "all";
-  const isViewFiltered = effViewMember !== "all" || effViewProject !== "all" || viewRowType !== "all";
-
-  const { visibleRows, visibleMemberCount } = useMemo(() => {
-    const allRows = reportData?.rows ?? [];
-    if (!isViewFiltered) return { visibleRows: allRows, visibleMemberCount: viewMemberOptions.length };
-
-    // Rows come grouped per member (Total row last, separator between members).
-    const groups = new Map<string, CapacityReportRow[]>();
-    allRows.forEach((r) => {
-      if (r.isSeparatorRow) return;
-      const g = groups.get(r.teamMember);
-      if (g) g.push(r);
-      else groups.set(r.teamMember, [r]);
-    });
-
-    const matchesRowType = (r: CapacityReportRow) => {
-      if (viewRowType === "project") return r.rowType === "project" || r.rowType === "unassigned";
-      if (viewRowType === "leave") return r.rowType === "leave";
-      if (viewRowType === "capacity") return r.rowType === "unused" || r.rowType === "over";
-      return true;
-    };
-
-    const out: CapacityReportRow[] = [];
-    let members = 0;
-    groups.forEach((rows, member) => {
-      if (effViewMember !== "all" && member !== effViewMember) return;
-      const kept = rows.filter(
-        (r) =>
-          !r.isTotalRow &&
-          (effViewProject === "all" || r.projectName === effViewProject) &&
-          matchesRowType(r),
-      );
-      if (!kept.length) return;
-      const total = rows.find((r) => r.isTotalRow);
-      if (out.length) {
-        out.push({ teamMember: "", projectName: "", hours: 0, totalWorkingHours: 0, pctProject: "", isSeparatorRow: true });
-      }
-      out.push(...kept);
-      if (total) out.push(total); // the member's Total stays the full-month total
-      members++;
-    });
-    return { visibleRows: out, visibleMemberCount: members };
-  }, [reportData, isViewFiltered, effViewMember, effViewProject, viewRowType, viewMemberOptions]);
+  const tableRows = reportData?.rows ?? [];
 
   useEffect(() => {
     Promise.all([
@@ -484,14 +417,11 @@ function ExportsPage() {
     setSelectedMonth(defaultMonth);
     setCustomFrom("");
     setCustomTo("");
-    setViewMember("all");
-    setViewProject("all");
-    setViewRowType("all");
     toast.success("All filters reset to default");
   };
 
   return (
-    <div className="max-w-6xl mx-auto px-3 md:px-6 py-4 space-y-3">
+    <div className="max-w-7xl mx-auto px-3 md:px-6 py-4 space-y-3">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
@@ -499,7 +429,7 @@ function ExportsPage() {
             Reports & Capacity Analytics
           </h1>
           <p className="text-xs text-muted-foreground mt-0.5">
-            Export team member capacity allocation or overall project resource FTE reports in Excel (.xlsx) or CSV (.csv)
+            Choose a report and period, then download it as Excel or CSV.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -508,8 +438,7 @@ function ExportsPage() {
               <Button
                 size="sm"
                 disabled={loading || exportingSheets || (isCurrentTabEmpty && !hasProjectSheets)}
-                variant="outline"
-                className="h-8 rounded-full border-input bg-transparent text-xs font-medium text-foreground hover:bg-accent cursor-pointer"
+                className="h-8 rounded-full text-xs font-medium cursor-pointer"
               >
                 {exportingSheets ? (
                   <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin" />
@@ -552,15 +481,15 @@ function ExportsPage() {
       </div>
 
       {/* Prominent Top Report Selection Tabs */}
-      <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center gap-4 border-b border-border">
         <button
           type="button"
           onClick={() => setActiveTab("member")}
           className={cn(
-            "flex h-8 items-center gap-2 rounded-full border border-border px-3 text-xs font-medium transition-colors cursor-pointer",
+            "-mb-px flex h-9 items-center gap-2 border-b-2 px-0.5 text-[13px] font-medium transition-colors cursor-pointer",
             activeTab === "member"
-              ? "border-input bg-raised text-foreground"
-              : "text-muted-foreground hover:text-foreground"
+              ? "border-foreground text-foreground"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           )}
         >
           <Users className="h-4 w-4" />
@@ -571,10 +500,10 @@ function ExportsPage() {
           type="button"
           onClick={() => setActiveTab("project")}
           className={cn(
-            "flex h-8 items-center gap-2 rounded-full border border-border px-3 text-xs font-medium transition-colors cursor-pointer",
+            "-mb-px flex h-9 items-center gap-2 border-b-2 px-0.5 text-[13px] font-medium transition-colors cursor-pointer",
             activeTab === "project"
-              ? "border-input bg-raised text-foreground"
-              : "text-muted-foreground hover:text-foreground"
+              ? "border-foreground text-foreground"
+              : "border-transparent text-muted-foreground hover:text-foreground"
           )}
         >
           <Briefcase className="h-4 w-4" />
@@ -582,40 +511,12 @@ function ExportsPage() {
         </button>
       </div>
 
-      {/* Filter Controls Card */}
-      <Card className="rounded-lg p-3 bg-card border-border shadow-none space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xs font-semibold text-foreground normal-case flex items-center gap-1.5">
-            Report Scope
-          </h2>
-          <div className="flex items-center gap-2">
-            {isAnyFilterActive && (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={handleClearAllFilters}
-                className="h-7 px-2.5 text-xs text-rose-400 border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300 transition-colors cursor-pointer"
-                title="Reset all filters to default"
-              >
-                <FilterX className="h-3.5 w-3.5 mr-1 text-rose-400" /> Clear All Filters
-              </Button>
-            )}
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={fetchReport}
-              disabled={loading}
-              className="h-7 px-2.5 text-xs text-muted-foreground hover:text-foreground border border-border/40 hover:bg-accent cursor-pointer"
-            >
-              <RefreshCw className={cn("h-3.5 w-3.5 mr-1", loading && "animate-spin")} /> Refresh
-            </Button>
-          </div>
-        </div>
-
+      {/* Filters */}
+      <div className="space-y-2">
         <div className="flex flex-wrap items-end gap-3.5">
           {/* 1. Date Range Mode Switcher */}
           <div className="space-y-1">
-            <label className="text-[11px] font-medium text-muted-foreground">Selection Mode</label>
+            <label className="text-[11px] font-medium text-muted-foreground">Period</label>
             <div className="flex items-center p-0.5 bg-input/40 border border-border rounded-md h-8">
               <button
                 type="button"
@@ -647,7 +548,7 @@ function ExportsPage() {
           {/* 2. Date Input(s) */}
           {dateMode === "month" ? (
             <div className="space-y-1 w-48">
-              <label className="text-[11px] font-medium text-muted-foreground">Select Month</label>
+              <label className="text-[11px] font-medium text-muted-foreground">Month</label>
               <Input
                 type="month"
                 value={selectedMonth}
@@ -696,7 +597,7 @@ function ExportsPage() {
 
           {/* 3. Multi-Select Project Filter */}
           <MultiSelectFilter
-            label="Project Filter (Multi-Select)"
+            label="Projects"
             placeholder="All Projects"
             options={projectOptions}
             selectedValues={selectedProjects}
@@ -706,7 +607,7 @@ function ExportsPage() {
 
           {/* 4. Team Filter */}
           <div className="space-y-1 w-44">
-            <label className="text-[11px] font-medium text-muted-foreground">Team Filter</label>
+            <label className="text-[11px] font-medium text-muted-foreground">Team</label>
             <Select value={selectedTeamId} onValueChange={(v) => { setSelectedTeamId(v); setSelectedUserIds([]); }}>
               <SelectTrigger className="h-8 text-xs bg-input/40 border-border text-foreground">
                 <SelectValue placeholder="All Teams" />
@@ -722,13 +623,24 @@ function ExportsPage() {
 
           {/* 5. Multi-Select Team Member Filter */}
           <MultiSelectFilter
-            label="Team Member Filter (Multi-Select)"
+            label="Members"
             placeholder="All Members"
             options={memberOptions}
             selectedValues={selectedUserIds}
             onChange={setSelectedUserIds}
             widthClass="w-52"
           />
+
+          <div className="flex items-center gap-1 sm:ml-auto">
+            {isAnyFilterActive && (
+              <Button size="sm" variant="ghost" onClick={handleClearAllFilters} className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer" title="Reset all filters to default">
+                <FilterX className="h-3.5 w-3.5 mr-1" /> Clear filters
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" onClick={fetchReport} disabled={loading} className="h-8 px-2.5 text-xs text-muted-foreground hover:text-foreground cursor-pointer">
+              <RefreshCw className={cn("h-3.5 w-3.5 mr-1", loading && "animate-spin")} /> Refresh
+            </Button>
+          </div>
         </div>
 
         {rangeError && (
@@ -736,115 +648,40 @@ function ExportsPage() {
             {rangeError}
           </p>
         )}
-      </Card>
+      </div>
 
-      {/* Active Table Preview Card */}
-      <Card className="rounded-lg bg-card border-border shadow-none overflow-hidden">
-        {/* Table Subheader Metadata */}
-        <div className="p-3 border-b border-border/60 bg-muted/20 flex flex-wrap items-center justify-between gap-2">
-          <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-            <span>
-              {activeTab === "member" ? "Member Capacity Breakdown" : "Project Hours & Resources"}
-            </span>
-            <span className="text-muted-foreground font-normal">•</span>
-            <span className="text-primary font-mono">{reportData?.meta.monthLabel ?? (dateMode === "month" ? selectedMonth : "—")}</span>
+      {/* Summary */}
+      {reportData?.meta && (() => {
+        const m = reportData.meta;
+        const round1 = (n: number) => Math.round(n * 10) / 10;
+        // Till today (MTD): expected = working days so far x daily capacity x members in the active filters.
+        const expected = round1(m.workingDaysTillToday * m.dailyCapacityHours * m.totalMembers);
+        const logged = round1(reportData.projectSummary?.find((r) => r.isTotalRow)?.teamHours ?? 0);
+        const diff = round1(expected - logged);
+        const ahead = diff < 0;
+        const stats = [
+          { label: "Period", value: m.monthLabel, hint: `${m.totalWorkingDays} working days` },
+          { label: "Members", value: m.totalMembers, hint: `${m.totalWorkingHours}h each` },
+          { label: "Team capacity", value: `${m.totalMembers * m.totalWorkingHours}h`, hint: "gross" },
+          { label: "Expected till today", value: `${expected}h`, hint: `${m.workingDaysTillToday} working days` },
+          { label: "Logged", value: `${logged}h`, hint: "so far" },
+          { label: ahead ? "Ahead" : "Remaining", value: ahead ? `+${Math.abs(diff)}h` : `${diff}h`, hint: "against expected" },
+        ];
+        return (
+          <div className="stat-strip grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
+            {stats.map((st) => (
+              <div key={st.label} className="bg-card px-3 py-2">
+                <div className="text-xs text-muted-foreground">{st.label}</div>
+                <div className="truncate text-lg font-medium tabular-nums tracking-tight text-foreground" title={String(st.value)}>{st.value}</div>
+                <div className="truncate text-[11px] text-muted-foreground">{st.hint}</div>
+              </div>
+            ))}
           </div>
-          {reportData?.meta && (
-            <div className="flex flex-wrap items-center gap-2 md:gap-3 text-[11px] text-muted-foreground font-mono">
-              <span>Working Days: <strong className="text-foreground">{reportData.meta.totalWorkingDays}d</strong></span>
-              <span>•</span>
-              <span>Per Member: <strong className="text-foreground">{reportData.meta.totalWorkingHours}h</strong></span>
-              <span>•</span>
-              <span>Members: <strong className="text-foreground">{reportData.meta.totalMembers}</strong></span>
-              <span>•</span>
-              <span className="px-1.5 py-0.5 bg-primary/10 text-primary rounded border border-primary/20">
-                Team Gross Capacity: <strong className="text-primary font-semibold">{reportData.meta.totalMembers * reportData.meta.totalWorkingHours}h</strong>
-              </span>
-              {(() => {
-                // Till today (MTD): expected = working days so far x daily capacity x members in the active filters.
-                const m = reportData.meta;
-                const round1 = (n: number) => Math.round(n * 10) / 10;
-                const expected = round1(m.workingDaysTillToday * m.dailyCapacityHours * m.totalMembers);
-                const logged = round1(reportData.projectSummary?.find((r) => r.isTotalRow)?.teamHours ?? 0);
-                const diff = round1(expected - logged);
-                const ahead = diff < 0;
-                return (
-                  <>
-                    <span>•</span>
-                    <span
-                      className="px-1.5 py-0.5 bg-muted/40 rounded border border-border/60"
-                      title={`${m.workingDaysTillToday} working days so far × ${m.dailyCapacityHours}h × ${m.totalMembers} member(s)`}
-                    >
-                      Till Today ({m.workingDaysTillToday}d): Expected <strong className="text-foreground">{expected}h</strong>
-                      {" · "}Logged <strong className="text-emerald-400">{logged}h</strong>
-                      {" · "}
-                      {ahead ? "Ahead" : "Remaining"}{" "}
-                      <strong className={ahead ? "text-emerald-400" : "text-amber-400"}>{ahead ? `+${Math.abs(diff)}h` : `${diff}h`}</strong>
-                    </span>
-                  </>
-                );
-              })()}
-            </div>
-          )}
+        );
+      })()}
 
-          {activeTab === "member" && !!reportData?.rows.length && (
-            <div className="w-full flex flex-wrap items-center gap-2 pt-1">
-              <span className="text-[11px] text-muted-foreground">View:</span>
-              <Select value={effViewMember} onValueChange={setViewMember}>
-                <SelectTrigger className="h-7 w-44 text-xs bg-input/40 border-border text-foreground">
-                  <SelectValue placeholder="All members" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All members</SelectItem>
-                  {viewMemberOptions.map((m) => (
-                    <SelectItem key={m} value={m}>{m}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={effViewProject} onValueChange={setViewProject}>
-                <SelectTrigger className="h-7 w-44 text-xs bg-input/40 border-border text-foreground">
-                  <SelectValue placeholder="All projects" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All projects</SelectItem>
-                  {viewProjectOptions.map((pn) => (
-                    <SelectItem key={pn} value={pn}>{pn}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select value={viewRowType} onValueChange={(v) => setViewRowType(v as typeof viewRowType)}>
-                <SelectTrigger className="h-7 w-44 text-xs bg-input/40 border-border text-foreground">
-                  <SelectValue placeholder="All rows" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All rows</SelectItem>
-                  <SelectItem value="project">Project work only</SelectItem>
-                  <SelectItem value="leave">Leave only</SelectItem>
-                  <SelectItem value="capacity">Unused / over capacity</SelectItem>
-                </SelectContent>
-              </Select>
-              {isViewFiltered && (
-                <>
-                  <span className="text-[11px] text-muted-foreground font-mono">
-                    Showing {visibleMemberCount} of {viewMemberOptions.length} members
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setViewMember("all");
-                      setViewProject("all");
-                      setViewRowType("all");
-                    }}
-                    className="text-[11px] text-primary hover:underline"
-                  >
-                    Reset view
-                  </button>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-
+      {/* Report table */}
+      <Card className="rounded-lg bg-card border-border shadow-none overflow-hidden">
         <div className={cn("overflow-x-auto", activeTab === "member" && "max-h-[60vh] overflow-y-auto")}>
           {activeTab === "project" ? (
             <>
@@ -906,7 +743,7 @@ function ExportsPage() {
                               </span>
                             )}
                           </td>
-                          <td className="py-2.5 px-4 text-right font-mono font-semibold text-emerald-400">
+                          <td className="py-2.5 px-4 text-right font-mono font-semibold text-foreground">
                             {pRow.teamHours}
                           </td>
                           <td className="py-2.5 px-4 text-right font-mono text-muted-foreground">
@@ -960,40 +797,33 @@ function ExportsPage() {
               <thead className="sticky top-0 z-10 bg-card shadow-[0_1px_0_0_var(--border)]">
                 <tr className="bg-muted/40 border-b border-border text-muted-foreground font-medium text-[11px] normal-case">
                   <th className="py-2.5 px-3 w-1/4">Team Member</th>
-                  <th className="py-2.5 px-1 w-4"></th>
                   <th className="py-2.5 px-3 w-1/4">Project</th>
                   <th className="py-2.5 px-3 text-right w-28 text-muted-foreground">User Logged</th>
                   <th className="py-2.5 px-3 text-right w-28 text-muted-foreground">Auto Tracked</th>
-                  <th className="py-2.5 px-3 text-right w-44">Total Hours (working days in {periodWord.toLowerCase()})</th>
+                  <th className="py-2.5 px-3 text-right w-44">Working Hours</th>
                   <th className="py-2.5 px-3 text-right w-28">% Project</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/40 font-medium">
                 {loading ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-xs text-muted-foreground">
+                    <td colSpan={6} className="py-12 text-center text-xs text-muted-foreground">
                       <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
                       Generating capacity report...
                     </td>
                   </tr>
                 ) : !reportData?.rows.length ? (
                   <tr>
-                    <td colSpan={7} className="py-12 text-center text-xs text-muted-foreground">
+                    <td colSpan={6} className="py-12 text-center text-xs text-muted-foreground">
                       {rangeError ?? "No team member capacity records found for the selected filters."}
                     </td>
                   </tr>
-                ) : visibleRows.length === 0 ? (
-                  <tr>
-                    <td colSpan={7} className="py-12 text-center text-xs text-muted-foreground">
-                      No rows match the current view filters.
-                    </td>
-                  </tr>
                 ) : (
-                  visibleRows.map((row, idx) => {
+                  tableRows.map((row, idx) => {
                     if (row.isSeparatorRow) {
                       return (
                         <tr key={`sep-${idx}`} className="bg-muted/30 h-3 border-y border-border/30">
-                          <td colSpan={7}></td>
+                          <td colSpan={6}></td>
                         </tr>
                       );
                     }
@@ -1019,9 +849,9 @@ function ExportsPage() {
                         className={cn(
                           "transition-colors",
                           isTotal
-                            ? "bg-primary/5 font-semibold text-foreground border-t border-border/80 cursor-default"
+                            ? "bg-raised font-semibold text-foreground cursor-default"
                             : "hover:bg-accent/40 text-foreground cursor-pointer group",
-                          isLeave && "bg-amber-500/5 text-amber-300/90",
+                          isLeave && "text-muted-foreground",
                           isUnassigned && "text-muted-foreground/80",
                           isUnused && "text-muted-foreground/80 cursor-default",
                           isOver && "bg-red-500/5 text-red-400 cursor-default"
@@ -1029,16 +859,15 @@ function ExportsPage() {
                         title={!isTotal && !isCapacityRow && row.teamMember ? `Click to view work items for ${row.teamMember}` : undefined}
                       >
                         <td className="py-2 px-3 font-semibold">
-                          {!isTotal && (
-                            <span className="font-semibold text-foreground group-hover:text-primary transition-colors">
+                          {!isTotal && (idx === 0 || tableRows[idx - 1]?.isSeparatorRow) && (
+                            <span className="font-semibold text-foreground">
                               {row.teamMember}
                             </span>
                           )}
                         </td>
-                        <td className="py-2 px-1"></td>
                         <td className="py-2 px-3">
                           {isLeave ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-amber-500/10 text-amber-400 border border-amber-500/20">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium text-muted-foreground border border-border">
                               Leave
                             </span>
                           ) : isUnassigned ? (
@@ -1077,10 +906,10 @@ function ExportsPage() {
                             </button>
                           )}
                         </td>
-                        <td className={cn("py-2 px-3 text-right font-mono font-medium text-emerald-400", isUnused && "text-muted-foreground", isOver && "text-red-400")}>
+                        <td className={cn("py-2 px-3 text-right tabular-nums text-foreground", isUnused && "text-muted-foreground", isOver && "text-red-400")}>
                           {row.hours}h
                         </td>
-                        <td className="py-2 px-3 text-right font-mono font-medium text-amber-400">
+                        <td className="py-2 px-3 text-right tabular-nums text-muted-foreground">
                           {isCapacityRow ? "—" : `${row.autoHours ?? 0}h`}
                         </td>
                         <td className="py-2 px-3 text-right font-mono text-muted-foreground">
@@ -1090,11 +919,11 @@ function ExportsPage() {
                           <span
                             className={cn(
                               "inline-block px-1.5 py-0.5 rounded text-[11px]",
-                              isTotal && "bg-primary/10 text-primary font-semibold",
+                              isTotal && "text-foreground font-semibold",
                               isTotal && parseFloat(row.pctProject) > 100 && "bg-red-500/10 text-red-400",
                               isOver && "text-red-400",
-                              isLeave && "text-amber-400",
-                              !isTotal && !isLeave && !isUnassigned && !isCapacityRow && "text-emerald-400"
+                              isLeave && "text-muted-foreground",
+                              !isTotal && !isLeave && !isUnassigned && !isCapacityRow && "text-foreground"
                             )}
                           >
                             {row.pctProject}
@@ -1744,7 +1573,7 @@ function ProjectDetailModal({
                                 </div>
                               </div>
                             </td>
-                            <td className="py-2.5 px-4 text-right font-mono font-semibold text-emerald-400">
+                            <td className="py-2.5 px-4 text-right font-mono font-semibold text-foreground">
                               {m.hours}h
                             </td>
                             <td className="py-2.5 px-4 text-right font-mono text-amber-400">
@@ -1854,7 +1683,7 @@ function ProjectDetailModal({
                                   <div className="text-[11px] text-muted-foreground italic mt-0.5">{log.notes}</div>
                                 )}
                               </td>
-                              <td className="py-2 px-3 text-right font-mono font-semibold text-emerald-400">
+                              <td className="py-2 px-3 text-right font-mono font-semibold text-foreground">
                                 {log.hours}h
                               </td>
                             </tr>
@@ -1958,7 +1787,7 @@ function ProjectDetailModal({
                                   </button>
                                 </td>
                                 <td className="py-2 px-3"><StatusBadge status={t.status as any} /></td>
-                                <td className="py-2 px-3 text-right font-mono font-semibold text-emerald-400">
+                                <td className="py-2 px-3 text-right font-mono font-semibold text-foreground">
                                   {t.actual_hours ?? t.planned_hours ?? 0}h
                                 </td>
                               </tr>
@@ -2072,7 +1901,7 @@ function ProjectDetailModal({
                           <td className="py-2 px-3">
                             <StatusBadge status={t.status as any} />
                           </td>
-                          <td className="py-2 px-3 text-right font-mono font-semibold text-emerald-400">
+                          <td className="py-2 px-3 text-right font-mono font-semibold text-foreground">
                             {t.actual_hours ?? t.planned_hours ?? 0}h
                             {t.planned_hours ? (
                               <span className="text-[10px] text-muted-foreground font-normal ml-1">
@@ -2365,7 +2194,7 @@ function MemberTasksModal({
                           <CompletionBadges task={t} />
                         </div>
                       </td>
-                      <td className="py-2 px-3 text-right font-mono font-semibold text-emerald-400">
+                      <td className="py-2 px-3 text-right font-mono font-semibold text-foreground">
                         {t.status === "Completed" ? reportHours(t) : (t.actual_hours ?? t.planned_hours ?? 0)}h
                         {t.planned_hours ? (
                           <span className="text-[10px] text-muted-foreground font-normal ml-1">

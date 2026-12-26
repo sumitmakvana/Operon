@@ -181,7 +181,7 @@ function TasksPage() {
   const [dialogOpen, setDialogOpen] = useState(false);
   // Set when "+" on a board column opens the create dialog
   const [createStatus, setCreateStatus] = useState<Task["status"]>();
-  const [view, setView] = useState<"board" | "list">(() => (localStorage.getItem("operon_tasks_view") === "list" ? "list" : "board"));
+  const [view, setView] = useState<"board" | "list">(() => (localStorage.getItem("operon_tasks_view") === "board" ? "board" : "list"));
   const changeView = (next: "board" | "list") => {
     setView(next);
     try {

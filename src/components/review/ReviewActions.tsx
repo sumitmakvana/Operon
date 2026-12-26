@@ -36,6 +36,7 @@ export function ReviewActions({
   profiles = [],
   className,
   size = "sm",
+  iconOnly = false,
 }: {
   task: Task;
   userId: string;
@@ -45,6 +46,8 @@ export function ReviewActions({
   profiles?: Pick<Profile, "id" | "display_name">[];
   className?: string;
   size?: "sm" | "default";
+  /** Compact icon button, for the hover bar on task cards and rows. */
+  iconOnly?: boolean;
 }) {
   const [mode, setMode] = useState<ReviewDecisionMode | null>(null);
   const cycle = useReviewDecisions(task);
@@ -60,7 +63,8 @@ export function ReviewActions({
       <Button
         type="button"
         size={size}
-        variant="outline"
+        variant={iconOnly ? "ghost" : "outline"}
+        aria-label={iconOnly ? "Send for review" : undefined}
         disabled={!!blocker}
         title={blocker ?? "Confirm your logged hours and send this task to its reviewers"}
         onClick={(e) => {
@@ -69,8 +73,8 @@ export function ReviewActions({
         }}
         className={className}
       >
-        <SendHorizonal className="h-3 w-3 mr-1" />
-        Send for review
+        <SendHorizonal className={iconOnly ? "h-3.5 w-3.5" : "h-3 w-3 mr-1"} />
+        {!iconOnly && "Send for review"}
       </Button>
     );
   }

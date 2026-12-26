@@ -1,6 +1,6 @@
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState, Fragment } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { CapacityGrid, type CapacityGridColumn } from "@/components/grid/CapacityGrid";
 import { Badge } from "@/components/ui/badge";
@@ -57,6 +57,7 @@ import {
   Sparkles,
   Zap,
   Gauge,
+  Rows3,
   Pause,
   FileSpreadsheet,
   Palmtree,
@@ -175,8 +176,6 @@ function MemberProjectsBadge({
   );
 }
 
-// Temporary: set to true to show the Capacity bar column again.
-const SHOW_CAPACITY_BAR = false;
 
 function TeamCapacityPage() {
   const { user, isManager } = useAuth();
@@ -817,13 +816,6 @@ function TeamCapacityPage() {
     });
   }, [filteredMembers, projectFilter, statusFilter, showActiveOnly, projects, todayStr, activeLeavesToday]);
 
-  // Pagination calculation
-  const totalPages = Math.ceil(filteredMembers.length / pageSize) || 1;
-  const paginatedMembers = useMemo(() => {
-    const startIdx = (currentPage - 1) * pageSize;
-    return filteredMembers.slice(startIdx, startIdx + pageSize);
-  }, [filteredMembers, currentPage, pageSize]);
-
   // Global KPI Summary Metrics
   const kpis = useMemo(() => {
     const totalTasksCount = tasks.length + olderCompletedCount;
@@ -933,353 +925,209 @@ function TeamCapacityPage() {
     setAvailabilityFilter("all");
   };
 
-  const lowQueueMode = availabilityFilter === "low_queue" || statusFilter === "low_queue";
-  const gridColumns: CapacityGridColumn<(typeof paginatedMembers)[number]>[] = [
-    { key: "member", header: "Member", flex: 2.4, minWidth: 220, pinned: "left", sortValue: (r) => r.profile.display_name.toLowerCase(), render: (r) => <div className="w-full cursor-pointer" onClick={() => setInspectMemberId(r.profile.id)}>{renderMemberCell(r)}</div> },
-    { key: "current", header: "Current Work", flex: 2.6, minWidth: 260, sortValue: (r) => r.activeTasks.length, render: (r) => renderCurrentCell(r) },
-    { key: "upcoming", header: "Upcoming Work", flex: 1.2, minWidth: 130, sortValue: (r) => r.upcomingTasks.length, render: (r) => renderUpcomingCell(r) },
-    { key: "capacity", header: "Capacity", flex: 1.3, minWidth: 150, hidden: !SHOW_CAPACITY_BAR, sortValue: (r) => r.capacityPct, render: (r) => renderCapacityCell(r), cellClass: () => (lowQueueMode ? "bg-emerald-500/10" : undefined) },
-    { key: "done", header: "Done & History", flex: 1.5, minWidth: 190, sortValue: (r) => Number(r.completedTodayHours || 0), render: (r) => renderDoneCell(r) },
-    { key: "projects", header: "Projects", flex: 1, minWidth: 120, render: (r) => renderProjectsCell(r) },
+  // Project sections shown by all three views. Members with no matching task get their own
+  // section, so free people don't disappear from the page.
+  type SectionMember = (typeof projectGroupedData)[number]["members"][number];
+  const IDLE_SECTION = "No current tasks";
+  const listedIds = new Set(projectGroupedData.flatMap((g) => g.members.map((m) => m.profile.id)));
+  const idleMembers = projectFilter === "all" && statusFilter === "all" ? filteredMembers.filter((i) => !listedIds.has(i.profile.id)) : [];
+  const projectSections: (typeof projectGroupedData)[number][] = idleMembers.length
+    ? [
+        ...projectGroupedData,
+        {
+          projectName: IDLE_SECTION,
+          clientName: "Free to assign",
+          totalProjectTasks: 0,
+          totalPlannedHours: 0,
+          activeTasksCount: 0,
+          members: idleMembers.map(
+            (i) =>
+              ({
+                profile: i.profile,
+                title: i.title,
+                teamName: i.teamName,
+                tasks: [],
+                activeTasks: [],
+                upcomingTasks: [],
+                completedTodayTasks: [],
+                overdueTasks: [],
+                totalPlannedHours: 0,
+                totalActualHours: 0,
+                activeLeave: i.activeLeave,
+                isOnLeave: i.isOnLeave,
+                isWfh: i.isWfh,
+              }) as unknown as SectionMember,
+          ),
+        },
+      ]
+    : projectGroupedData;
+
+  const infoFor = (id: string) => memberData.find((md) => md.profile.id === id);
+
+  const availabilityPill = (status: string | undefined, isOnLeave: boolean) => (
+    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
+      <span
+        className={cn(
+          "h-1.5 w-1.5 shrink-0 rounded-full",
+          isOnLeave ? "bg-status-hold" : status === "overloaded" ? "bg-rose-400" : status === "free" ? "border border-muted-foreground" : "bg-muted-foreground",
+        )}
+      />
+      <span className="truncate">
+        {isOnLeave ? "On Leave" : ({ free: "Free Today", available: "Available", partially: "Partially Available", overloaded: "Overloaded", leave: "On Leave" } as Record<string, string>)[status ?? "available"]}
+      </span>
+    </span>
+  );
+
+  const loadBar = (id: string) => {
+    const info = infoFor(id);
+    return (
+      <div className="flex items-center gap-2" title="Daily load against the 8h base">
+        <div className="h-1 min-w-8 flex-1 overflow-hidden rounded-full bg-border">
+          <div
+            className={cn("h-full rounded-full", info?.capacityStatus === "overloaded" ? "bg-rose-400" : "bg-muted-foreground")}
+            style={{ width: `${Math.min(100, info?.capacityPct ?? 0)}%` }}
+          />
+        </div>
+        <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{Math.round(Number(info?.plannedHours || 0) * 10) / 10}/8h</span>
+      </div>
+    );
+  };
+
+  const projectColumns = (projectName: string): CapacityGridColumn<SectionMember>[] => [
+    {
+      key: "member",
+      header: "Member",
+      flex: 1.6,
+      minWidth: 150,
+      pinned: "left",
+      sortValue: (m) => m.profile.display_name.toLowerCase(),
+      render: (m) => (
+        <button type="button" onClick={() => setInspectMemberId(m.profile.id)} className="flex w-full min-w-0 cursor-pointer items-center gap-2 text-left">
+          <Avatar className="h-6 w-6 shrink-0">
+            {m.profile.avatar_url ? (
+              <AvatarImage src={m.profile.avatar_url} alt={m.profile.display_name} />
+            ) : (
+              <AvatarFallback className="bg-accent text-[10px] font-semibold text-muted-foreground">{m.profile.display_name.slice(0, 2).toUpperCase()}</AvatarFallback>
+            )}
+          </Avatar>
+          <span className="truncate text-[13px] font-medium text-foreground" title={m.profile.display_name}>{m.profile.display_name}</span>
+          {m.isWfh && !m.isOnLeave && <span className="shrink-0 text-[10px] text-muted-foreground">WFH</span>}
+        </button>
+      ),
+    },
+    {
+      key: "current",
+      header: statusFilter === "completed" ? "Completed Today" : statusFilter === "to_do" ? "Queued To Do" : statusFilter === "overdue" ? "Overdue Work" : "Current Work",
+      flex: 2.6,
+      minWidth: 180,
+      sortValue: (m) => m.activeTasks.length,
+      render: (m) => {
+        const list = statusFilter === "completed" ? m.completedTodayTasks : statusFilter === "to_do" ? m.upcomingTasks : statusFilter === "overdue" ? m.overdueTasks : m.activeTasks;
+        if (!list.length) {
+          if (m.isOnLeave) return <span className="text-muted-foreground">On leave</span>;
+          return (
+            <span className="flex items-center gap-2 text-muted-foreground">
+              —
+              <button type="button" onClick={() => handleAssignTask(m.profile.id, projectName === IDLE_SECTION ? undefined : projectName)} className="cursor-pointer hover:text-foreground">
+                + Assign
+              </button>
+            </span>
+          );
+        }
+        return (
+          <div className="min-w-0 space-y-1">
+            {list.slice(0, 2).map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                title={t.task_name}
+                onClick={() => (t.status === "In Progress" ? setActiveTaskModalItem({ task: t, member: m.profile }) : setInspectTaskItem({ task: t, profile: m.profile }))}
+                className="flex w-full min-w-0 cursor-pointer items-center gap-1.5 text-left text-[13px] text-foreground hover:underline"
+              >
+                {t.status === "In Progress" && (
+                  <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", t.started_at ? "bg-emerald-400" : "border border-muted-foreground")} title={t.started_at ? "Timer on" : "Timer paused"} />
+                )}
+                <span className="truncate">{t.task_name || t.task_code}</span>
+              </button>
+            ))}
+            {list.length > 2 && (
+              <button type="button" onClick={() => setInspectMemberId(m.profile.id)} className="cursor-pointer text-[11px] text-muted-foreground hover:text-foreground">
+                +{list.length - 2} more
+              </button>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      key: "upcoming",
+      header: "Upcoming Work",
+      flex: 2,
+      minWidth: 140,
+      sortValue: (m) => m.upcomingTasks.length,
+      render: (m) =>
+        m.upcomingTasks.length ? (
+          <button type="button" onClick={() => setUpcomingTasksModalItem({ member: m.profile, tasks: m.upcomingTasks })} className="flex w-full min-w-0 cursor-pointer items-center gap-1.5 text-left text-muted-foreground hover:text-foreground">
+            <span className="truncate text-[13px]" title={m.upcomingTasks[0].task_name}>{m.upcomingTasks[0].task_name}</span>
+            {m.upcomingTasks.length > 1 && <span className="shrink-0 text-[11px] tabular-nums">+{m.upcomingTasks.length - 1}</span>}
+          </button>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        ),
+    },
+    { key: "capacity", header: "Capacity", flex: 1.3, minWidth: 110, sortValue: (m) => infoFor(m.profile.id)?.capacityPct ?? 0, render: (m) => loadBar(m.profile.id) },
+    {
+      key: "overdue",
+      header: "Overdue",
+      flex: 0.6,
+      minWidth: 60,
+      sortValue: (m) => m.overdueTasks.length,
+      render: (m) => <span className={cn("tabular-nums", m.overdueTasks.length ? "font-medium text-rose-400" : "text-muted-foreground")}>{m.overdueTasks.length}</span>,
+    },
+    {
+      key: "availability",
+      header: "Availability",
+      flex: 1.3,
+      minWidth: 120,
+      sortValue: (m) => infoFor(m.profile.id)?.capacityStatus ?? "",
+      render: (m) => availabilityPill(infoFor(m.profile.id)?.capacityStatus, m.isOnLeave),
+    },
+    // The sortable Grid view also carries today's completed work and skills
+    {
+      key: "done",
+      header: "Done & History",
+      flex: 1,
+      minWidth: 120,
+      hidden: viewMode !== "grid",
+      sortValue: (m) => Number(infoFor(m.profile.id)?.completedTodayHours || 0),
+      render: (m) => {
+        const info = infoFor(m.profile.id);
+        return (
+          <button
+            type="button"
+            onClick={() => setCompletedTodayModalItem({ member: m.profile, tasks: info?.completedTodayTasks || [], totalHours: Math.round(Number(info?.completedTodayHours || 0) * 10) / 10 })}
+            className="cursor-pointer text-muted-foreground hover:text-foreground"
+            title="View completed tasks and history"
+          >
+            {Math.round(Number(info?.completedTodayHours || 0) * 10) / 10}h · {info?.completedTodayTasks.length ?? 0} done
+          </button>
+        );
+      },
+    },
+    {
+      key: "projects",
+      header: "Projects",
+      flex: 1,
+      minWidth: 110,
+      hidden: viewMode !== "grid",
+      render: (m) => {
+        const info = infoFor(m.profile.id);
+        return info ? renderProjectsCell(info) : null;
+      },
+    },
   ];
 
-  const renderMemberCell = (item: (typeof paginatedMembers)[number]) => {
-    const p = item.profile;
-    void p;
-    return (
-      <>
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <Avatar className="h-8 w-8 border border-border shrink-0">
-                              {p.avatar_url ? (
-                                <AvatarImage src={p.avatar_url} alt={p.display_name} />
-                              ) : (
-                                <AvatarFallback className="bg-muted text-foreground text-[10px] font-semibold">
-                                  {p.display_name.slice(0, 2).toUpperCase()}
-                                </AvatarFallback>
-                              )}
-                            </Avatar>
-                            <div className="min-w-0 space-y-0.5 flex-1">
-                              <div className="font-semibold text-foreground flex flex-wrap items-center gap-1.5 min-w-0">
-                                <span className="truncate font-semibold text-foreground text-xs hover:text-primary transition-colors" title={p.display_name}>
-                                  {p.display_name}
-                                </span>
-                                {item.isOnLeave ? (
-                                  <Badge variant="outline" className="bg-muted/40 text-amber-300/90 border-border/60 text-[9px] font-medium px-1.5 py-0 h-4 shrink-0 flex items-center gap-1">
-                                    <Palmtree className="h-3 w-3 text-amber-400/80" /> ON LEAVE
-                                  </Badge>
-                                ) : item.isWfh ? (
-                                  <Badge variant="outline" className="bg-sky-500/15 text-sky-400 border-sky-500/30 text-[9px] font-medium px-1.5 py-0 h-4 shrink-0 flex items-center gap-1">
-                                    🏠 WFH
-                                  </Badge>
-                                ) : item.isLowQueue ? (
-                                  <Badge variant="outline" className="bg-muted/40 text-emerald-300/90 border-border/60 text-[9px] font-medium px-1.5 py-0 h-4 shrink-0 flex items-center gap-1">
-                                    <Gauge className="h-3 w-3 text-emerald-400/80" /> &lt;16h Queue
-                                  </Badge>
-                                ) : null}
-                                {item.projectsBreakdown && item.projectsBreakdown.length > 1 && (
-                                  <MemberProjectsBadge projectsBreakdown={item.projectsBreakdown} />
-                                )}
-                              </div>
-                              <div className="text-[10px] text-muted-foreground truncate">{item.title}</div>
-                            </div>
-                          </div>
-      </>
-    );
-  };
-
-  const renderCurrentCell = (item: (typeof paginatedMembers)[number]) => {
-    const p = item.profile;
-    void p;
-    return (
-      <>
-                          {statusFilter === "completed" ? (
-                            <div className="space-y-1.5 p-2 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-xs">
-                              <div className="text-[10px] font-semibold text-emerald-400 normal-case flex items-center justify-between">
-                                <span className="flex items-center gap-1">
-                                  <CheckCircle2 className="h-3 w-3 text-emerald-400" /> Completed Today ({item.completedTodayTasks.length}):
-                                </span>
-                                <span className="font-mono text-[10px] text-emerald-400 font-semibold">{item.completedTodayHours}h</span>
-                              </div>
-                              {item.completedTodayTasks.length > 0 ? (
-                                <div className="space-y-1 pt-0.5">
-                                  {item.completedTodayTasks.map((ct) => (
-                                    <div
-                                      key={ct.id}
-                                      onClick={() => setInspectTaskItem({ task: ct, profile: p })}
-                                      className="p-1.5 rounded bg-card hover:bg-accent border border-emerald-500/20 cursor-pointer transition-colors flex items-center justify-between gap-2 text-xs group/ct"
-                                    >
-                                      <span className="truncate text-foreground font-medium group-hover/ct:text-emerald-400 transition-colors" title={ct.task_name}>
-                                        ✓ {ct.task_name}
-                                      </span>
-                                      <span className="font-mono text-[10px] text-emerald-400 shrink-0 font-semibold">
-                                        {ct.actual_hours || ct.planned_hours || 0}h
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              ) : (
-                                <span className="text-[11px] text-muted-foreground/70 italic block">No tasks completed today</span>
-                              )}
-                            </div>
-                          ) : statusFilter === "to_do" ? (
-                            <div className="space-y-1.5 p-2 rounded-md bg-amber-500/10 border border-amber-500/30 text-xs">
-                              <div className="text-[10px] font-semibold text-amber-400 normal-case flex items-center justify-between">
-                                <span className="flex items-center gap-1">
-                                  <Clock className="h-3 w-3 text-amber-400" /> Queued To Do ({item.upcomingTasks.length}):
-                                </span>
-                                <span className="font-mono text-[10px] text-amber-400 font-semibold">{item.plannedHours}h</span>
-                              </div>
-                              {item.upcomingTasks.length > 0 ? (
-                                <div className="space-y-1 pt-0.5 max-h-36 overflow-y-auto">
-                                  {item.upcomingTasks.map((td) => (
-                                    <div
-                                      key={td.id}
-                                      onClick={() => setInspectTaskItem({ task: td, profile: p })}
-                                      className="p-1.5 rounded bg-card hover:bg-accent border border-amber-500/20 cursor-pointer transition-colors flex items-center justify-between gap-2 text-xs group/td"
-                                    >
-                                      <span className="truncate text-foreground font-medium group-hover/td:text-amber-400 transition-colors" title={td.task_name}>
-                                        • {td.task_name}
-                                      </span>
-                                      <span className="font-mono text-[10px] text-amber-400 shrink-0 font-semibold">
-                                        {td.planned_hours || 0}h
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              ) : (
-                                <span className="text-[11px] text-muted-foreground/70 italic block">No queued tasks</span>
-                              )}
-                            </div>
-                          ) : statusFilter === "overdue" ? (
-                            <div className="space-y-1.5 p-2 rounded-md bg-rose-500/10 border border-rose-500/30 text-xs">
-                              <div className="text-[10px] font-semibold text-rose-400 normal-case flex items-center justify-between">
-                                <span className="flex items-center gap-1">
-                                  <AlertOctagon className="h-3 w-3 text-rose-400" /> Overdue Tasks ({item.overdueTasks.length}):
-                                </span>
-                              </div>
-                              {item.overdueTasks.length > 0 ? (
-                                <div className="space-y-1 pt-0.5 max-h-36 overflow-y-auto">
-                                  {item.overdueTasks.map((od) => (
-                                    <div
-                                      key={od.id}
-                                      onClick={() => setInspectTaskItem({ task: od, profile: p })}
-                                      className="p-1.5 rounded bg-card hover:bg-accent border border-rose-500/20 cursor-pointer transition-colors flex items-center justify-between gap-2 text-xs group/od"
-                                    >
-                                      <span className="truncate text-foreground font-medium group-hover/od:text-rose-400 transition-colors" title={od.task_name}>
-                                        ⚠️ {od.task_name}
-                                      </span>
-                                      <span className="font-mono text-[10px] text-rose-400 shrink-0 font-semibold">
-                                        {formatToDateStr(od.due_date)}
-                                      </span>
-                                    </div>
-                                  ))}
-                                </div>
-                              ) : (
-                                <span className="text-[11px] text-muted-foreground/70 italic block">No overdue tasks</span>
-                              )}
-                            </div>
-                          ) : statusFilter === "low_queue" || availabilityFilter === "low_queue" ? (
-                            <div className="space-y-1.5 p-2 rounded-md bg-emerald-500/10 border border-emerald-500/30 text-xs">
-                              <div className="text-[10px] font-semibold text-emerald-400 normal-case flex items-center justify-between">
-                                <span className="flex items-center gap-1">
-                                  <Gauge className="h-3 w-3 text-emerald-400" /> High Capacity (&lt;16h Queue):
-                                </span>
-                                <span className="font-mono text-[10px] text-emerald-400 font-semibold">{item.queuedHours}h backlog</span>
-                              </div>
-                              <div className="text-[11px] text-emerald-300 font-medium flex items-center justify-between gap-1 pt-0.5">
-                                <span>Ready for new task assignment</span>
-                                <button
-                                  type="button"
-                                  onClick={() => handleAssignTask(p.id)}
-                                  className="text-[10px] font-semibold text-emerald-400 hover:underline shrink-0"
-                                >
-                                  + Assign Work
-                                </button>
-                              </div>
-                            </div>
-                          ) : item.isOnLeave ? (
-                            <div className="p-2 rounded-lg bg-muted/30 border border-border/50 text-xs space-y-0.5">
-                              <div className="font-semibold text-muted-foreground flex items-center gap-1 text-[11px]">
-                                <Palmtree className="h-3 w-3 text-amber-400/80" /> On Leave ({(item.activeLeave?.leave_type || "PLANNED").replace(/^on leave\s*/i, "").replace(/^\(|\)$/g, "").toUpperCase()})
-                              </div>
-                              <div className="text-[10px] text-muted-foreground/80 italic truncate">
-                                Timer & active tasks paused
-                              </div>
-                            </div>
-                          ) : item.activeTasks.length > 0 ? (
-                            <div className="space-y-1.5">
-                              {item.activeTasks.slice(0, 2).map((t) => {
-                                const displayName = t.task_name?.trim() || (t.task_code ? `Task #${t.task_code}` : "Untitled Task");
-                                const isTimerRunning = !!t.started_at;
-                                return (
-                                  <div
-                                    key={t.id}
-                                    onClick={() => setActiveTaskModalItem({ task: t, member: p })}
-                                    className="p-1.5 rounded-md bg-muted/40 hover:bg-accent/50 border border-border/50 cursor-pointer transition-colors group/item min-w-0 space-y-1"
-                                  >
-                                    <div className="min-w-0 flex items-center justify-between gap-1.5">
-                                      <div className="min-w-0 flex items-center gap-1.5">
-                                        {isTimerRunning ? (
-                                          <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse shrink-0" title="Timer is actively running" />
-                                        ) : (
-                                          <span className="h-1.5 w-1.5 rounded-full bg-amber-400/80 shrink-0" title="Timer is paused" />
-                                        )}
-                                        <span
-                                          className="truncate text-foreground font-semibold group-hover/item:text-primary transition-colors text-[11px]"
-                                          title={displayName}
-                                        >
-                                          {displayName}
-                                        </span>
-                                      </div>
-                                      {isTimerRunning ? (
-                                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 shrink-0 font-medium flex items-center gap-1 whitespace-nowrap" title="Task in progress, timer running">
-                                          <Zap className="h-2.5 w-2.5 fill-emerald-400 text-emerald-400 animate-pulse" /> In progress · Timer on
-                                        </span>
-                                      ) : (
-                                        <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400/90 border border-amber-500/20 shrink-0 font-medium flex items-center gap-1 whitespace-nowrap" title="Task is in progress but the timer is stopped">
-                                          <Pause className="h-2.5 w-2.5 text-amber-400" /> In progress · Timer paused
-                                        </span>
-                                      )}
-                                    </div>
-                                    <TaskHoursBadges task={t} variant="badges" className="shrink-0 text-[10px] max-w-full" />
-                                  </div>
-                                );
-                              })}
-                              {item.activeTasks.length > 2 && (
-                                <button
-                                  type="button"
-                                  onClick={() => setInspectMemberId(p.id)}
-                                  className="text-[10px] font-semibold text-primary hover:text-primary/80 hover:underline cursor-pointer flex items-center gap-1 mt-0.5 transition-colors pl-1"
-                                >
-                                  +{item.activeTasks.length - 2} more active
-                                </button>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-muted-foreground/50 italic text-[11px]">No active work</span>
-                          )}
-      </>
-    );
-  };
-
-  const renderUpcomingCell = (item: (typeof paginatedMembers)[number]) => {
-    const p = item.profile;
-    void p;
-    return (
-      <>
-                          {item.upcomingTasks.length > 0 ? (
-                            <div
-                              onClick={() => setUpcomingTasksModalItem({ member: p, tasks: item.upcomingTasks })}
-                              className="p-1.5 rounded-md bg-muted/30 hover:bg-accent/40 border border-border/40 cursor-pointer transition-colors flex items-center justify-between text-xs"
-                            >
-                              <span className="font-medium text-foreground">
-                                {item.upcomingTasks.length} queued
-                              </span>
-                              <span className="font-mono text-[10px] text-muted-foreground ml-1 shrink-0">
-                                {Math.round(item.upcomingTasks.reduce((s, t) => s + Number(t.planned_hours || 0), 0) * 10) / 10}h
-                              </span>
-                            </div>
-                          ) : (
-                            <span className="text-muted-foreground/50 italic text-[11px]">Queue clear</span>
-                          )}
-      </>
-    );
-  };
-
-  const renderCapacityCell = (item: (typeof paginatedMembers)[number]) => {
-    const p = item.profile;
-    void p;
-    return (
-      <>
-                          <div className="space-y-1">
-                            <div className="flex items-center justify-between text-[11px]">
-                              <span className="font-mono text-foreground font-semibold">
-                                {Math.round(Number(item.plannedHours || 0) * 10) / 10}h / 8h
-                              </span>
-                              <span
-                                className={cn(
-                                  "font-mono text-[10px] font-semibold",
-                                  item.isOnLeave
-                                    ? "text-amber-400 font-semibold"
-                                    : (availabilityFilter === "low_queue" || statusFilter === "low_queue" || item.capacityStatus === "free")
-                                    ? "text-emerald-400 font-semibold"
-                                    : item.capacityStatus === "overloaded"
-                                    ? "text-rose-400/90"
-                                    : item.capacityStatus === "partially"
-                                    ? "text-amber-400/90"
-                                    : "text-blue-400/90"
-                                )}
-                              >
-                                {item.isOnLeave ? "LEAVE" : `${item.capacityPct}%`}
-                              </span>
-                            </div>
-                            <div className="w-full bg-muted/60 rounded-full h-1 overflow-hidden">
-                              <div
-                                className={cn(
-                                  "h-full rounded-full transition-all duration-300",
-                                  item.isOnLeave
-                                    ? "bg-amber-500"
-                                    : (availabilityFilter === "low_queue" || statusFilter === "low_queue" || item.capacityStatus === "free")
-                                    ? "bg-emerald-500"
-                                    : item.capacityStatus === "overloaded"
-                                    ? "bg-rose-500/80"
-                                    : item.capacityStatus === "partially"
-                                    ? "bg-amber-500/80"
-                                    : "bg-blue-500/80"
-                                )}
-                                style={{ width: item.isOnLeave ? "100%" : `${Math.min(100, item.capacityPct)}%` }}
-                              />
-                            </div>
-                            {(availabilityFilter === "low_queue" || statusFilter === "low_queue") && (
-                              <div className="text-[10px] font-semibold text-emerald-400 flex items-center gap-1 pt-0.5">
-                                <Gauge className="h-2.5 w-2.5 text-emerald-400 shrink-0" /> Low Backlog ({item.queuedHours}h)
-                              </div>
-                            )}
-                          </div>
-      </>
-    );
-  };
-
-  const renderDoneCell = (item: (typeof paginatedMembers)[number]) => {
-    const p = item.profile;
-    void p;
-    return (
-      <>
-                          <div
-                            onClick={() => {
-                              setCompletedTodayModalItem({
-                                member: p,
-                                tasks: item.completedTodayTasks,
-                                totalHours: Math.round(Number(item.completedTodayHours || 0) * 10) / 10,
-                              });
-                            }}
-                            className="group/donecell min-w-0 p-2 rounded-xl bg-card hover:bg-accent/40 border border-border/70 hover:border-emerald-500/40 cursor-pointer transition-all flex items-center justify-between gap-3 shadow-none"
-                            title="Click to view completed tasks & full history"
-                          >
-                            <div className="min-w-0 space-y-0.5">
-                              <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />
-                                <span className="font-mono text-[12px]">
-                                  {Math.round(Number(item.completedTodayHours || 0) * 10) / 10} hrs
-                                </span>
-                              </div>
-                              <div className="text-[10px] text-muted-foreground group-hover/donecell:text-foreground transition-colors font-medium">
-                                {item.completedTodayTasks.length === 1
-                                  ? "1 task completed"
-                                  : `${item.completedTodayTasks.length} tasks completed`}
-                              </div>
-                            </div>
-
-                            <div className="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/60 hover:bg-muted text-[11px] font-medium text-foreground border border-border/80 group-hover/donecell:border-emerald-500/30 transition-colors select-none">
-                              <HistoryIcon className="h-3.5 w-3.5 text-blue-400 shrink-0" />
-                              <span>{item.historyList.length > 0 ? `${item.historyList.length}d History` : "History"}</span>
-                            </div>
-                          </div>
-      </>
-    );
-  };
-
-  const renderProjectsCell = (item: (typeof paginatedMembers)[number]) => {
+  const renderProjectsCell = (item: (typeof memberData)[number]) => {
     const p = item.profile;
     void p;
     return (
@@ -1303,6 +1151,7 @@ function TeamCapacityPage() {
       </>
     );
   };
+
 
   return (
     <div className="min-h-full bg-background text-foreground p-3.5 pb-24 sm:p-5 md:pb-5 space-y-4 font-sans overflow-x-hidden">
@@ -1339,7 +1188,7 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            "bg-card px-3 py-2 cursor-pointer transition-colors hover:bg-secondary",
             statusFilter === "all" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to reset filters and view all tasks"
@@ -1347,7 +1196,7 @@ function TeamCapacityPage() {
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span>Total Tasks</span>
           </div>
-          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.totalTasksCount}</div>
+          <div className="text-lg font-medium text-foreground tabular-nums tracking-tight">{kpis.totalTasksCount}</div>
         </div>
 
         {/* Card 2: Completed Today */}
@@ -1357,7 +1206,7 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            "bg-card px-3 py-2 cursor-pointer transition-colors hover:bg-secondary",
             statusFilter === "completed" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to filter members who completed tasks today"
@@ -1365,7 +1214,7 @@ function TeamCapacityPage() {
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span>Completed Today</span>
           </div>
-          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.completedTodayCount}</div>
+          <div className="text-lg font-medium text-foreground tabular-nums tracking-tight">{kpis.completedTodayCount}</div>
         </div>
 
         {/* Card 3: In Progress */}
@@ -1375,7 +1224,7 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            "bg-card px-3 py-2 cursor-pointer transition-colors hover:bg-secondary",
             statusFilter === "in_progress" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to filter members with tasks in progress"
@@ -1383,7 +1232,7 @@ function TeamCapacityPage() {
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span>In Progress</span>
           </div>
-          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.inProgressCount}</div>
+          <div className="text-lg font-medium text-foreground tabular-nums tracking-tight">{kpis.inProgressCount}</div>
         </div>
 
         {/* Card: In Review (tasks waiting on their reviewers) */}
@@ -1393,7 +1242,7 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            "bg-card px-3 py-2 cursor-pointer transition-colors hover:bg-secondary",
             statusFilter === "in_review" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to see every task waiting for review, with reviewer status and approve / request-changes actions"
@@ -1401,10 +1250,8 @@ function TeamCapacityPage() {
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span>In Review</span>
           </div>
-          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.inReviewCount}</div>
-          <div className={cn("text-[11px]", kpis.inReviewAgingCount > 0 ? "text-amber-400 font-medium" : "text-muted-foreground")}>
-            {kpis.inReviewAgingCount > 0 ? `${kpis.inReviewAgingCount} waiting over 24h` : "None waiting over 24h"}
-          </div>
+          <div className="text-lg font-medium text-foreground tabular-nums tracking-tight">{kpis.inReviewCount}</div>
+          {kpis.inReviewAgingCount > 0 && <div className="text-[11px] font-medium text-amber-400">{kpis.inReviewAgingCount} waiting over 24h</div>}
         </div>
 
         {/* Card 4: To Do */}
@@ -1414,7 +1261,7 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            "bg-card px-3 py-2 cursor-pointer transition-colors hover:bg-secondary",
             statusFilter === "to_do" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to filter members with queued To Do tasks"
@@ -1422,7 +1269,7 @@ function TeamCapacityPage() {
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span>To Do</span>
           </div>
-          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.toDoCount}</div>
+          <div className="text-lg font-medium text-foreground tabular-nums tracking-tight">{kpis.toDoCount}</div>
         </div>
 
         {/* Card 5: Overdue */}
@@ -1432,7 +1279,7 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            "bg-card px-3 py-2 cursor-pointer transition-colors hover:bg-secondary",
             statusFilter === "overdue" ? "bg-accent hover:bg-accent" : ""
           )}
           title="Click to filter members with overdue tasks"
@@ -1440,7 +1287,7 @@ function TeamCapacityPage() {
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span>Overdue</span>
           </div>
-          <div className={cn("text-[22px] font-medium tabular-nums tracking-tight", kpis.overdueCount > 0 ? "text-rose-400" : "text-foreground")}>{kpis.overdueCount}</div>
+          <div className={cn("text-lg font-medium tabular-nums tracking-tight", kpis.overdueCount > 0 ? "text-rose-400" : "text-foreground")}>{kpis.overdueCount}</div>
         </div>
 
         {/* Card 6: Low Backlog (<16h) */}
@@ -1450,7 +1297,7 @@ function TeamCapacityPage() {
             setCurrentPage(1);
           }}
           className={cn(
-            "bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary",
+            "bg-card px-3 py-2 cursor-pointer transition-colors hover:bg-secondary",
             availabilityFilter === "low_queue" ? "bg-raised" : ""
           )}
           title="Click to filter members with less than 16 hours of queued work (<2 days)"
@@ -1458,7 +1305,7 @@ function TeamCapacityPage() {
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span>Low Queue</span>
           </div>
-          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.lowQueueCount}</div>
+          <div className="text-lg font-medium text-foreground tabular-nums tracking-tight">{kpis.lowQueueCount}</div>
         </div>
 
         {/* Card 7: Total Members */}
@@ -1471,52 +1318,132 @@ function TeamCapacityPage() {
             setAvailabilityFilter("all");
             setCurrentPage(1);
           }}
-          className="bg-card px-4 py-3 space-y-0.5 cursor-pointer transition-colors hover:bg-secondary"
+          className="bg-card px-3 py-2 cursor-pointer transition-colors hover:bg-secondary"
           title="Click to view all active members"
         >
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span>Total Members</span>
           </div>
-          <div className="text-[22px] font-medium text-foreground tabular-nums tracking-tight">{kpis.totalMembersCount}</div>
+          <div className="text-lg font-medium text-foreground tabular-nums tracking-tight">{kpis.totalMembersCount}</div>
         </div>
       </div>
 
-      {/* Filter Toolbar */}
+      {/* Filter Toolbar: one row */}
       <div className="flex flex-wrap items-center gap-2">
-        {/* Row 1: Search + View Controls */}
-        <div className="contents">
-          {/* Search Input */}
-          <div className="relative w-full sm:w-56">
-            <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              placeholder="Filter members..."
-              value={search}
-              onChange={(e) => {
-                setSearch(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="h-8 pl-8 text-xs bg-input/40 border-border text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-primary rounded-md"
-            />
-          </div>
+        <div className="relative w-full sm:w-56">
+          <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+          <Input
+            placeholder="Filter members..."
+            value={search}
+            onChange={(e) => {
+              setSearch(e.target.value);
+              setCurrentPage(1);
+            }}
+            className="h-8 pl-8 text-xs bg-input/40 border-border text-foreground placeholder:text-muted-foreground/60 focus-visible:ring-1 focus-visible:ring-primary rounded-md"
+          />
+        </div>
+          <Select
+            value={projectFilter}
+            onValueChange={(val) => {
+              setProjectFilter(val);
+              setCurrentPage(1);
+            }}
+          >
+            <SelectTrigger className="h-8 w-36 text-xs bg-input/40 border-border text-foreground rounded-md shrink-0">
+              <SelectValue placeholder="All Projects" />
+            </SelectTrigger>
+            <SelectContent className="bg-popover border-border text-xs text-popover-foreground z-[9999] max-h-60 overflow-y-auto">
+              <SelectItem value="all">All Projects</SelectItem>
+              {allProjectsList.map((projName) => (
+                <SelectItem key={projName} value={projName}>
+                  {projName}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={availabilityFilter}
+            onValueChange={(val) => {
+              setAvailabilityFilter(val);
+              setCurrentPage(1);
+            }}
+          >
+            <SelectTrigger className="h-8 w-36 text-xs bg-input/40 border-border text-foreground rounded-md shrink-0">
+              <SelectValue placeholder="All Availability" />
+            </SelectTrigger>
+            <SelectContent className="bg-popover border-border text-xs text-popover-foreground z-[9999]">
+              <SelectItem value="all">All Availability</SelectItem>
+              <SelectItem value="free">Free Today</SelectItem>
+              <SelectItem value="available">Available</SelectItem>
+              <SelectItem value="partially">Partially Available</SelectItem>
+              <SelectItem value="overloaded">Overloaded</SelectItem>
+              <SelectItem value="low_queue">⚡ Low Backlog (&lt; 16h)</SelectItem>
+            </SelectContent>
+          </Select>
 
-          {/* Right: Info Popover, Active Work Switch, and View Mode Toggle */}
-          <div className="order-last flex w-full flex-wrap items-center gap-2 sm:w-auto xl:ml-auto">
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-8 w-8 p-0 border-border bg-card text-muted-foreground hover:text-foreground shrink-0"
-                  title="Capacity Logic Info"
-                >
-                  <Info className="h-3.5 w-3.5" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent
-                align="end"
-                className="w-80 p-3.5 bg-popover border-border text-popover-foreground shadow-2xl text-xs space-y-2.5 z-[9999]"
-              >
-                <div className="font-semibold text-foreground border-b border-border pb-1.5 flex items-center justify-between">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className="h-8 gap-1.5 px-2.5 text-xs border-border bg-card text-muted-foreground hover:text-foreground">
+              <Filter className="h-3.5 w-3.5" /> More
+              {(teamFilter !== "all" || statusFilter !== "all") && <span className="h-1.5 w-1.5 rounded-full bg-foreground" />}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-72 space-y-2.5 border-border bg-popover p-3 text-xs text-popover-foreground z-[999]">
+          <Select
+            value={teamFilter}
+            onValueChange={(val) => {
+              setTeamFilter(val);
+              setCurrentPage(1);
+            }}
+          >
+            <SelectTrigger className="h-8 w-full text-xs bg-input/40 border-border text-foreground rounded-md shrink-0">
+              <SelectValue placeholder="All Teams" />
+            </SelectTrigger>
+            <SelectContent className="bg-popover border-border text-xs text-popover-foreground z-[9999]">
+              <SelectItem value="all">All Teams</SelectItem>
+              {teams.map((tm) => (
+                <SelectItem key={tm.id} value={tm.name}>
+                  {tm.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select
+            value={statusFilter}
+            onValueChange={(val) => {
+              setStatusFilter(val);
+              setCurrentPage(1);
+            }}
+          >
+            <SelectTrigger className="h-8 w-full text-xs bg-input/40 border-border text-foreground rounded-md shrink-0">
+              <SelectValue placeholder="All Status" />
+            </SelectTrigger>
+            <SelectContent className="bg-popover border-border text-xs text-popover-foreground z-[9999]">
+              <SelectItem value="all">All Status</SelectItem>
+              <SelectItem value="completed">Completed Today</SelectItem>
+              <SelectItem value="in_progress">In Progress</SelectItem>
+              <SelectItem value="in_review">In Review</SelectItem>
+              <SelectItem value="to_do">To Do</SelectItem>
+              <SelectItem value="overdue">Overdue</SelectItem>
+              <SelectItem value="low_queue">⚡ Low Backlog (&lt;16h)</SelectItem>
+            </SelectContent>
+          </Select>
+            <div className="flex items-center gap-2">
+              <Switch
+                id="active-work-switch"
+                checked={showActiveOnly}
+                onCheckedChange={(checked) => {
+                  setShowActiveOnly(checked);
+                  setCurrentPage(1);
+                }}
+                className="scale-90"
+              />
+              <label htmlFor="active-work-switch" className="cursor-pointer select-none text-xs text-foreground">
+                Show Active Work Only
+              </label>
+            </div>
+            <div className="space-y-2.5 border-t border-border pt-2.5">
+              <div className="font-semibold text-foreground border-b border-border pb-1.5 flex items-center justify-between">
                   <span>Availability Rules & Capacity</span>
                   <Badge variant="outline" className="text-[9px] border-border text-muted-foreground font-mono">
                     8h Daily Base
@@ -1545,30 +1472,18 @@ function TeamCapacityPage() {
                     </div>
                   </div>
                 </div>
-              </PopoverContent>
-            </Popover>
-
-            {/* Active Work Only Switch Toggle */}
-            <div className="flex items-center gap-2 h-8 px-2.5 bg-input/20 border border-border/70 rounded-md shrink-0">
-              <Switch
-                id="active-work-switch"
-                checked={showActiveOnly}
-                onCheckedChange={(checked) => {
-                  setShowActiveOnly(checked);
-                  setCurrentPage(1);
-                }}
-                className="scale-90"
-              />
-              <label
-                htmlFor="active-work-switch"
-                className="text-xs font-semibold text-foreground cursor-pointer select-none whitespace-nowrap"
-              >
-                Show Active Work Only
-              </label>
             </div>
+          </PopoverContent>
+        </Popover>
+
+        {(search || teamFilter !== "all" || projectFilter !== "all" || statusFilter !== "all" || availabilityFilter !== "all") && (
+          <Button variant="ghost" size="sm" onClick={resetFilters} className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground" title="Reset all filters">
+            Clear
+          </Button>
+        )}
 
             {/* View Mode Toggle */}
-            <div className="flex items-center gap-1 bg-muted/40 border border-border p-1 rounded-md h-8">
+            <div className="flex items-center gap-1 bg-muted/40 border border-border p-1 rounded-md h-8 md:ml-auto shrink-0">
               <Button
                 size="sm"
                 variant={viewMode === "table" ? "secondary" : "ghost"}
@@ -1606,140 +1521,22 @@ function TeamCapacityPage() {
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
-                <Table className="h-3.5 w-3.5" /> Grid
+                <Rows3 className="h-3.5 w-3.5" /> Grid
               </Button>
             </div>
-          </div>
-        </div>
-
-        {/* Row 2: Select Filter Dropdowns */}
-        <div className="contents">
-          <Select
-            value={teamFilter}
-            onValueChange={(val) => {
-              setTeamFilter(val);
-              setCurrentPage(1);
-            }}
-          >
-            <SelectTrigger className="h-8 w-32 text-xs bg-input/40 border-border text-foreground rounded-md shrink-0">
-              <SelectValue placeholder="All Teams" />
-            </SelectTrigger>
-            <SelectContent className="bg-popover border-border text-xs text-popover-foreground z-[9999]">
-              <SelectItem value="all">All Teams</SelectItem>
-              {teams.map((tm) => (
-                <SelectItem key={tm.id} value={tm.name}>
-                  {tm.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={projectFilter}
-            onValueChange={(val) => {
-              setProjectFilter(val);
-              setCurrentPage(1);
-            }}
-          >
-            <SelectTrigger className="h-8 w-36 text-xs bg-input/40 border-border text-foreground rounded-md shrink-0">
-              <SelectValue placeholder="All Projects" />
-            </SelectTrigger>
-            <SelectContent className="bg-popover border-border text-xs text-popover-foreground z-[9999] max-h-60 overflow-y-auto">
-              <SelectItem value="all">All Projects</SelectItem>
-              {allProjectsList.map((projName) => (
-                <SelectItem key={projName} value={projName}>
-                  {projName}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={statusFilter}
-            onValueChange={(val) => {
-              setStatusFilter(val);
-              setCurrentPage(1);
-            }}
-          >
-            <SelectTrigger className="h-8 w-32 text-xs bg-input/40 border-border text-foreground rounded-md shrink-0">
-              <SelectValue placeholder="All Status" />
-            </SelectTrigger>
-            <SelectContent className="bg-popover border-border text-xs text-popover-foreground z-[9999]">
-              <SelectItem value="all">All Status</SelectItem>
-              <SelectItem value="completed">Completed Today</SelectItem>
-              <SelectItem value="in_progress">In Progress</SelectItem>
-              <SelectItem value="in_review">In Review</SelectItem>
-              <SelectItem value="to_do">To Do</SelectItem>
-              <SelectItem value="overdue">Overdue</SelectItem>
-              <SelectItem value="low_queue">⚡ Low Backlog (&lt;16h)</SelectItem>
-            </SelectContent>
-          </Select>
-
-          <Select
-            value={availabilityFilter}
-            onValueChange={(val) => {
-              setAvailabilityFilter(val);
-              setCurrentPage(1);
-            }}
-          >
-            <SelectTrigger className="h-8 w-36 text-xs bg-input/40 border-border text-foreground rounded-md shrink-0">
-              <SelectValue placeholder="All Availability" />
-            </SelectTrigger>
-            <SelectContent className="bg-popover border-border text-xs text-popover-foreground z-[9999]">
-              <SelectItem value="all">All Availability</SelectItem>
-              <SelectItem value="free">Free Today</SelectItem>
-              <SelectItem value="available">Available</SelectItem>
-              <SelectItem value="partially">Partially Available</SelectItem>
-              <SelectItem value="overloaded">Overloaded</SelectItem>
-              <SelectItem value="low_queue">⚡ Low Backlog (&lt; 16h)</SelectItem>
-            </SelectContent>
-          </Select>
-
-          {(search || teamFilter !== "all" || projectFilter !== "all" || statusFilter !== "all" || availabilityFilter !== "all") && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={resetFilters}
-              className="h-8 px-2.5 text-xs border-border bg-card text-muted-foreground hover:text-foreground shrink-0"
-              title="Reset all filters"
-            >
-              <Filter className="h-3.5 w-3.5 mr-1" /> Clear
-            </Button>
-          )}
-        </div>
       </div>
 
       {/* Active Filter Notice Banner for ALL Filters */}
       {isFilterActive && (
-        <div
-          className={cn(
-            "flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs text-foreground shadow-none border transition-all",
-            statusFilter === "completed" && "bg-emerald-500/10 border-emerald-500/30 text-emerald-400",
-            statusFilter === "in_progress" && "bg-blue-500/10 border-blue-500/30 text-blue-400",
-            statusFilter === "in_review" && "bg-review/10 border-review/30 text-review",
-            statusFilter === "to_do" && "bg-amber-500/10 border-amber-500/30 text-amber-400",
-            statusFilter === "overdue" && "bg-rose-500/10 border-rose-500/30 text-rose-400",
-            availabilityFilter === "low_queue" && "bg-emerald-500/10 border-emerald-500/30 text-emerald-300",
-            statusFilter === "all" && availabilityFilter !== "low_queue" && "bg-primary/10 border-primary/25 text-primary"
-          )}
-        >
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border px-3 py-1.5 text-xs text-muted-foreground">
           <div className="flex items-center gap-2 font-medium min-w-0">
-            <Sparkles className="h-4 w-4 shrink-0 animate-pulse" />
-            <span className="font-semibold">Active Filter:</span>
+            <span>Active filter:</span>
             <span className="text-foreground/90 truncate">{filterSummaryText}</span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
             <span className="font-mono text-[11px] font-semibold opacity-90">
               {filteredMembers.length} member{filteredMembers.length === 1 ? "" : "s"} shown
             </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={resetFilters}
-              className="h-6 px-2 text-[11px] font-semibold gap-1 shrink-0 hover:bg-foreground/10"
-            >
-              <Filter className="h-3 w-3" /> Clear Filter
-            </Button>
           </div>
         </div>
       )}
@@ -1764,144 +1561,13 @@ function TeamCapacityPage() {
         />
       )}
 
-      {/* MAIN TABLE VIEW */}
-      {(viewMode === "table" || viewMode === "grid") && statusFilter !== "in_review" && (
-        <div className="bg-card border border-border/70 rounded-xl overflow-x-auto shadow-none">
-          {viewMode === "grid" ? (
-            <CapacityGrid rows={paginatedMembers} columns={gridColumns} />
-          ) : (
-          <table className="w-full min-w-[900px] text-left text-xs border-collapse table-fixed">
-            <thead>
-              <tr className="border-b border-border/80 bg-muted/30 text-muted-foreground text-[10px] font-semibold normal-case h-10">
-                <th className="py-3 px-3 align-middle w-[24%]">Member</th>
-                <th className="py-3 px-3 align-middle w-[26%]">Current Work</th>
-                <th className="py-3 px-3 align-middle w-[12%]">Upcoming Work</th>
-                {SHOW_CAPACITY_BAR && <th className="py-3 px-3 align-middle w-[13%]">Capacity</th>}
-                <th className="py-3 px-3 align-middle w-[15%]">Done & History</th>
-                <th className="py-3 px-3 align-middle w-[10%]">Projects</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border/40 font-medium">
-              {paginatedMembers.length > 0 ? (
-                paginatedMembers.map((item) => {
-                  const p = item.profile;
-                  const isExpanded = !!expandedHistoryMemberIds[p.id];
-
-                  return (
-                    <Fragment key={p.id}>
-                      {/* Main Member Table Row */}
-                      <tr
-                        className={cn(
-                          "hover:bg-accent/30 transition-colors text-foreground group",
-                          isExpanded && "bg-muted/20"
-                        )}
-                      >
-                        {/* 1. Member Info */}
-                        <td
-                          className="py-3 px-2.5 align-middle cursor-pointer"
-                          onClick={() => setInspectMemberId(p.id)}
-                        >
-                          {renderMemberCell(item)}
-                        </td>
-
-                        {/* 2. Current Work / Filtered Tasks */}
-                        <td className="py-3 px-3 align-middle">
-                          {renderCurrentCell(item)}
-                        </td>
-
-                        {/* 3. Upcoming Work */}
-                        <td className="py-3 px-3 align-middle">
-                          {renderUpcomingCell(item)}
-                        </td>
-
-                        {/* 4. Capacity (temporarily hidden via SHOW_CAPACITY_BAR) */}
-                        {SHOW_CAPACITY_BAR && <td className={cn("py-3 px-3 align-middle transition-colors", (availabilityFilter === "low_queue" || statusFilter === "low_queue") && "bg-emerald-500/10 border border-emerald-500/30 rounded-lg")}>
-                          {renderCapacityCell(item)}
-                        </td>}
-
-                        {/* 5. Done & History (Combined Single Modal Trigger) */}
-                        <td className="py-3 px-3 align-middle">
-                          {renderDoneCell(item)}
-                        </td>
-
-                        {/* 6. Projects */}
-                        <td className="py-3 px-3 align-middle">
-                          {renderProjectsCell(item)}
-                        </td>
-                      </tr>
-                    </Fragment>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={6} className="py-12 text-center text-muted-foreground text-xs">
-                    No team members found matching current filters.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-          )}
-
-          {/* Pagination Controls inside Table View */}
-          <div className="p-3 border-t border-border flex items-center justify-between gap-2 text-xs">
-            <div className="text-muted-foreground text-[11px]">
-              Showing <span className="font-mono text-foreground">{paginatedMembers.length}</span> of{" "}
-              <span className="font-mono text-foreground">{filteredMembers.length}</span> members
-            </div>
-            <div className="flex items-center gap-1">
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage(1)}
-                className="h-7 w-7 p-0"
-              >
-                <ChevronsLeft className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={currentPage === 1}
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                className="h-7 w-7 p-0"
-              >
-                <ChevronLeft className="h-3.5 w-3.5" />
-              </Button>
-
-              <span className="px-2 text-foreground font-mono text-[11px]">
-                Page {currentPage} of {totalPages}
-              </span>
-
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                className="h-7 w-7 p-0"
-              >
-                <ChevronRight className="h-3.5 w-3.5" />
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={currentPage === totalPages}
-                onClick={() => setCurrentPage(totalPages)}
-                className="h-7 w-7 p-0"
-              >
-                <ChevronsRight className="h-3.5 w-3.5" />
-              </Button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* CARD GRID VIEW MODE (COMPACT ODOO-STYLE PROJECT CARDS) */}
-      {viewMode === "card" && statusFilter !== "in_review" && (
+      {/* PROJECT SECTIONS: table, cards and grid views */}
+      {statusFilter !== "in_review" && (
         <div>
-          {projectGroupedData.length > 0 ? (
+          {projectSections.length > 0 ? (
             <div className="space-y-3">
-              {projectGroupedData.map((group) => {
+              {projectSections.map((group) => {
+                const isIdle = group.projectName === IDLE_SECTION;
                 // Sort members so working members (In Progress) ALWAYS appear at the top!
                 const sortedMembers = [...group.members].sort((a, b) => {
                   const aActive = a.activeTasks.length > 0 ? 1 : 0;
@@ -1942,17 +1608,11 @@ function TeamCapacityPage() {
                           </div>
                           <div className="flex items-center gap-2 text-xs text-muted-foreground">
                             <span className="truncate">{group.clientName || "Internal Client"}</span>
-                            <span className="tabular-nums whitespace-nowrap">{group.members.length} members · {group.totalProjectTasks} tasks · {group.totalPlannedHours}h planned</span>
-                            {group.activeTasksCount > 0 ? (
-                              <Badge variant="outline" className="bg-blue-500/10 text-blue-400 border-blue-500/20 text-[10px] px-2 py-0.5 font-medium font-mono rounded-full flex items-center gap-1.5 shrink-0">
-                                <span className="h-1.5 w-1.5 rounded-full bg-blue-400 animate-pulse" />
-                                <span>{group.activeTasksCount} Active Now</span>
-                              </Badge>
-                            ) : (
-                              <Badge variant="outline" className="bg-muted/40 text-muted-foreground/70 border-border/40 text-[10px] px-2 py-0.5 font-mono rounded-full shrink-0">
-                                Idle
-                              </Badge>
-                            )}
+                            <span className="tabular-nums whitespace-nowrap">
+                              {group.members.length} {group.members.length === 1 ? "member" : "members"}
+                              {!isIdle && ` · ${group.totalProjectTasks} tasks · ${group.totalPlannedHours}h planned`}
+                            </span>
+                            {group.activeTasksCount > 0 && <span className="whitespace-nowrap tabular-nums">{group.activeTasksCount} active</span>}
                           </div>
                         </div>
 
@@ -1966,14 +1626,14 @@ function TeamCapacityPage() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          onClick={() => handleAssignTask(null, group.projectName)}
+                          onClick={() => handleAssignTask(null, isIdle ? undefined : group.projectName)}
                           className="hidden sm:inline-flex h-7 gap-1 px-2 text-xs font-medium text-muted-foreground hover:text-foreground"
                         >
                           <Plus className="h-3.5 w-3.5" /> Assign Task
                         </Button>
 
                         {/* Quick Menu Popover */}
-                        <Popover>
+                        {!isIdle && <Popover>
                           <PopoverTrigger asChild>
                             <Button variant="ghost" size="sm" className="h-7 w-7 p-0 text-muted-foreground hover:text-foreground shrink-0">
                               <MoreVertical className="h-3.5 w-3.5" />
@@ -1995,13 +1655,17 @@ function TeamCapacityPage() {
                               <Eye className="h-3.5 w-3.5 text-muted-foreground" /> View Full Details
                             </button>
                           </PopoverContent>
-                        </Popover>
+                        </Popover>}
                       </div>
 
                       {/* Active Members & Work Status List inside Card */}
                       <div className={cn(collapsed && "hidden")}>
-                        {sortedMembers.length > 0 ? (
-                          <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 xl:grid-cols-4">
+                        {viewMode !== "card" ? (
+                          <div className="overflow-x-auto">
+                            <CapacityGrid rows={sortedMembers} columns={projectColumns(group.projectName)} getRowKey={(m) => m.profile.id} />
+                          </div>
+                        ) : sortedMembers.length > 0 ? (
+                          <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
                             {sortedMembers.map((m) => {
                               const p = m.profile;
                               const liveTask = m.activeTasks[0]; // ONLY In Progress task!
@@ -2018,44 +1682,27 @@ function TeamCapacityPage() {
                                 <div
                                   key={p.id}
                                   className={cn(
-                                    "flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-3 text-xs transition-colors hover:bg-raised",
+                                    "flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs transition-colors hover:bg-raised",
                                     isOnLeave && "opacity-70"
                                   )}
                                 >
                                   {/* Header: avatar, name, availability */}
-                                  <div className="space-y-2">
-                                    <div className="flex min-w-0 items-center gap-2">
-                                      <Avatar className="h-6 w-6 shrink-0">
+                                  <div className="flex min-w-0 items-center gap-2">
+                                    <button type="button" onClick={() => setInspectMemberId(p.id)} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left">
+                                      <Avatar className="h-5 w-5 shrink-0">
                                         {p.avatar_url ? (
                                           <AvatarImage src={p.avatar_url} alt={p.display_name} />
                                         ) : (
-                                          <AvatarFallback className="bg-accent text-muted-foreground text-[10px] font-semibold">
+                                          <AvatarFallback className="bg-accent text-muted-foreground text-[9px] font-semibold">
                                             {p.display_name.slice(0, 2).toUpperCase()}
                                           </AvatarFallback>
                                         )}
                                       </Avatar>
                                       <span className="truncate text-[13px] font-medium text-foreground" title={p.display_name}>{p.display_name}</span>
-                                    </div>
-                                    <div className="flex flex-wrap items-center gap-1.5">
-                                      <span className="inline-flex items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-muted-foreground">
-                                        <span
-                                          className={cn(
-                                            "h-1.5 w-1.5 rounded-full",
-                                            isOnLeave
-                                              ? "bg-status-hold"
-                                              : memberInfo?.capacityStatus === "overloaded"
-                                                ? "bg-rose-400"
-                                                : memberInfo?.capacityStatus === "free"
-                                                  ? "border border-muted-foreground"
-                                                  : "bg-muted-foreground",
-                                          )}
-                                        />
-                                        {isOnLeave
-                                          ? "On Leave"
-                                          : { free: "Free Today", available: "Available", partially: "Partially Available", overloaded: "Overloaded", leave: "On Leave" }[memberInfo?.capacityStatus ?? "available"]}
-                                      </span>
-                                      {isWfh && !isOnLeave && <span className="rounded-full border border-border px-2 py-0.5 text-muted-foreground">WFH</span>}
-                                      <MemberProjectsBadge projectsBreakdown={memberInfo?.projectsBreakdown} />
+                                    </button>
+                                    <div className="flex min-w-0 shrink-0 items-center gap-1">
+                                      {isWfh && !isOnLeave && <span className="text-[10px] text-muted-foreground">WFH</span>}
+                                      {availabilityPill(memberInfo?.capacityStatus, !!isOnLeave)}
                                     </div>
                                   </div>
 
@@ -2162,7 +1809,7 @@ function TeamCapacityPage() {
                                         <span>Ready for new task assignment</span>
                                         <button
                                           type="button"
-                                          onClick={() => handleAssignTask(p.id, group.projectName)}
+                                          onClick={() => handleAssignTask(p.id, isIdle ? undefined : group.projectName)}
                                           className="text-[10px] font-semibold text-emerald-400 hover:underline shrink-0"
                                         >
                                           + Assign
@@ -2170,58 +1817,48 @@ function TeamCapacityPage() {
                                       </div>
                                     </div>
                                   ) : (
-                                    <div className="space-y-2">
+                                    <div className="space-y-1">
                                       {[
-                                        { label: "Current", task: liveTask, empty: isOnLeave ? "On leave" : "No active task" },
+                                        { label: "Now", task: liveTask, empty: isOnLeave ? "On leave" : "No active task" },
                                         { label: "Next", task: queuedTask, empty: "—" },
                                       ].map((slot) => (
-                                        <div key={slot.label} className="min-w-0">
-                                          <div className="flex items-center gap-1.5 text-muted-foreground">
-                                            {slot.label}
-                                            {slot.label === "Current" && slot.task && (
-                                              <span>· {slot.task.started_at ? "Timer on" : "Timer paused"}</span>
-                                            )}
-                                          </div>
+                                        <div key={slot.label} className="flex min-w-0 items-center gap-2">
+                                          <span className="w-8 shrink-0 text-[11px] text-muted-foreground">{slot.label}</span>
                                           {slot.task ? (
+                                            <>
+                                              {slot.label === "Now" && (
+                                                <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", slot.task.started_at ? "bg-emerald-400" : "border border-muted-foreground")} title={slot.task.started_at ? "Timer on" : "Timer paused"} />
+                                              )}
+                                              <button
+                                                type="button"
+                                                onClick={() => setActiveTaskModalItem({ task: slot.task!, member: p })}
+                                                title={slot.task.task_name}
+                                                className="min-w-0 flex-1 cursor-pointer truncate text-left text-xs text-foreground hover:underline"
+                                              >
+                                                {slot.task.task_name}
+                                              </button>
+                                            </>
+                                          ) : (
+                                            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{slot.empty}</span>
+                                          )}
+                                          {slot.label === "Now" && !slot.task && !isOnLeave && (
                                             <button
                                               type="button"
-                                              onClick={() => setActiveTaskModalItem({ task: slot.task!, member: p })}
-                                              title={slot.task.task_name}
-                                              className="line-clamp-2 cursor-pointer break-words text-left text-[13px] text-foreground hover:underline"
+                                              onClick={() => handleAssignTask(p.id, isIdle ? undefined : group.projectName)}
+                                              className="shrink-0 cursor-pointer text-[11px] text-muted-foreground hover:text-foreground"
                                             >
-                                              {slot.task.task_name}
+                                              + Assign
                                             </button>
-                                          ) : (
-                                            <div className="text-[13px] text-muted-foreground">{slot.empty}</div>
                                           )}
                                         </div>
                                       ))}
                                       {liveTask?.started_at && <TaskHoursBadges task={liveTask} variant="badges" className="max-w-full shrink-0 text-[11px]" />}
-                                      {!liveTask && !isOnLeave && (
-                                        <button
-                                          type="button"
-                                          onClick={() => handleAssignTask(p.id, group.projectName)}
-                                          className="cursor-pointer text-muted-foreground hover:text-foreground"
-                                        >
-                                          + Assign
-                                        </button>
-                                      )}
                                     </div>
                                   )}
 
-                                  {/* Daily load against the 8h base */}
+                                  {/* Daily load against the 8h base, with today's completed work */}
                                   <div className="mt-auto flex items-center gap-2">
-                                    <div className="h-1 flex-1 overflow-hidden rounded-full bg-border">
-                                      <div
-                                        className={cn("h-full rounded-full", memberInfo?.capacityStatus === "overloaded" ? "bg-rose-400" : "bg-muted-foreground")}
-                                        style={{ width: `${Math.min(100, memberInfo?.capacityPct ?? 0)}%` }}
-                                      />
-                                    </div>
-                                    <span className="tabular-nums text-muted-foreground">{Math.round(Number(memberInfo?.plannedHours || 0) * 10) / 10}/8h</span>
-                                  </div>
-
-                                  {/* Footer: Completed Today & History Trigger */}
-                                  <div className="flex items-center justify-between gap-2 border-t border-border pt-2 text-[11px]">
+                                    <div className="min-w-0 flex-1">{loadBar(p.id)}</div>
                                     <button
                                       type="button"
                                       onClick={(e) => {
@@ -2232,14 +1869,11 @@ function TeamCapacityPage() {
                                           totalHours: memberInfo?.completedTodayHours || 0,
                                         });
                                       }}
-                                      className="flex items-center gap-1 text-muted-foreground hover:text-foreground font-mono transition-colors text-[11px]"
+                                      className="flex shrink-0 cursor-pointer items-center gap-1 text-[11px] tabular-nums text-muted-foreground hover:text-foreground"
                                       title="Click to view Completed Today & History breakdown"
                                     >
-                                      <CheckCircle2 className="h-3 w-3 text-emerald-400/80 shrink-0" />
-                                      <span>{Math.round(Number(memberInfo?.completedTodayHours || 0) * 10) / 10}h done today</span>
-                                      {memberInfo?.historyList && memberInfo.historyList.length > 0 && (
-                                        <span className="text-muted-foreground/50">({memberInfo.historyList.length}d history)</span>
-                                      )}
+                                      <CheckCircle2 className="h-3 w-3 shrink-0" />
+                                      {Math.round(Number(memberInfo?.completedTodayHours || 0) * 10) / 10}h done
                                     </button>
                                   </div>
                                 </div>

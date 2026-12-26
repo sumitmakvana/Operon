@@ -129,8 +129,8 @@ export function KanbanBoard({
 
   return (
     <div className="space-y-3">
-      {/* Dynamic Grid Columns Container (Fits on screen without horizontal scroll) */}
-      <div className="grid w-full select-none grid-cols-1 items-start gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+      {/* One row of columns; scrolls sideways when the screen is too narrow */}
+      <div className="flex w-full select-none flex-col gap-2 pb-1 sm:flex-row sm:items-start sm:overflow-x-auto">
         {columns.map((col) => {
           const colTasks = tasks.filter((t) => {
             if (col.key === "To Do") return t.status === "To Do" || !t.status;
@@ -166,13 +166,13 @@ export function KanbanBoard({
                 }
               }}
               className={cn(
-                "flex w-full min-w-0 flex-col gap-2 rounded-lg bg-card/60 p-1.5 transition-colors",
+                "flex w-full min-w-0 flex-col gap-2 rounded-lg bg-card/60 p-1.5 transition-colors sm:min-w-[11rem] sm:flex-1",
                 dropTargetStatus === col.key && "bg-raised ring-1 ring-ring",
               )}
             >
               <div className="flex h-8 items-center gap-2 px-1.5">
                 <StatusGlyph status={col.key} className="h-3.5 w-3.5" />
-                <span className="truncate text-[13px] font-medium text-foreground">{col.label}</span>
+                <span className="min-w-0 text-[13px] font-medium leading-tight text-foreground">{col.label}</span>
                 <span className="text-xs tabular-nums text-muted-foreground">{colTasks.length}</span>
                 {col.key !== "In Review" && (
                   <button
@@ -187,7 +187,7 @@ export function KanbanBoard({
               </div>
 
               {/* Column Cards List */}
-              <div className="max-h-[calc(100vh-240px)] space-y-2 sm:min-h-24 overflow-y-auto">
+              <div className="space-y-2 sm:min-h-24">
                 {colTasks.map((t) => (
                   <div
                     key={t.id}

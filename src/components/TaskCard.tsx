@@ -293,7 +293,7 @@ export function TaskCard({
         <div
           className={cn(
             "flex items-center gap-1 rounded-lg z-20 transition-opacity duration-150",
-            row ? "sm:absolute sm:right-full sm:mr-2 sm:top-1/2 sm:-translate-y-1/2 sm:bg-popover sm:border sm:border-border sm:p-0.5" : "absolute right-12 top-2.5 p-0.5 bg-popover border border-border",
+            row ? "sm:absolute sm:right-full sm:mr-2 sm:top-1/2 sm:-translate-y-1/2 sm:bg-popover sm:border sm:border-border sm:p-0.5" : "relative ml-auto shrink-0 md:absolute md:right-2 md:-top-3.5 md:p-0.5 md:bg-popover md:border md:border-border",
             completeModalOpen ? "opacity-100 pointer-events-auto" : "opacity-100 pointer-events-auto md:opacity-0 md:pointer-events-none md:group-hover:opacity-100 md:group-hover:pointer-events-auto md:focus-within:opacity-100 md:focus-within:pointer-events-auto"
           )}
         >
@@ -383,6 +383,18 @@ export function TaskCard({
               </TooltipContent>
             </Tooltip>
           </TooltipProvider>
+
+          {task.status === "In Progress" && (task.assigned_to === userId || canManage) && (
+            <ReviewActions
+              iconOnly
+              task={task}
+              userId={userId}
+              isManager={canManage}
+              onChanged={onChanged}
+              profiles={profiles}
+              className="h-6 w-6 rounded p-0 text-muted-foreground hover:text-foreground"
+            />
+            )}
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -491,50 +503,7 @@ export function TaskCard({
                       onClick={(e) => e.stopPropagation()}
                       className="relative shrink-0 group/avatar cursor-pointer flex items-center gap-1"
                     >
-                      {creator && creator.id !== assignee?.id ? (
-                        <>
-                          <TooltipProvider delayDuration={100}>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Avatar className="h-5 w-5 border border-amber-500/50 bg-amber-500/10 shrink-0">
-                                  {creator.avatar_url ? (
-                                    <AvatarImage src={creator.avatar_url} />
-                                  ) : (
-                                    <AvatarFallback className="text-[9px] font-semibold text-amber-300 bg-amber-950/60">
-                                      {(creator.display_name.trim().split(/\s+/).length >= 2 ? (creator.display_name.trim().split(/\s+/)[0][0] + creator.display_name.trim().split(/\s+/).slice(-1)[0][0]).toUpperCase() : creator.display_name.slice(0, 2).toUpperCase())}
-                                    </AvatarFallback>
-                                  )}
-                                </Avatar>
-                              </TooltipTrigger>
-                              <TooltipContent side="top" className="bg-secondary text-amber-300 border border-amber-500/30 text-[11px] font-medium py-1 px-2 z-50">
-                                Assigned by {creator.display_name}
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-
-                          <ArrowRight className="h-2.5 w-2.5 text-slate-500 shrink-0" />
-
-                          <TooltipProvider delayDuration={100}>
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Avatar className="h-5 w-5 border border-slate-700 bg-slate-800 shrink-0">
-                                  {assignee?.avatar_url ? (
-                                    <AvatarImage src={assignee.avatar_url} />
-                                  ) : (
-                                    <AvatarFallback className="text-[9px] font-semibold text-slate-200 bg-slate-700">
-                                      {assignee ? (assignee.display_name.trim().split(/\s+/).length >= 2 ? (assignee.display_name.trim().split(/\s+/)[0][0] + assignee.display_name.trim().split(/\s+/).slice(-1)[0][0]).toUpperCase() : assignee.display_name.slice(0, 2).toUpperCase()) : "U"}
-                                    </AvatarFallback>
-                                  )}
-                                </Avatar>
-                              </TooltipTrigger>
-                              <TooltipContent side="top" className="bg-secondary text-slate-100 border border-slate-700 text-[11px] font-medium py-1 px-2 z-50">
-                                Assignee: {assignee?.display_name || "Unassigned"}{assignee?.is_active === false ? " (Deactivated)" : ""}
-                              </TooltipContent>
-                            </Tooltip>
-                          </TooltipProvider>
-                        </>
-                      ) : (
-                        <Avatar className="h-5 w-5 border border-slate-700 bg-slate-800 shrink-0">
+                                              <Avatar className="h-5 w-5 border border-slate-700 bg-slate-800 shrink-0">
                           {assignee?.avatar_url ? (
                             <AvatarImage src={assignee.avatar_url} />
                           ) : (
@@ -543,11 +512,9 @@ export function TaskCard({
                             </AvatarFallback>
                           )}
                         </Avatar>
-                      )}
                       {assignee?.is_active === false && (
                         <span className="shrink-0 rounded border border-rose-500/40 bg-rose-500/10 px-1 text-[9px] font-semibold normal-case tracking-wide text-rose-300">Deactivated</span>
                       )}
-                      <span className="absolute -bottom-0.5 -right-0.5 h-1.5 w-1.5 rounded-full bg-emerald-500 ring-1 ring-border" />
                     </button>
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-64 p-4 bg-card border border-border shadow-2xl rounded-xl space-y-3 z-50 text-slate-100">
@@ -680,11 +647,11 @@ export function TaskCard({
                     <button
                       type="button"
                       onClick={(e) => e.stopPropagation()}
-                      className={cn("cursor-pointer transition-colors hover:bg-accent", row ? "grid h-6 w-6 shrink-0 place-items-center rounded" : "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium border border-border text-muted-foreground")}
+                      className="grid h-6 w-6 shrink-0 cursor-pointer place-items-center rounded transition-colors hover:bg-accent"
                       title={`Priority: ${task.priority}`}
                     >
                       <PriorityBars priority={task.priority} className="h-3.5 w-3.5" />
-                      <span className={row ? "sr-only" : undefined}>{task.priority}</span>
+                      <span className="sr-only">{task.priority}</span>
                     </button>
                   </PopoverTrigger>
                   <PopoverContent align="start" className="w-56 p-2 bg-secondary border border-border shadow-2xl rounded-xl space-y-1 z-50">
@@ -773,19 +740,6 @@ export function TaskCard({
                 className="h-6 px-2 text-[11px]"
               />
             </ReviewPanel>
-          </div>
-        )}
-        {/* In Progress: the "Send for review" action for the assignee / a manager */}
-        {task.status === "In Progress" && (task.assigned_to === userId || canManage) && (
-          <div className="flex flex-col gap-1.5" onClick={(e) => e.stopPropagation()}>
-            <ReviewActions
-              task={task}
-              userId={userId}
-              isManager={canManage}
-              onChanged={onChanged}
-              profiles={profiles}
-              className="h-7 px-2.5 text-xs"
-            />
           </div>
         )}
         {/* Inline Expandable Completion Panel (matching screenshot design) */}
@@ -942,7 +896,7 @@ export function TaskCard({
               <div className="flex shrink-0 justify-end sm:w-[6.5rem]">{datePicker}</div>
             </div>
           </div>
-          {(task.status === "In Review" || task.status === "In Progress" || completeModalOpen) && (
+          {(task.status === "In Review" || completeModalOpen) && (
             <div className="px-3 pb-2 empty:hidden md:px-4 sm:pl-11 space-y-2">{extras}</div>
           )}
         </div>
@@ -960,7 +914,6 @@ export function TaskCard({
             <span className="truncate text-xs tabular-nums text-muted-foreground">{task.task_code}</span>
             <div className="ml-auto shrink-0">{avatarControl}</div>
           </div>
-          {quickActions}
           <button
             type="button"
             onClick={() => setDetailModalOpen(true)}
@@ -978,11 +931,7 @@ export function TaskCard({
             )}
             <CompletionBadges task={task} />
             {carryControl}
-            {!compact && (task.project_name || task.client) && (
-              <span className="ml-auto max-w-full truncate text-xs text-muted-foreground" title={[task.client, task.project_name].filter(Boolean).join(" · ")}>
-                {task.project_name || task.client}
-              </span>
-            )}
+            {quickActions}
           </div>
           {task.started_at && (
             <TaskHoursBadges task={task} className="whitespace-nowrap" onToggleTimer={handleStartOrResumeWithCheck} />
