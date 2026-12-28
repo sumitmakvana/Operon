@@ -82,6 +82,10 @@ BEGIN
 END;
 $$;
 
+-- New functions are executable by PUBLIC by default. This one creates users and can hand out admin.
+REVOKE ALL ON FUNCTION public.ensure_user_profile(uuid, text, text)
+  FROM PUBLIC, anon, authenticated, service_role;
+
 -- Create the DB roles for PostgREST dynamic claim-to-role switching
 DO $$
 BEGIN
@@ -100,9 +104,8 @@ $$;
 GRANT authenticated TO admin, manager, member;
 GRANT admin, manager, member TO authenticator;
 
--- Ensure roles have permissions on all public tables, sequences, and functions
-GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO authenticated, anon, service_role;
-GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO authenticated, anon, service_role;
-GRANT ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA public TO authenticated, anon, service_role;
-
-
+-- service_role is used only by the server and bypasses RLS, so it gets every table and sequence.
+-- Do not add blanket grants for anon or authenticated, or on functions: re-running this file would then
+-- undo the per-table and per-function permissions set in supabase/migrations.
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO service_role;

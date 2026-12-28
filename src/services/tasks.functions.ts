@@ -286,13 +286,18 @@ export const updateTaskFn = createServerFn({ method: "POST" })
         const displayBody = updatedTask.task_code 
           ? `[${updatedTask.task_code}] ${updatedTask.task_name}`
           : updatedTask.task_name;
+        // A failed statement aborts the whole transaction, and COMMIT then silently rolls back the task change
+        // as well. The savepoint limits a failure here to the notification.
+        await client.query("SAVEPOINT notif_update");
         try {
           await client.query(
             `INSERT INTO public.notifications (user_id, type, title, body, task_id)
                VALUES ($1, 'task_assigned', 'New task assigned to you', $2, $3)`,
             [updatedTask.assigned_to, displayBody, updatedTask.id],
           );
+          await client.query("RELEASE SAVEPOINT notif_update");
         } catch (err) {
+          await client.query("ROLLBACK TO SAVEPOINT notif_update");
           console.warn("[tasks] update notification insert failed:", (err as Error).message);
         }
       }
