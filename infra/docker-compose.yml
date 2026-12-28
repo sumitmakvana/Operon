@@ -18,7 +18,7 @@ services:
       - -c
       - cron.database_name=${POSTGRES_DB}
     volumes:
-      - /data/docker_volumes/daily-flow/pgdata:/var/lib/postgresql/data
+      - /data1/docker_volumes/operon/pgdata:/var/lib/postgresql/data
       - ./sql:/sql:ro
       - ./sql/00-auth-stub.sql:/docker-entrypoint-initdb.d/00-auth-stub.sql:ro
     ports:
