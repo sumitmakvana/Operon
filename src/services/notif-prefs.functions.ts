@@ -19,6 +19,21 @@ import {
 } from "@/lib/task-date-utils";
 import type { NotificationPrefs, Task } from "@/lib/types";
 
+/**
+ * One-click buttons act as the task owner, so a test email may contain them only when the owner is
+ * its single recipient. Otherwise anyone signed in could mail themselves a colleague's buttons.
+ */
+async function isOnlyRecipient(userId: string, recipients: string[]): Promise<boolean> {
+  if (recipients.length !== 1) return false;
+  const { data } = await supabaseAdmin
+    .from("profiles")
+    .select("email")
+    .eq("id", userId)
+    .maybeSingle();
+  const email = data?.email?.trim().toLowerCase();
+  return !!email && email === recipients[0].trim().toLowerCase();
+}
+
 const PrefsSchema = z.object({
   user_id: z.string().uuid(),
   digest_enabled: z.boolean(),
@@ -384,7 +399,9 @@ export const dispatchMemberEodTestEmailFn = createServerFn({ method: "POST" })
 
     const userTasks = (myTasks ?? []) as Task[];
 
-    const html = getUncompletedEodTasksHtml(targetUserId, userTasks, origin);
+    const html = getUncompletedEodTasksHtml(targetUserId, userTasks, origin, {
+      actionLinks: await isOnlyRecipient(targetUserId, targetEmailList),
+    });
     const subject =
       userTasks.length > 0
         ? `📊 [EOD Check-in] Uncompleted Tasks Update - Operon`
@@ -443,7 +460,9 @@ export const dispatchMorningNudgeTestEmailFn = createServerFn({ method: "POST" }
 
     const html =
       tasks.length > 0
-        ? getUnstartedTasksNudgeHtml(targetUserId, tasks, origin)
+        ? getUnstartedTasksNudgeHtml(targetUserId, tasks, origin, {
+            actionLinks: await isOnlyRecipient(targetUserId, targetEmailList),
+          })
         : getZeroTasksNudgeHtml(targetUserId, origin);
 
     const subject =
