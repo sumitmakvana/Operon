@@ -1,8 +1,8 @@
 /**
- * Signed, short-lived, single-purpose tokens for notification action buttons (server-only).
+ * Signed, short-lived, single-purpose tokens for push and email action buttons (server-only).
  *
- * A token is minted when a push is sent and is delivered only inside that push's payload, so
- * possessing it proves the push reached the recipient's device. It binds user + task + action and
+ * A token is minted when a push or email is sent and is delivered only inside that message, so
+ * possessing it proves the message reached the recipient. It binds user + task + action and
  * expires; the endpoint that redeems it still re-checks assignment and task status.
  *
  * Key: PUSH_ACTION_SECRET, falling back to CRON_SECRET (domain-separated). Without either, no
@@ -10,7 +10,14 @@
  */
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 
-export type PushAction = "start";
+export type EmailAction = "email-start" | "email-complete" | "email-carry";
+export type PushAction = "start" | EmailAction;
+
+export const EMAIL_ACTION_PATHS: Record<EmailAction, string> = {
+  "email-start": "/api/public/actions/start-task",
+  "email-complete": "/api/public/actions/complete-task",
+  "email-carry": "/api/public/actions/carry-forward-task",
+};
 
 export interface PushActionClaims {
   /** user id the action is for */
@@ -53,7 +60,22 @@ export function signPushAction(userId: string, taskId: string, action: PushActio
   return `${body}.${sig}`;
 }
 
-export function verifyPushAction(token: unknown): PushActionClaims | null {
+/** Link for an email button, or null when signing is not configured (never an unsigned link). */
+export function emailActionUrl(
+  origin: string,
+  userId: string,
+  taskId: string,
+  action: EmailAction,
+): string | null {
+  const token = signPushAction(userId, taskId, action);
+  return token && `${origin}${EMAIL_ACTION_PATHS[action]}?token=${token}`;
+}
+
+/** Accepts only a token minted for `action`: one button's token is useless on another endpoint. */
+export function verifyPushAction(
+  token: unknown,
+  action: PushAction = "start",
+): PushActionClaims | null {
   const k = key();
   if (!k || typeof token !== "string" || token.length > 1024) return null;
   const [body, sig, extra] = token.split(".");
@@ -68,7 +90,7 @@ export function verifyPushAction(token: unknown): PushActionClaims | null {
   if (given.length !== expected.length || !timingSafeEqual(given, expected)) return null;
   try {
     const c = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as PushActionClaims;
-    if (c.a !== "start" || typeof c.u !== "string" || typeof c.t !== "string") return null;
+    if (c.a !== action || typeof c.u !== "string" || typeof c.t !== "string") return null;
     if (typeof c.jti !== "string" || typeof c.exp !== "number") return null;
     if (c.exp < Math.floor(Date.now() / 1000)) return null;
     return c;
@@ -88,6 +110,11 @@ export function markActionRedeemed(claims: PushActionClaims): boolean {
   if (redeemed.has(claims.jti)) return false;
   redeemed.set(claims.jti, claims.exp);
   return true;
+}
+
+/** Whether a jti was already used, without using it. */
+export function isActionRedeemed(claims: PushActionClaims): boolean {
+  return redeemed.has(claims.jti);
 }
 
 /** Allow a retry after a transient failure (e.g. DB error) without burning the token. */
