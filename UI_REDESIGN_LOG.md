@@ -154,3 +154,17 @@ Layout and presentation only. No API calls, permissions, statuses or priorities 
 
 - **Board cards (follow-up):** hover actions sit inside the card beside the date, wider columns, lighter cards,
   full-height columns on Tasks. "Carry to tomorrow" is in the card menu instead of on the card.
+
+## Sync pill and EOD pages (28 December 2026)
+
+Presentation only. No API calls, permissions, calculations or saved data changed.
+
+- **Sync pill (header):** neutral pill from theme tokens; only a small dot is coloured (green synced, grey
+  pending or syncing, amber offline, red failed).
+- **Per-task EOD (`/eod-tasks`, "My EOD" in the menu; there is no separate `/my-eod` route):** neutral
+  Planned / Logged pills, the reporting guide is a tip that starts closed, flat task cards with inline details,
+  neutral Done / In progress / Blocked pills, quick-fill chips beside the hours field.
+- **EOD overview (`/eod`):** single KPI strip, plain search and view switch, flat member rows in the split board
+  and table. Members see the same page without "Save Snapshot" and "Carry Forward All Tasks", as before.
+- **New:** `StatusDot`, the shared coloured dot. An empty search result now says so instead of
+  "All team members have submitted".

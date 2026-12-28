@@ -3,32 +3,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
+import { StatusDot, type DotTone } from "@/components/StatusDot";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import {
-  CheckCircle2,
-  Circle,
-  AlertOctagon,
-  Clock,
-  ArrowRightCircle,
-  Search,
-  Users,
-  Calendar,
-  Sparkles,
-  ChevronRight,
-  RefreshCw,
-  MessageSquare,
-  Columns,
-  Table as TableIcon,
-  CheckCircle,
-  Hourglass,
-  ArrowUpRight,
-} from "lucide-react";
+import { Search, Columns, Table as TableIcon } from "lucide-react";
 import type { Profile, EodCheckin, Task, Project } from "@/lib/types";
-import { todayISO, formatHoursMins } from "@/lib/format";
+import { todayISO } from "@/lib/format";
 import { TASK_EOD_COLS } from "@/lib/task-columns";
 import { eodWindowFilter, fetchCompletedOutsideWindow, loadAllTasksSlim } from "@/lib/task-window";
 import { eodService } from "@/services/eod";
@@ -274,498 +255,239 @@ function EodBoardPage() {
     }
   };
 
+  const memberActions = (p: Profile) => (
+    <div className="flex shrink-0 items-center gap-1">
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={(e) => {
+          e.stopPropagation();
+          runCarryForwardSingle(p.id, p.display_name);
+        }}
+        className="h-7 px-2 text-muted-foreground"
+        title="Shift incomplete tasks to tomorrow"
+      >
+        Carry Forward
+      </Button>
+      <Button
+        size="sm"
+        variant="outline"
+        onClick={(e) => {
+          e.stopPropagation();
+          setSelectedMemberId(p.id);
+        }}
+        className="h-7 border-border bg-transparent px-2.5"
+      >
+        Inspect
+      </Button>
+    </div>
+  );
+
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-5">
-      {/* Header & Evening Sign-Off Hero Bar */}
+    <div className="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-4">
+      {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-[15px] font-medium text-foreground flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-muted-foreground" /> End-of-Day (EOD) Sign-Off
-            </h1>
-            <Badge variant="outline" className="text-xs px-2.5 py-0.5 bg-primary/10 text-primary border-primary/30 font-mono font-semibold">
-              Today: {todayStr}
-            </Badge>
-          </div>
+        <div>
+          <h1 className="flex flex-wrap items-baseline gap-x-2 text-[15px] font-medium text-foreground">
+            End-of-Day (EOD) Sign-Off
+            <span className="text-xs font-normal tabular-nums text-muted-foreground">{todayStr}</span>
+          </h1>
           <p className="text-xs text-muted-foreground">
-            Daily evening checklist: Review member check-ins, verify remaining tasks, and roll over incomplete work to tomorrow.
+            Review member check-ins, verify remaining tasks, and roll over incomplete work to tomorrow.
           </p>
         </div>
 
         {isManager && (
-          <div className="flex items-center gap-2.5 flex-wrap">
-            <Button
-              size="sm"
-              variant="outline"
-              onClick={snapshot}
-              disabled={busy}
-              className="h-9 text-xs font-semibold gap-1.5 px-3"
-            >
-              <Sparkles className="h-4 w-4 text-primary" /> Save Snapshot
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" variant="outline" onClick={snapshot} disabled={busy} className="border-border bg-transparent">
+              Save Snapshot
             </Button>
-            <Button
-              size="sm"
-              onClick={runCarryForwardAll}
-              disabled={busy}
-              className="h-9 text-xs font-semibold gap-1.5 bg-primary text-primary-foreground hover:bg-primary/90 shadow-none px-3.5"
-            >
-              <ArrowRightCircle className="h-4 w-4" /> Carry Forward All Tasks
+            <Button size="sm" onClick={runCarryForwardAll} disabled={busy}>
+              Carry Forward All Tasks
             </Button>
           </div>
         )}
       </div>
 
-      {/* Progress & Quick Stats Ribbon */}
+      {/* KPI strip */}
       <div className="stat-strip grid grid-cols-2 sm:grid-cols-4">
-        <div className="bg-card border border-border rounded-xl p-3.5 shadow-none space-y-1">
-          <div className="text-[11px] font-medium text-muted-foreground normal-case flex items-center justify-between">
-            <span>EOD Progress</span>
-            <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-          </div>
-          <div className="text-xl sm:text-2xl font-semibold font-mono text-emerald-400">
-            {kpis.submittedCount} <span className="text-xs text-muted-foreground font-normal">/ {kpis.totalMembers}</span>
-          </div>
-          <div className="text-[10px] text-muted-foreground">
-            {kpis.submissionRate}% team checked-in today
-          </div>
-        </div>
-
-        <div className="bg-card border border-border rounded-xl p-3.5 shadow-none space-y-1">
-          <div className="text-[11px] font-medium text-muted-foreground normal-case flex items-center justify-between">
-            <span>Tasks Done Today</span>
-            <CheckCircle className="h-4 w-4 text-blue-400" />
-          </div>
-          <div className="text-xl sm:text-2xl font-semibold font-mono text-blue-400">
-            {kpis.completedCount}
-          </div>
-          <div className="text-[10px] text-muted-foreground">Completed today</div>
-        </div>
-
-        <div className="bg-card border border-border rounded-xl p-3.5 shadow-none space-y-1">
-          <div className="text-[11px] font-medium text-muted-foreground normal-case flex items-center justify-between">
-            <span>Incomplete Tasks</span>
-            <Hourglass className="h-4 w-4 text-amber-400" />
-          </div>
-          <div className="text-xl sm:text-2xl font-semibold font-mono text-amber-400">
-            {kpis.totalActiveTasks}
-          </div>
-          <div className="text-[10px] text-muted-foreground">Pending / In Progress</div>
-        </div>
-
-        <div className={cn(
-          "border rounded-xl p-3.5 shadow-none space-y-1",
-          kpis.totalBlockers > 0 ? "bg-rose-500/10 border-rose-500/30" : "bg-card border-border"
-        )}>
-          <div className="text-[11px] font-medium text-muted-foreground normal-case flex items-center justify-between">
-            <span className={kpis.totalBlockers > 0 ? "text-rose-400 font-semibold" : ""}>Blockers</span>
-            <AlertOctagon className="h-4 w-4 text-rose-400" />
-          </div>
-          <div className={cn("text-xl sm:text-2xl font-semibold font-mono", kpis.totalBlockers > 0 ? "text-rose-400" : "text-foreground")}>
-            {kpis.totalBlockers}
-          </div>
-          <div className={cn("text-[10px]", kpis.totalBlockers > 0 ? "text-rose-400" : "text-muted-foreground")}>
-            {kpis.totalBlockers > 0 ? "Blocked tasks require help" : "No blockers reported"}
-          </div>
-        </div>
+        <Kpi
+          label="EOD Progress"
+          value={<>{kpis.submittedCount} <span className="text-xs font-normal text-muted-foreground">/ {kpis.totalMembers}</span></>}
+          hint={`${kpis.submissionRate}% team checked-in today`}
+        />
+        <Kpi label="Tasks Done Today" value={kpis.completedCount} hint="Completed today" />
+        <Kpi label="Incomplete Tasks" value={kpis.totalActiveTasks} hint="Pending / In Progress" />
+        <Kpi
+          label="Blockers"
+          alert={kpis.totalBlockers > 0}
+          value={kpis.totalBlockers}
+          hint={kpis.totalBlockers > 0 ? "Blocked tasks require help" : "No blockers reported"}
+        />
       </div>
 
-      {/* Toolbar: Search & View Toggle */}
-      <div className="bg-card border border-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3 shadow-none">
-        <div className="relative w-full max-w-sm flex-1">
-          <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
+      {/* Search and view */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="relative w-full sm:w-72">
+          <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
           <Input
             placeholder="Search member by name or email..."
+            aria-label="Search members"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-8 pl-8 text-xs bg-input/40 border-border text-foreground placeholder:text-muted-foreground/60 rounded-md"
+            className="h-8 bg-transparent pl-8 text-xs md:text-xs"
           />
         </div>
-
-        <div className="flex items-center gap-1 bg-muted/40 p-0.5 rounded-lg border border-border">
-          <Button
-            size="sm"
-            variant={viewMode === "split" ? "default" : "ghost"}
-            onClick={() => setViewMode("split")}
-            className={cn("h-7 text-xs px-2.5 gap-1.5 rounded-md", viewMode === "split" ? "bg-primary text-primary-foreground font-semibold" : "text-muted-foreground")}
-          >
-            <Columns className="h-3.5 w-3.5" /> Split Board
-          </Button>
-          <Button
-            size="sm"
-            variant={viewMode === "table" ? "default" : "ghost"}
-            onClick={() => setViewMode("table")}
-            className={cn("h-7 text-xs px-2.5 gap-1.5 rounded-md", viewMode === "table" ? "bg-primary text-primary-foreground font-semibold" : "text-muted-foreground")}
-          >
-            <TableIcon className="h-3.5 w-3.5" /> Table View
-          </Button>
+        <div role="group" aria-label="View" className="flex items-center rounded-full border border-border p-0.5">
+          {([["split", "Split Board", Columns], ["table", "Table View", TableIcon]] as const).map(([mode, label, Icon]) => (
+            <button
+              key={mode}
+              type="button"
+              aria-pressed={viewMode === mode}
+              onClick={() => setViewMode(mode)}
+              className={cn(
+                "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-xs font-medium transition-colors",
+                viewMode === mode ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <Icon className="h-3.5 w-3.5" /> {label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Main Board View */}
       {viewMode === "split" ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-start">
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
           {/* Section 1: Pending EOD Submission */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between px-1">
-              <div className="flex items-center gap-2">
-                <div className="h-3 w-3 rounded-full bg-amber-400 ring-4 ring-amber-400/20" />
-                <h2 className="text-sm font-semibold text-foreground">
-                  Pending EOD Check-in ({pendingMembers.length})
-                </h2>
-              </div>
-              <span className="text-xs text-muted-foreground">Waiting for submission</span>
-            </div>
+          <MemberSection tone="warning" title="Pending EOD Check-in" count={pendingMembers.length} hint="Waiting for submission">
+            {pendingMembers.map((p) => {
+              const u = utils.get(p.id);
+              const tone = u ? utilTone(u.planned_hours) : null;
+              const memberTasks = tasks.filter((t) => t.assigned_to === p.id);
+              const pendingTasks = memberTasks.filter((t) => t.status !== "Completed" && t.status !== "On Hold");
+              const blockerTasks = memberTasks.filter((t) => t.status === "Blocked");
 
-            <div className="space-y-2.5">
-              {pendingMembers.map((p) => {
-                const u = utils.get(p.id);
-                const tone = u ? utilTone(u.planned_hours) : null;
-                const memberTasks = tasks.filter((t) => t.assigned_to === p.id);
-                const pendingTasks = memberTasks.filter((t) => t.status !== "Completed" && t.status !== "On Hold");
-                const blockerTasks = memberTasks.filter((t) => t.status === "Blocked");
-
-                return (
-                  <div
-                    key={p.id}
-                    onClick={() => setSelectedMemberId(p.id)}
-                    className="bg-card border border-border hover:border-primary/40 rounded-xl p-3.5 space-y-3 shadow-none hover:shadow-none transition-all cursor-pointer group/card"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <Avatar className="h-9 w-9 border border-border shrink-0">
-                          {p.avatar_url ? (
-                            <AvatarImage src={p.avatar_url} alt={p.display_name} />
-                          ) : (
-                            <AvatarFallback className="bg-primary/20 text-foreground text-xs font-semibold">
-                              {p.display_name.slice(0, 2).toUpperCase()}
-                            </AvatarFallback>
-                          )}
-                        </Avatar>
-                        <div>
-                          <div className="font-semibold text-sm text-foreground group-hover/card:text-primary transition-colors">
-                            {p.display_name}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground">{p.email}</div>
-                        </div>
-                      </div>
-
-                      <Badge variant="outline" className="text-[10px] px-2 py-0.5 bg-amber-500/10 text-amber-400 border-amber-500/30 font-medium">
-                        ⏳ Pending
-                      </Badge>
-                    </div>
-
-                    {/* Workload snapshot */}
-                    <div className="grid grid-cols-3 gap-2 bg-muted/30 p-2 rounded-lg text-center text-xs">
-                      <div>
-                        <div className="text-muted-foreground text-[10px]">Open Tasks</div>
-                        <div className="font-mono font-semibold text-foreground">{pendingTasks.length}</div>
-                      </div>
-                      <div>
-                        <div className="text-muted-foreground text-[10px]">Est. Hours</div>
-                        <div className="font-mono font-semibold text-foreground">{u?.planned_hours ?? 0}h</div>
-                      </div>
-                      <div>
-                        <div className="text-muted-foreground text-[10px]">Blockers</div>
-                        <div className={cn("font-mono font-semibold", blockerTasks.length > 0 ? "text-rose-400" : "text-muted-foreground")}>
-                          {blockerTasks.length}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Action buttons */}
-                    <div className="flex items-center justify-between pt-1 text-xs">
-                      {tone && (
-                        <span className={cn("inline-block rounded-md border px-1.5 py-0.5 text-[10px] font-medium", tone.className)}>
-                          {tone.label}
-                        </span>
-                      )}
-
-                      <div className="flex items-center gap-1.5 ml-auto">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            runCarryForwardSingle(p.id, p.display_name);
-                          }}
-                          className="h-7 text-xs px-2 text-muted-foreground hover:text-foreground"
-                          title="Shift incomplete tasks to tomorrow"
-                        >
-                          <ArrowRightCircle className="h-3 w-3 mr-1" /> Carry Forward
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedMemberId(p.id);
-                          }}
-                          className="h-7 text-xs px-2.5 gap-1 text-primary border-primary/30 hover:bg-primary/10"
-                        >
-                          Inspect <ArrowUpRight className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </div>
+              return (
+                <div key={p.id} onClick={() => setSelectedMemberId(p.id)} className={MEMBER_ROW}>
+                  <div className="flex items-center justify-between gap-3">
+                    <MemberName profile={p} />
+                    {memberActions(p)}
                   </div>
-                );
-              })}
-
-              {pendingMembers.length === 0 && (
-                <div className="bg-card border border-border/80 rounded-xl p-8 text-center text-xs text-muted-foreground italic">
-                  🎉 All team members have submitted their EOD reports today!
+                  <div className={MEMBER_META}>
+                    <Fact label="Open Tasks">{pendingTasks.length}</Fact>
+                    <Fact label="Est. Hours">{u?.planned_hours ?? 0}h</Fact>
+                    <Fact label="Blockers" alert={blockerTasks.length > 0}>{blockerTasks.length}</Fact>
+                    {tone && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <StatusDot tone={LOAD_TONE[tone.label] ?? "neutral"} /> Load <span className="text-foreground">{tone.label}</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
-              )}
-            </div>
-          </div>
+              );
+            })}
+            {pendingMembers.length === 0 && (
+              <p className="px-4 py-8 text-center text-xs text-muted-foreground">
+                {search.trim() ? "No pending members match your search." : "All team members have submitted their EOD reports today."}
+              </p>
+            )}
+          </MemberSection>
 
           {/* Section 2: Submitted & Verified EOD */}
-          <div className="space-y-3">
-            <div className="flex items-center justify-between px-1">
-              <div className="flex items-center gap-2">
-                <div className="h-3 w-3 rounded-full bg-emerald-400 ring-4 ring-emerald-400/20" />
-                <h2 className="text-sm font-semibold text-foreground">
-                  Submitted EOD Reports ({submittedMembers.length})
-                </h2>
-              </div>
-              <span className="text-xs text-muted-foreground">EOD check-ins received</span>
-            </div>
+          <MemberSection tone="success" title="Submitted EOD Reports" count={submittedMembers.length} hint="EOD check-ins received">
+            {submittedMembers.map((p) => {
+              const c = submittedMap.get(p.id);
+              const u = utils.get(p.id);
+              const memberTasks = tasks.filter((t) => t.assigned_to === p.id);
+              const completedToday = memberTasks.filter((t) => t.status === "Completed" && t.completed_at?.slice(0, 10) === todayStr);
 
-            <div className="space-y-2.5">
-              {submittedMembers.map((p) => {
-                const c = submittedMap.get(p.id);
-                const u = utils.get(p.id);
-                const memberTasks = tasks.filter((t) => t.assigned_to === p.id);
-                const completedToday = memberTasks.filter((t) => t.status === "Completed" && t.completed_at?.slice(0, 10) === todayStr);
-
-                return (
-                  <div
-                    key={p.id}
-                    onClick={() => setSelectedMemberId(p.id)}
-                    className="bg-card border border-border hover:border-emerald-500/40 rounded-xl p-3.5 space-y-3 shadow-none hover:shadow-none transition-all cursor-pointer group/card"
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="flex items-center gap-2.5">
-                        <Avatar className="h-9 w-9 border border-border shrink-0">
-                          {p.avatar_url ? (
-                            <AvatarImage src={p.avatar_url} alt={p.display_name} />
-                          ) : (
-                            <AvatarFallback className="bg-emerald-500/20 text-emerald-400 text-xs font-semibold">
-                              {p.display_name.slice(0, 2).toUpperCase()}
-                            </AvatarFallback>
-                          )}
-                        </Avatar>
-                        <div>
-                          <div className="font-semibold text-sm text-foreground group-hover/card:text-primary transition-colors">
-                            {p.display_name}
-                          </div>
-                          <div className="text-[10px] text-muted-foreground">{p.email}</div>
-                        </div>
-                      </div>
-
-                      <Badge variant="outline" className="text-[10px] px-2 py-0.5 bg-emerald-500/10 text-emerald-400 border-emerald-500/30 font-medium flex items-center gap-1">
-                        <CheckCircle2 className="h-3 w-3" /> Submitted
-                      </Badge>
-                    </div>
-
-                    {/* Member's Submitted EOD Note */}
-                    {c?.note && (
-                      <div className="bg-muted/40 border border-border/80 rounded-lg p-2.5 text-xs text-foreground flex items-start gap-2">
-                        <MessageSquare className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" />
-                        <p className="italic text-muted-foreground leading-relaxed">{c.note}</p>
-                      </div>
-                    )}
-
-                    {/* Summary stats */}
-                    <div className="grid grid-cols-3 gap-2 bg-muted/30 p-2 rounded-lg text-center text-xs">
-                      <div>
-                        <div className="text-muted-foreground text-[10px]">Done Today</div>
-                        <div className="font-mono font-semibold text-emerald-400">{c?.completed_count ?? completedToday.length}</div>
-                      </div>
-                      <div>
-                        <div className="text-muted-foreground text-[10px]">Remaining</div>
-                        <div className="font-mono font-semibold text-foreground">{c?.pending_count ?? u?.active ?? 0} ({c?.remaining_hours ?? u?.planned_hours ?? 0}h)</div>
-                      </div>
-                      <div>
-                        <div className="text-muted-foreground text-[10px]">Blockers</div>
-                        <div className={cn("font-mono font-semibold", (c?.blocker_count ?? 0) > 0 ? "text-rose-400" : "text-muted-foreground")}>
-                          {c?.blocker_count ?? 0}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Action buttons */}
-                    <div className="flex items-center justify-between pt-1 text-xs">
-                      <span className="text-[10px] text-muted-foreground font-mono">
-                        Date: {(c?.checkin_date as any) instanceof Date ? (c?.checkin_date as any).toISOString().slice(0, 10) : String(c?.checkin_date || todayStr)}
-                      </span>
-
-                      <div className="flex items-center gap-1.5">
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            runCarryForwardSingle(p.id, p.display_name);
-                          }}
-                          className="h-7 text-xs px-2 text-muted-foreground hover:text-foreground"
-                          title="Shift incomplete tasks to tomorrow"
-                        >
-                          <ArrowRightCircle className="h-3 w-3 mr-1" /> Carry Forward
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedMemberId(p.id);
-                          }}
-                          className="h-7 text-xs px-2.5 gap-1 text-primary border-primary/30 hover:bg-primary/10"
-                        >
-                          Inspect <ArrowUpRight className="h-3 w-3" />
-                        </Button>
-                      </div>
-                    </div>
+              return (
+                <div key={p.id} onClick={() => setSelectedMemberId(p.id)} className={MEMBER_ROW}>
+                  <div className="flex items-center justify-between gap-3">
+                    <MemberName profile={p} />
+                    {memberActions(p)}
                   </div>
-                );
-              })}
-
-              {submittedMembers.length === 0 && (
-                <div className="bg-card border border-border/80 rounded-xl p-8 text-center text-xs text-muted-foreground italic">
-                  No EOD reports submitted yet for today.
+                  {c?.note && <p className="break-words pl-[38px] text-xs leading-relaxed text-foreground">{c.note}</p>}
+                  <div className={MEMBER_META}>
+                    <Fact label="Done Today">{c?.completed_count ?? completedToday.length}</Fact>
+                    <Fact label="Remaining">{c?.pending_count ?? u?.active ?? 0} ({c?.remaining_hours ?? u?.planned_hours ?? 0}h)</Fact>
+                    <Fact label="Blockers" alert={(c?.blocker_count ?? 0) > 0}>{c?.blocker_count ?? 0}</Fact>
+                    <span className="tabular-nums">
+                      {(c?.checkin_date as any) instanceof Date ? (c?.checkin_date as any).toISOString().slice(0, 10) : String(c?.checkin_date || todayStr)}
+                    </span>
+                  </div>
                 </div>
-              )}
-            </div>
-          </div>
+              );
+            })}
+            {submittedMembers.length === 0 && (
+              <p className="px-4 py-8 text-center text-xs text-muted-foreground">
+                {search.trim() ? "No submitted reports match your search." : "No EOD reports submitted yet for today."}
+              </p>
+            )}
+          </MemberSection>
         </div>
       ) : (
         /* Full Table View */
-        <Card className="p-0 overflow-hidden border border-border shadow-none">
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="border-b border-border bg-muted/40 text-muted-foreground normal-case text-[11px]">
-                  <th className="text-left py-3 px-4 font-semibold">Team Member</th>
-                  <th className="text-left py-3 px-3.5 font-semibold">EOD Status</th>
-                  <th className="text-center py-3 px-3.5 font-semibold">Done Today</th>
-                  <th className="text-center py-3 px-3.5 font-semibold">Pending</th>
-                  <th className="text-center py-3 px-3.5 font-semibold">Blockers</th>
-                  <th className="text-left py-3 px-3.5 font-semibold">Remaining Hours</th>
-                  <th className="text-left py-3 px-3.5 font-semibold">Submitted Notes</th>
-                  <th className="text-right py-3 px-4 font-semibold">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border/60">
-                {activeProfiles
-                  .filter(
-                    (p) =>
-                      !search.trim() ||
-                      p.display_name.toLowerCase().includes(search.toLowerCase()) ||
-                      (p.email && p.email.toLowerCase().includes(search.toLowerCase())),
-                  )
-                  .map((p) => {
-                    const c = submittedMap.get(p.id);
-                    const u = utils.get(p.id);
-                    const isSubmitted = !!c;
+        <div className="overflow-x-auto rounded-lg border border-border bg-card">
+          <table className="w-full min-w-[920px] text-xs">
+            <thead>
+              <tr className="border-b border-border text-left text-muted-foreground">
+                <th className="px-4 py-2 font-medium">Team Member</th>
+                <th className="px-3 py-2 font-medium">EOD Status</th>
+                <th className="px-3 py-2 text-right font-medium">Done Today</th>
+                <th className="px-3 py-2 text-right font-medium">Pending</th>
+                <th className="px-3 py-2 text-right font-medium">Blockers</th>
+                <th className="px-3 py-2 text-right font-medium">Remaining Hours</th>
+                <th className="px-3 py-2 font-medium">Submitted Notes</th>
+                <th className="px-4 py-2 text-right font-medium">Actions</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-border">
+              {activeProfiles
+                .filter(
+                  (p) =>
+                    !search.trim() ||
+                    p.display_name.toLowerCase().includes(search.toLowerCase()) ||
+                    (p.email && p.email.toLowerCase().includes(search.toLowerCase())),
+                )
+                .map((p) => {
+                  const c = submittedMap.get(p.id);
+                  const u = utils.get(p.id);
+                  const blockers = c?.blocker_count ?? u?.blocked ?? 0;
 
-                    return (
-                      <tr
-                        key={p.id}
-                        onClick={() => setSelectedMemberId(p.id)}
-                        className="hover:bg-muted/40 transition-colors cursor-pointer group/row"
-                      >
-                        <td className="py-3 px-4">
-                          <div className="flex items-center gap-2.5">
-                            <Avatar className="h-8 w-8 border border-border shrink-0">
-                              {p.avatar_url ? (
-                                <AvatarImage src={p.avatar_url} alt={p.display_name} />
-                              ) : (
-                                <AvatarFallback className="bg-primary/20 text-foreground text-xs font-semibold">
-                                  {p.display_name.slice(0, 2).toUpperCase()}
-                                </AvatarFallback>
-                              )}
-                            </Avatar>
-                            <div>
-                              <div className="font-semibold text-foreground group-hover/row:text-primary transition-colors">
-                                {p.display_name}
-                              </div>
-                              <div className="text-[10px] text-muted-foreground">{p.email}</div>
-                            </div>
-                          </div>
-                        </td>
-
-                        <td className="py-3 px-3.5">
-                          {isSubmitted ? (
-                            <Badge variant="outline" className="text-[10px] px-2 py-0.5 border-emerald-500/30 text-emerald-400 bg-emerald-500/10 font-medium">
-                              🟢 Submitted
-                            </Badge>
-                          ) : (
-                            <Badge variant="outline" className="text-[10px] px-2 py-0.5 border-border text-muted-foreground bg-muted/40 font-medium">
-                              ⏳ Pending
-                            </Badge>
-                          )}
-                        </td>
-
-                        <td className="py-3 px-3.5 text-center font-mono font-semibold text-emerald-400">
-                          {c?.completed_count ?? (u?.completed ?? 0) + (olderCompleted?.[p.id] ?? 0)}
-                        </td>
-
-                        <td className="py-3 px-3.5 text-center font-mono font-semibold text-amber-400">
-                          {c?.pending_count ?? u?.active ?? 0}
-                        </td>
-
-                        <td className="py-3 px-3.5 text-center font-mono font-semibold">
-                          {(c?.blocker_count ?? u?.blocked ?? 0) > 0 ? (
-                            <span className="text-rose-400 bg-rose-500/10 border border-rose-500/30 px-1.5 py-0.5 rounded text-[11px]">
-                              {c?.blocker_count ?? u?.blocked}
-                            </span>
-                          ) : (
-                            <span className="text-muted-foreground/60">0</span>
-                          )}
-                        </td>
-
-                        <td className="py-3 px-3.5 font-mono text-muted-foreground">
-                          <span className="text-foreground font-semibold">
-                            {c?.remaining_hours ?? u?.planned_hours ?? 0}h
-                          </span>
-                        </td>
-
-                        <td className="py-3 px-3.5 max-w-xs truncate text-muted-foreground italic">
-                          {c?.note || "—"}
-                        </td>
-
-                        <td className="py-3 px-4 text-right">
-                          <div className="flex items-center justify-end gap-1.5">
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                runCarryForwardSingle(p.id, p.display_name);
-                              }}
-                              className="h-7 text-xs px-2 text-muted-foreground hover:text-foreground"
-                            >
-                              Carry Forward
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedMemberId(p.id);
-                              }}
-                              className="h-7 text-xs px-2 text-primary border-primary/30"
-                            >
-                              Inspect
-                            </Button>
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
-              </tbody>
-            </table>
-          </div>
-        </Card>
+                  return (
+                    <tr key={p.id} onClick={() => setSelectedMemberId(p.id)} className="cursor-pointer tabular-nums transition-colors hover:bg-raised">
+                      <td className="px-4 py-2">
+                        <MemberName profile={p} />
+                      </td>
+                      <td className="whitespace-nowrap px-3 py-2 text-muted-foreground">
+                        <span className="inline-flex items-center gap-1.5">
+                          <StatusDot tone={c ? "success" : "warning"} /> {c ? "Submitted" : "Pending"}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 text-right text-foreground">
+                        {c?.completed_count ?? (u?.completed ?? 0) + (olderCompleted?.[p.id] ?? 0)}
+                      </td>
+                      <td className="px-3 py-2 text-right text-foreground">{c?.pending_count ?? u?.active ?? 0}</td>
+                      <td className="px-3 py-2 text-right">
+                        <span className={cn("inline-flex items-center gap-1.5", blockers > 0 ? "text-foreground" : "text-muted-foreground")}>
+                          {blockers > 0 && <StatusDot tone="danger" />} {blockers}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2 text-right text-foreground">{c?.remaining_hours ?? u?.planned_hours ?? 0}h</td>
+                      <td className="max-w-xs truncate px-3 py-2 text-muted-foreground" title={c?.note || undefined}>
+                        {c?.note || "—"}
+                      </td>
+                      <td className="px-4 py-2">
+                        <div className="flex justify-end">{memberActions(p)}</div>
+                      </td>
+                    </tr>
+                  );
+                })}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {/* Full Member Inspection Drawer */}
@@ -792,5 +514,66 @@ function EodBoardPage() {
         />
       )}
     </div>
+  );
+}
+
+/* ---- Presentation helpers ---- */
+
+const MEMBER_ROW = "cursor-pointer space-y-1.5 px-4 py-2.5 transition-colors hover:bg-raised";
+const MEMBER_META = "flex flex-wrap items-center gap-x-4 gap-y-1 pl-[38px] text-xs text-muted-foreground";
+const LOAD_TONE: Record<string, DotTone> = { Overloaded: "danger", "Near limit": "warning" };
+
+function Kpi({ label, value, hint, alert = false }: { label: string; value: React.ReactNode; hint: string; alert?: boolean }) {
+  return (
+    <div className="bg-card px-4 py-3">
+      <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+        {alert && <StatusDot tone="danger" />} {label}
+      </div>
+      <div className="mt-1 text-xl font-semibold tabular-nums text-foreground">{value}</div>
+      <div className="text-[11px] text-muted-foreground">{hint}</div>
+    </div>
+  );
+}
+
+function MemberSection({ tone, title, count, hint, children }: { tone: DotTone; title: string; count: number; hint: string; children: React.ReactNode }) {
+  return (
+    <section className="overflow-hidden rounded-lg border border-border bg-card">
+      <div className="flex items-center gap-2 border-b border-border px-4 py-2.5">
+        <StatusDot tone={tone} />
+        <h2 className="text-[13px] font-medium text-foreground">{title}</h2>
+        <span className="text-xs tabular-nums text-muted-foreground">{count}</span>
+        <span className="ml-auto hidden text-xs text-muted-foreground sm:inline">{hint}</span>
+      </div>
+      <div className="divide-y divide-border">{children}</div>
+    </section>
+  );
+}
+
+function MemberName({ profile: p }: { profile: Profile }) {
+  return (
+    <div className="flex min-w-0 items-center gap-2.5">
+      <Avatar className="h-7 w-7 shrink-0">
+        {p.avatar_url ? (
+          <AvatarImage src={p.avatar_url} alt={p.display_name} />
+        ) : (
+          <AvatarFallback className="bg-accent text-[10px] font-semibold text-muted-foreground">
+            {p.display_name.slice(0, 2).toUpperCase()}
+          </AvatarFallback>
+        )}
+      </Avatar>
+      <div className="min-w-0">
+        <div className="truncate text-[13px] font-medium text-foreground">{p.display_name}</div>
+        <div className="truncate text-[11px] text-muted-foreground">{p.email}</div>
+      </div>
+    </div>
+  );
+}
+
+function Fact({ label, alert = false, children }: { label: string; alert?: boolean; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5">
+      {alert && <StatusDot tone="danger" />}
+      {label} <span className="tabular-nums text-foreground">{children}</span>
+    </span>
   );
 }

@@ -1,23 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
+import { PriorityBars } from "@/components/PriorityBadge";
+import { StatusDot } from "@/components/StatusDot";
+import { StatusGlyph } from "@/components/StatusGlyph";
 import { toast } from "sonner";
 import { useRealtimeTasks } from "@/hooks/use-realtime-tasks";
 import { useAuth } from "@/hooks/use-auth";
-import {
-  CheckCircle2,
-  Loader2,
-  AlertOctagon,
-  Clock,
-  Sun,
-  ShieldCheck,
-} from "lucide-react";
+import { Check, ChevronRight, Info, Loader2, ShieldCheck } from "lucide-react";
 import { taskEodService, type EodTaskRow, type EodProgressStatus } from "@/services/task-eod";
 import { todayISO } from "@/lib/format";
+import type { TaskPriority, TaskStatus } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/eod-tasks")({
   component: EodTasksPage,
@@ -46,11 +42,16 @@ function deriveStatus(s: string): EodProgressStatus {
   return "in_progress";
 }
 
-const PROGRESS_OPTIONS: { value: EodProgressStatus; label: string; icon: typeof CheckCircle2 }[] = [
-  { value: "done", label: "Done", icon: CheckCircle2 },
-  { value: "in_progress", label: "In progress", icon: Loader2 },
-  { value: "blocked", label: "Blocked", icon: AlertOctagon },
+const PROGRESS_OPTIONS: { value: EodProgressStatus; label: string; glyph: TaskStatus }[] = [
+  { value: "done", label: "Done", glyph: "Completed" },
+  { value: "in_progress", label: "In progress", glyph: "In Progress" },
+  { value: "blocked", label: "Blocked", glyph: "Blocked" },
 ];
+
+const STAT_PILL = "inline-flex h-7 items-center gap-1 rounded-full border border-border bg-card px-2.5 tabular-nums text-muted-foreground";
+const EMPTY_BOX = "rounded-lg border border-border bg-card px-4 py-10 text-center text-[13px] text-muted-foreground";
+/** Display only: hides float noise such as 28.299999 */
+const fmtHours = (h: number) => Math.round(h * 100) / 100;
 
 function EodTasksPage() {
   const { user } = useAuth();
@@ -131,44 +132,40 @@ function EodTasksPage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto px-3 md:px-4 py-4 space-y-4">
-      <div className="flex items-center justify-between flex-wrap gap-2">
+    <div className="max-w-3xl mx-auto px-3 md:px-4 py-4 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div>
-          <h1 className="text-[15px] font-medium flex items-center gap-2">
-            <Sun className="h-5 w-5 text-amber-400" /> Per-task end of day
-          </h1>
-          <p className="text-xs text-muted-foreground">
+          <h1 className="text-[15px] font-medium text-foreground">Per-task end of day</h1>
+          <p className="text-xs tabular-nums text-muted-foreground">
             {todayISO()} · {submittedCount}/{rows.length} submitted
           </p>
         </div>
-        <div className="flex items-center gap-2 text-xs">
-          <Badge variant="outline" className="bg-indigo-500/10 text-indigo-400 border-indigo-500/30 font-semibold px-2.5 py-1">
-            🎯 Planned Today: {totalPlanned}h
-          </Badge>
-          <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 font-semibold px-2.5 py-1">
-            ⏱️ Logged Today: {totalLoggedToday}h
-          </Badge>
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+          <span className={STAT_PILL}>
+            Planned Today: <span className="font-medium text-foreground">{fmtHours(totalPlanned)}h</span>
+          </span>
+          <span className={STAT_PILL}>
+            Logged Today: <span className="font-medium text-foreground">{fmtHours(totalLoggedToday)}h</span>
+          </span>
         </div>
       </div>
 
-      {/* Guide Card to explain what to do */}
-      <Card className="p-3 bg-muted/40 border border-border space-y-1.5">
-        <h2 className="text-xs font-semibold flex items-center gap-1.5 text-foreground/80">
-          💡 Quick EOD Reporting Guide
-        </h2>
-        <p className="text-[11px] text-muted-foreground leading-normal">
-          For each task, click <strong>Done</strong>, <strong>In progress</strong>, or <strong>Blocked</strong>. Clicking <strong>Done</strong> auto-fills your planned hours! Use quick fill buttons to adjust hours easily and click <strong>Submit EOD</strong>.
+      {/* Short how-to, closed by default */}
+      <details className="group rounded-lg border border-border bg-card text-xs text-muted-foreground">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-lg px-3 py-2 transition-colors hover:text-foreground [&::-webkit-details-marker]:hidden">
+          <Info className="h-3.5 w-3.5 shrink-0" />
+          Quick EOD Reporting Guide
+          <ChevronRight className="ml-auto h-3.5 w-3.5 shrink-0 transition-transform group-open:rotate-90" />
+        </summary>
+        <p className="px-3 pb-2.5 pl-[34px] leading-relaxed">
+          For each task, click <span className="text-foreground">Done</span>, <span className="text-foreground">In progress</span>, or <span className="text-foreground">Blocked</span>. Clicking Done auto-fills your planned hours. Use the quick fill buttons to adjust hours, then click <span className="text-foreground">Submit EOD</span>.
         </p>
-      </Card>
+      </details>
 
-      {loading && rows.length === 0 && (
-        <Card className="p-6 text-center text-sm text-muted-foreground">Loading…</Card>
-      )}
+      {loading && rows.length === 0 && <div className={EMPTY_BOX}>Loading…</div>}
 
       {!loading && rows.length === 0 && (
-        <Card className="p-6 text-center text-sm text-muted-foreground">
-          No active tasks assigned to you today — nothing to submit.
-        </Card>
+        <div className={EMPTY_BOX}>No active tasks assigned to you today — nothing to submit.</div>
       )}
 
       <div className="space-y-3">
@@ -192,65 +189,69 @@ function EodTasksPage() {
             draftNote !== subNote;
 
           return (
-            <Card key={row.task_id} className="p-3.5 space-y-3 border-border hover:border-indigo-500/30 transition-all">
-              <div className="flex items-start justify-between gap-2 flex-wrap">
-                <div className="min-w-0 space-y-1">
-                  <div className="text-xs font-mono font-semibold text-indigo-400">{row.task_code}</div>
-                  <div className="font-semibold text-sm leading-snug">{row.task_name}</div>
-                  <div className="text-[11px] text-muted-foreground mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                    <span>Status: <strong className="text-foreground">{row.status}</strong></span>
-                    {row.priority && <span>Priority: <strong className="text-foreground">{row.priority}</strong></span>}
-                    {row.due_date && (
-                      <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3 w-3" /> Due {row.due_date}
+            <section key={row.task_id} aria-label={row.task_name} className="rounded-lg border border-border bg-card">
+              <div className="space-y-1.5 px-4 pt-3.5">
+                <div className="flex min-h-5 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                  <span className="tabular-nums">{row.task_code}</span>
+                  {submission && (
+                    <span className="ml-auto inline-flex items-center gap-3">
+                      {acknowledged && (
+                        <span className="inline-flex items-center gap-1">
+                          <ShieldCheck className="h-3.5 w-3.5 text-[var(--toast-success)]" /> Acknowledged
+                        </span>
+                      )}
+                      <span className="inline-flex items-center gap-1.5">
+                        <StatusDot tone="success" /> Submitted
                       </span>
-                    )}
-                    <Badge variant="outline" className="bg-indigo-500/10 text-indigo-400 border-indigo-500/30 text-[10px] font-semibold">
-                      🎯 Planned: {plannedHrs}h
-                    </Badge>
-                    <Badge variant="outline" className="bg-emerald-500/10 text-emerald-400 border-emerald-500/30 text-[10px] font-semibold">
-                      ⏱️ Logged: {totalActualHrs}h
-                    </Badge>
-                  </div>
+                    </span>
+                  )}
                 </div>
-                {submission && (
-                  <div className="flex flex-col items-end gap-1">
-                    <Badge variant="secondary" className="text-[10px] bg-indigo-500/20 text-indigo-300 border-indigo-500/40">Submitted</Badge>
-                    {acknowledged && (
-                      <span className="text-[10px] text-emerald-400 inline-flex items-center gap-1 font-semibold">
-                        <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" /> Acknowledged
-                      </span>
-                    )}
-                  </div>
-                )}
+                <h2 className="break-words text-sm font-semibold leading-snug text-foreground">{row.task_name}</h2>
+                <dl className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  <Meta label="Status">
+                    <StatusGlyph status={row.status as TaskStatus} className="h-3 w-3" />
+                    {row.status}
+                  </Meta>
+                  {row.priority && (
+                    <Meta label="Priority">
+                      <PriorityBars priority={row.priority as TaskPriority} className="h-3 w-3" />
+                      {row.priority}
+                    </Meta>
+                  )}
+                  {row.due_date && <Meta label="Due">{row.due_date}</Meta>}
+                  <Meta label="Planned">{plannedHrs}h</Meta>
+                  <Meta label="Logged">{totalActualHrs}h</Meta>
+                </dl>
               </div>
 
-              {/* Status Selector & Hours Input with Quick Fill Presets */}
-              <div className="bg-muted/20 border border-border/60 rounded-xl p-3 space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex gap-1.5 flex-wrap">
+              <div className="space-y-2.5 px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+                  <div role="group" aria-label="Progress" className="flex flex-wrap gap-1.5">
                     {PROGRESS_OPTIONS.map((opt) => {
                       const active = d.progress_status === opt.value;
-                      const Icon = opt.icon;
                       return (
-                        <Button
+                        <button
                           key={opt.value}
-                          size="sm"
-                          variant={active ? "default" : "outline"}
                           type="button"
+                          aria-pressed={active}
                           onClick={() => handleStatusChange(row, opt.value)}
                           disabled={d.busy}
-                          className={`h-8 font-medium ${active ? "bg-indigo-600 hover:bg-indigo-500 text-white font-semibold" : ""}`}
+                          className={cn(
+                            "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                            active
+                              ? "border-ring bg-accent text-foreground"
+                              : "border-border text-muted-foreground hover:bg-accent hover:text-foreground",
+                          )}
                         >
-                          <Icon className="h-3.5 w-3.5 mr-1" /> {opt.label}
-                        </Button>
+                          <StatusGlyph status={opt.glyph} className={cn("h-3 w-3", !active && "text-muted-foreground")} /> {opt.label}
+                        </button>
                       );
                     })}
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <label className="text-xs font-semibold text-foreground" htmlFor={`hrs-${row.task_id}`}>
-                      Today's Hours:
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <label className="text-xs text-muted-foreground" htmlFor={`hrs-${row.task_id}`}>
+                      Today's Hours
                     </label>
                     <Input
                       id={`hrs-${row.task_id}`}
@@ -259,63 +260,67 @@ function EodTasksPage() {
                       step="0.25"
                       min="0"
                       max="24"
-                      className="h-8 w-24 font-semibold text-right text-indigo-400 bg-background border-indigo-500/40 focus:border-indigo-500"
+                      className="h-7 w-[72px] bg-background px-2 text-right text-xs font-medium tabular-nums md:text-xs"
                       value={d.actual_hours}
                       onChange={(e) => updateDraft(row.task_id, { actual_hours: e.target.value })}
                       disabled={d.busy}
                     />
+                    {[0.5, 1, 2, plannedHrs].filter((v, i, arr) => v > 0 && arr.indexOf(v) === i).map((hrs) => (
+                      <button
+                        key={hrs}
+                        type="button"
+                        disabled={d.busy}
+                        onClick={() => updateDraft(row.task_id, { actual_hours: String(hrs) })}
+                        title={`Set today's hours to ${hrs}h`}
+                        className="h-6 cursor-pointer rounded-full border border-border px-2 text-[11px] tabular-nums text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {hrs === plannedHrs ? `Planned (${hrs}h)` : `+${hrs}h`}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                {/* Quick Presets Row for Easy 1-Click Hour Fill */}
-                <div className="flex flex-wrap items-center justify-end gap-1.5 pt-1 border-t border-border/40 text-xs">
-                  <span className="text-[11px] text-muted-foreground mr-1">Quick fill:</span>
-                  {[0.5, 1, 2, plannedHrs].filter((v, i, arr) => v > 0 && arr.indexOf(v) === i).map((hrs) => (
-                    <Button
-                      key={hrs}
-                      type="button"
-                      size="sm"
-                      variant="ghost"
-                      disabled={d.busy}
-                      onClick={() => updateDraft(row.task_id, { actual_hours: String(hrs) })}
-                      className="h-6 px-2 text-[10px] bg-muted/60 hover:bg-indigo-600 hover:text-white transition-colors"
-                    >
-                      {hrs === plannedHrs ? `Planned (${hrs}h)` : `+${hrs}h`}
-                    </Button>
-                  ))}
-                </div>
+                <Textarea
+                  placeholder="Note for your manager (optional)…"
+                  aria-label={`Note for ${row.task_code}`}
+                  value={d.note}
+                  onChange={(e) => updateDraft(row.task_id, { note: e.target.value })}
+                  disabled={d.busy}
+                  rows={2}
+                  className="bg-background text-[13px] md:text-[13px]"
+                />
               </div>
 
-              <Textarea
-                placeholder="Note for your manager (optional)…"
-                value={d.note}
-                onChange={(e) => updateDraft(row.task_id, { note: e.target.value })}
-                disabled={d.busy}
-                rows={2}
-                className="text-sm bg-background border-border"
-              />
-
-              <div className="flex justify-end items-center gap-2.5 pt-1">
+              <div className="flex items-center justify-end gap-3 border-t border-border px-4 py-2">
                 {!hasChanges && submission && (
-                  <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                    ✓ Saved for today
+                  <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <Check className="h-3 w-3 text-[var(--toast-success)]" /> Saved for today
                   </span>
                 )}
-                <Button 
-                  size="sm" 
-                  onClick={() => submit(row)} 
+                <Button
+                  size="sm"
+                  onClick={() => submit(row)}
                   disabled={d.busy || (!hasChanges && !!submission)}
-                  className={hasChanges ? "bg-indigo-600 hover:bg-indigo-500 text-white font-semibold" : ""}
+                  className="h-7"
                   variant={hasChanges ? "default" : "outline"}
                 >
                   {d.busy ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : null}
                   {submission ? (hasChanges ? "Save Changes" : "Saved") : "Submit EOD"}
                 </Button>
               </div>
-            </Card>
+            </section>
           );
         })}
       </div>
+    </div>
+  );
+}
+
+function Meta({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="inline-flex items-center gap-1.5">
+      <dt>{label}</dt>
+      <dd className="inline-flex items-center gap-1 tabular-nums text-foreground">{children}</dd>
     </div>
   );
 }
