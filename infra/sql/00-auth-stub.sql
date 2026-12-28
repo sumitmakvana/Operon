@@ -12,10 +12,27 @@
 CREATE SCHEMA IF NOT EXISTS auth;
 CREATE SCHEMA IF NOT EXISTS keycloak;
 
-CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid
-LANGUAGE sql STABLE AS $$
-  SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid
-$$;
+-- Same definition as production (see 20261228010000_record_auth_uid_and_log_task_change.sql).
+-- Returns NULL instead of failing when the subject is not a UUID.
+CREATE OR REPLACE FUNCTION auth.uid()
+ RETURNS uuid
+ LANGUAGE plpgsql
+ STABLE
+AS $function$
+        DECLARE
+          sub_str text;
+        BEGIN
+          sub_str := current_setting('request.jwt.claim.sub', true);
+          IF sub_str IS NULL OR sub_str = '' THEN
+            RETURN NULL;
+          END IF;
+          IF sub_str ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+            RETURN sub_str::uuid;
+          ELSE
+            RETURN NULL;
+          END IF;
+        END;
+        $function$;
 
 CREATE OR REPLACE FUNCTION auth.role() RETURNS text
 LANGUAGE sql STABLE AS $$
