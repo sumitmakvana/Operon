@@ -15,8 +15,9 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { TaskCard } from "@/components/TaskCard";
-import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Plus, Calendar as CalendarIcon, User, Filter, Palmtree, Home, Check, X, Trash2, Pencil, Building2, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, ChevronUp, ChevronDown, Plus, Calendar as CalendarIcon, FileText, MoreHorizontal, Palmtree, Home, Check, X, Trash2, Pencil, Building2, Search } from "lucide-react";
 import type { Profile, Task, Leave, HolidayCalendar } from "@/lib/types";
 import { TASK_CALENDAR_COLS } from "@/lib/task-columns";
 import { loadAllTasksSlim } from "@/lib/task-window";
@@ -25,15 +26,13 @@ import { getLocalHoliday, fetchIndianHolidays, toLocalISO, getHolidayDateStr, ge
 import { statusColor, leaveColor, leaveDot, priorityDot } from "@/lib/colors";
 import { toast } from "sonner";
 import {
-  LayerToggles,
+  CalendarLegend,
   MonthGrid,
   WeekView,
   DayView,
   ListView,
-  layerOf,
   type CalEvent,
-  type CalLayer,
-  type NavKey,
+  type EventKind,
 } from "@/components/calendar/CalendarParts";
 
 
@@ -46,6 +45,7 @@ export const Route = createFileRoute("/_authenticated/calendar")({
 
 type ViewKey = "month" | "week" | "day" | "list";
 const ALL = "__all";
+const FILTER_PILL = "h-7 w-auto max-w-44 cursor-pointer gap-1.5 rounded-full border-border bg-transparent px-2.5 text-xs shadow-none";
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const WEEKDAYS_SHORT = ["S", "M", "T", "W", "T", "F", "S"];
 const MONTHS = [
@@ -327,15 +327,22 @@ function CalendarPage() {
 
   // ---- View, layers and search ----
   const [view, setView] = useState<ViewKey>("month");
-  const [layers, setLayers] = useState<Record<CalLayer, boolean>>({ my: true, team: true, leave: true, office: true, public: true });
+  const [layers, setLayers] = useState<Record<EventKind, boolean>>({ my: true, team: true, leave: true, wfh: true, tentative: true, office: true, public: true });
   const [search, setSearch] = useState("");
-  const [filterOpen, setFilterOpen] = useState(false);
 
-  // Team tasks layer is driven by the existing "My Tasks Only" filter
+  // Team tasks are driven by the "My tasks / Everyone" switch. A member only ever loads their own tasks.
   const layerVisible = useMemo(() => ({ ...layers, team: !myTasksOnly }), [layers, myTasksOnly]);
-  const handleToggleLayer = (l: CalLayer) => {
-    if (l === "team") setMyTasksOnly((v) => !v);
-    else setLayers((prev) => ({ ...prev, [l]: !prev[l] }));
+  const legendKinds: EventKind[] = ["my", ...(isManager ? (["team"] as const) : []), "leave", "wfh", "tentative", "office", "public"];
+  const handleToggleLayer = (k: EventKind) => {
+    if (k === "team") setMyTasksOnly((v) => !v);
+    else setLayers((prev) => ({ ...prev, [k]: !prev[k] }));
+  };
+  const filtersActive = status !== ALL || priority !== ALL || assignee !== ALL || !!search.trim();
+  const clearFilters = () => {
+    setStatus(ALL);
+    setPriority(ALL);
+    setAssignee(ALL);
+    setSearch("");
   };
 
   const eventsFor = useCallback(
@@ -370,7 +377,7 @@ function CalendarPage() {
       const q = search.trim().toLowerCase();
       return out.filter(
         (e) =>
-          layerVisible[layerOf(e.kind)] &&
+          layerVisible[e.kind] &&
           (!q || e.label.toLowerCase().includes(q) || e.task?.task_code?.toLowerCase().includes(q))
       );
     },
@@ -433,18 +440,6 @@ function CalendarPage() {
     }
   };
 
-  const handleSidebarNav = (k: NavKey) => {
-    if (k === "calendar") setView("month");
-    else if (k === "my") setMyTasksOnly(true);
-    else if (k === "team") setMyTasksOnly(false);
-    else if (k === "holidays") setHolidaysSheetOpen(true);
-    else if (k === "leaves") {
-      setEditingLeave(null);
-      setLeaveDialogOpen(true);
-    } else if (k === "leaveReport") setLeaveReportOpen(true);
-    else if (k === "filters") setFilterOpen((o) => !o);
-  };
-
   return (
     <div className="pb-24 lg:pb-0 overflow-x-hidden">
       {/* Desktop: all columns share one viewport-high row and scroll internally */}
@@ -462,7 +457,7 @@ function CalendarPage() {
                   {/* Custom Month-Year Popover Picker */}
                   <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                     <PopoverTrigger asChild>
-                      <Button variant="ghost" className="h-9 text-sm sm:text-base font-semibold px-2 flex items-center gap-1 hover:bg-accent/50 cursor-pointer">
+                      <Button variant="ghost" className="h-8 text-sm sm:text-base font-semibold px-2 flex items-center gap-1 hover:bg-accent/50 cursor-pointer">
                         {MONTHS[month]} {year} <ChevronDown className="h-3.5 w-3.5 opacity-60" />
                       </Button>
                     </PopoverTrigger>
@@ -630,88 +625,94 @@ function CalendarPage() {
                   className="h-8 w-full rounded-full border border-border bg-transparent pl-8 pr-2 text-xs text-foreground outline-none placeholder:text-muted-foreground/60 focus:border-primary/60"
                 />
               </div>
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => setFilterOpen((o) => !o)}
-                className={cn("h-8 w-8 shrink-0 rounded-full border-border bg-transparent", filterOpen && "bg-raised")}
-                title="Filters and calendars"
-                aria-label="Filters and calendars"
-                aria-expanded={filterOpen}
-              >
-                <Filter className="h-4 w-4" />
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="icon" className="h-8 w-8 shrink-0 cursor-pointer rounded-full border-border bg-transparent" aria-label="Leave and holidays" title="Leave and holidays">
+                    <MoreHorizontal className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52">
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setEditingLeave(null);
+                      setLeaveDialogOpen(true);
+                    }}
+                  >
+                    <Palmtree className="mr-2 h-3.5 w-3.5" /> Request leave / WFH
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setLeaveReportOpen(true)}>
+                    <FileText className="mr-2 h-3.5 w-3.5" /> Leave report
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => setHolidaysSheetOpen(true)}>
+                    <Building2 className="mr-2 h-3.5 w-3.5" /> Office holidays ({customHolidays.length})
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
 
-          {/* Filter panel */}
-          {(
-            <div className={cn("mx-3 mb-3 space-y-3 rounded-lg border border-border bg-card p-2.5 md:mx-4", !filterOpen && "hidden")}>
-              <div className="flex flex-wrap items-center gap-2">
-                <Select value={status} onValueChange={setStatus}>
-                  <SelectTrigger className="h-8 w-[calc(50%-0.25rem)] text-xs bg-background sm:w-32"><SelectValue placeholder="Status" /></SelectTrigger>
+          {/* Filters and legend, always visible */}
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-y border-border px-3 py-2 md:px-4">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {isManager && (
+                <div className="flex items-center rounded-full border border-border p-0.5">
+                  {([[true, "My tasks"], [false, "Everyone"]] as const).map(([mine, label]) => (
+                    <button
+                      key={label}
+                      type="button"
+                      aria-pressed={myTasksOnly === mine}
+                      onClick={() => {
+                        setMyTasksOnly(mine);
+                        if (mine) setAssignee(ALL);
+                      }}
+                      className={cn(
+                        "h-6 cursor-pointer rounded-full px-2.5 text-xs font-medium transition-colors",
+                        myTasksOnly === mine ? "bg-accent text-foreground" : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              <Select value={status} onValueChange={setStatus}>
+                <SelectTrigger aria-label="Status" className={FILTER_PILL}><SelectValue /></SelectTrigger>
+                <SelectContent className="bg-popover text-popover-foreground">
+                  <SelectItem value={ALL}>All statuses</SelectItem>
+                  {["To Do", "In Progress", "In Review", "Completed", "Blocked", "On Hold"].map((s) => <SelectItem key={s} value={s}>{s}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Select value={priority} onValueChange={setPriority}>
+                <SelectTrigger aria-label="Priority" className={FILTER_PILL}><SelectValue /></SelectTrigger>
+                <SelectContent className="bg-popover text-popover-foreground">
+                  <SelectItem value={ALL}>All priorities</SelectItem>
+                  {["High", "Medium", "Low"].map((p) => <SelectItem key={p} value={p}>{p}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              {isManager && (
+                <Select
+                  value={assignee}
+                  onValueChange={(v) => {
+                    setAssignee(v);
+                    // Someone else's tasks are hidden while "My tasks" is on
+                    if (v !== ALL && v !== user?.id) setMyTasksOnly(false);
+                  }}
+                >
+                  <SelectTrigger aria-label="Assignee" className={FILTER_PILL}><SelectValue /></SelectTrigger>
                   <SelectContent className="bg-popover text-popover-foreground">
-                    <SelectItem value={ALL}>All Status</SelectItem>
-                    <SelectItem value="To Do">To Do</SelectItem>
-                    <SelectItem value="In Progress">In Progress</SelectItem>
-                    <SelectItem value="In Review">In Review</SelectItem>
-                    <SelectItem value="Completed">Completed</SelectItem>
-                    <SelectItem value="Blocked">Blocked</SelectItem>
-                    <SelectItem value="On Hold">On Hold</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Select value={priority} onValueChange={setPriority}>
-                  <SelectTrigger className="h-8 w-[calc(50%-0.25rem)] text-xs bg-background sm:w-32"><SelectValue placeholder="Priority" /></SelectTrigger>
-                  <SelectContent className="bg-popover text-popover-foreground">
-                    <SelectItem value={ALL}>All Priority</SelectItem>
-                    <SelectItem value="High">High</SelectItem>
-                    <SelectItem value="Medium">Medium</SelectItem>
-                    <SelectItem value="Low">Low</SelectItem>
-                  </SelectContent>
-                </Select>
-                <Select value={assignee} onValueChange={setAssignee}>
-                  <SelectTrigger className="h-8 w-[calc(50%-0.25rem)] text-xs bg-background sm:w-40"><SelectValue placeholder="Assignee" /></SelectTrigger>
-                  <SelectContent className="bg-popover text-popover-foreground">
-                    <SelectItem value={ALL}>All Assignees</SelectItem>
+                    <SelectItem value={ALL}>All assignees</SelectItem>
                     {profiles.map((p) => <SelectItem key={p.id} value={p.id}>{p.display_name}</SelectItem>)}
                   </SelectContent>
                 </Select>
-                <button
-                  type="button"
-                  onClick={() => setMyTasksOnly(!myTasksOnly)}
-                  className={cn(
-                    "h-8 px-3 rounded-md border text-xs font-medium transition-all cursor-pointer flex items-center gap-1.5",
-                    myTasksOnly
-                      ? "border-primary bg-primary/10 text-primary"
-                      : "border-border bg-background hover:bg-muted text-muted-foreground"
-                  )}
-                >
-                  <User className="h-3.5 w-3.5" />
-                  My Tasks Only
+              )}
+              {filtersActive && (
+                <button type="button" onClick={clearFilters} className="inline-flex h-7 cursor-pointer items-center gap-1 px-2 text-xs text-muted-foreground hover:text-foreground">
+                  <X className="h-3 w-3" /> Clear
                 </button>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setHolidaysSheetOpen(true)}
-                  className="h-8 text-xs gap-1.5 border-primary/30 text-primary hover:bg-primary/10 font-medium sm:ml-auto"
-                >
-                  <Building2 className="w-3.5 h-3.5" />
-                  Office Holidays ({customHolidays.length})
-                </Button>
-              </div>
-              {/* Calendar layers (mobile / tablet; desktop uses the sidebar) */}
-              <div className="flex flex-wrap items-start justify-between gap-3 border-t border-border pt-3">
-                <LayerToggles layers={layerVisible} onToggle={handleToggleLayer} />
-                <div className="flex flex-wrap gap-1.5">
-                  {([["team", "Team Calendar"], ["leaves", "Leaves"], ["leaveReport", "Leave Report"]] as const).map(([key, label]) => (
-                    <Button key={key} size="sm" variant="outline" onClick={() => handleSidebarNav(key)} className="h-8 rounded-full border-border bg-transparent text-xs">
-                      {label}
-                    </Button>
-                  ))}
-                </div>
-              </div>
+              )}
             </div>
-          )}
+            <CalendarLegend kinds={legendKinds} visible={layerVisible} onToggle={handleToggleLayer} />
+          </div>
 
           {/* Active view (scrolls inside the card on desktop) */}
           <div className="min-h-0 lg:flex-1 lg:overflow-y-auto">
@@ -754,10 +755,10 @@ function CalendarPage() {
 
       {/* Sheet showing tasks & leaves for a specific date */}
       <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
-        <SheetContent className="sm:max-w-md w-full overflow-y-auto bg-card border-border">
-          <SheetHeader className="border-b border-border pb-4">
-            <SheetTitle className="text-lg font-semibold flex items-center gap-2 text-foreground">
-              <CalendarIcon className="h-5 w-5 text-primary" />
+        <SheetContent className="w-full overflow-y-auto border-border bg-card p-4 sm:max-w-lg sm:p-6">
+          <SheetHeader className="border-b border-border pb-4 text-left">
+            <SheetTitle className="flex items-center gap-2 pr-8 text-base font-semibold text-foreground">
+              <CalendarIcon className="h-4 w-4 shrink-0 text-muted-foreground" />
               {selectedDate && selectedDate.toLocaleDateString("en-US", { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
             </SheetTitle>
             <SheetDescription className="text-xs text-muted-foreground">
@@ -795,7 +796,7 @@ function CalendarPage() {
                   return (
                     <div
                       key={l.id}
-                      className="p-3 rounded-xl border border-border bg-card/90 hover:bg-muted/30 text-xs flex items-start justify-between gap-3 shadow-none transition-colors"
+                      className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 rounded-lg border border-border p-3 text-xs transition-colors hover:bg-raised"
                     >
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2">
@@ -819,7 +820,7 @@ function CalendarPage() {
                           <p className="text-[10px] text-muted-foreground/80 italic pl-4">Handover: {l.handover_note}</p>
                         )}
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
+                      <div className="ml-auto flex shrink-0 items-center gap-1.5">
                         <span className="text-[10px] font-medium text-muted-foreground px-2 py-0.5 rounded-md bg-muted/60 border border-border">
                           {l.days_count}d
                         </span>
@@ -922,16 +923,16 @@ function CalendarPage() {
           </div>
 
           {/* List of Tasks */}
-          <div className="py-4 space-y-2">
-            <div className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+          <div className="py-4">
+            <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-foreground">
               <span>Scheduled Tasks ({selectedDateTasks.length})</span>
             </div>
             {selectedDateTasks.length > 0 ? (
               selectedDateTasks.map((t) => {
                 const full = dayFull[t.id];
-                if (!full) return <div key={t.id} className="h-16 rounded-md bg-muted/30 animate-pulse" />;
+                if (!full) return <div key={t.id} className="mb-2 h-16 animate-pulse rounded-md bg-muted/30" />;
                 return (
-                  <div key={t.id} className="relative">
+                  <div key={t.id} className="relative border-t border-border">
                     <TaskCard
                       task={full}
                       assignee={profiles.find((p) => p.id === t.assigned_to)}
@@ -941,6 +942,7 @@ function CalendarPage() {
                       onChanged={load}
                       compact
                       variant="row"
+                      narrow
                     />
                   </div>
                 );

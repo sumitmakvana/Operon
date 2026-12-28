@@ -100,6 +100,7 @@ export function TaskCard({
   onSelectToggle,
   hideStatusBadge = false,
   variant = "card",
+  narrow = false,
 }: {
   task: Task;
   rank?: number;
@@ -116,6 +117,8 @@ export function TaskCard({
   hideStatusBadge?: boolean;
   /** "row" is the compact one-line list layout; it uses the same controls as the card. */
   variant?: "card" | "row";
+  /** Row inside a side panel: title on its own line, details and actions below it, at any screen size. */
+  narrow?: boolean;
 }) {
   const [blockOpen, setBlockOpen] = useState(false);
   const [onHoldOpen, setOnHoldOpen] = useState(false);
@@ -293,8 +296,8 @@ export function TaskCard({
         <div
           className={cn(
             "flex items-center gap-1 rounded-lg z-20 transition-opacity duration-150",
-            row ? "sm:absolute sm:right-full sm:mr-2 sm:top-1/2 sm:-translate-y-1/2 sm:bg-popover sm:border sm:border-border sm:p-0.5" : "relative ml-auto shrink-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2 md:p-0.5 md:bg-popover md:border md:border-border",
-            completeModalOpen ? "opacity-100 pointer-events-auto" : "opacity-100 pointer-events-auto md:opacity-0 md:pointer-events-none md:group-hover:opacity-100 md:group-hover:pointer-events-auto md:focus-within:opacity-100 md:focus-within:pointer-events-auto"
+            narrow ? "relative ml-auto shrink-0" : row ? "sm:absolute sm:right-full sm:mr-2 sm:top-1/2 sm:-translate-y-1/2 sm:bg-popover sm:border sm:border-border sm:p-0.5" : "relative ml-auto shrink-0 md:absolute md:right-0 md:top-1/2 md:-translate-y-1/2 md:p-0.5 md:bg-popover md:border md:border-border",
+            completeModalOpen || narrow ? "opacity-100 pointer-events-auto" : "opacity-100 pointer-events-auto md:opacity-0 md:pointer-events-none md:group-hover:opacity-100 md:group-hover:pointer-events-auto md:focus-within:opacity-100 md:focus-within:pointer-events-auto"
           )}
         >
           <TooltipProvider delayDuration={100}>
@@ -714,10 +717,15 @@ export function TaskCard({
                       e.stopPropagation();
                       handleCarryWithTimer();
                     }}
-                    className="inline-flex shrink-0 items-center justify-center gap-1.5 h-6 px-2.5 rounded-md whitespace-nowrap leading-none bg-transparent border border-slate-600 text-slate-300 hover:bg-accent hover:text-slate-100 text-[11px] font-medium transition-colors cursor-pointer disabled:opacity-50"
+                    title="Carry to tomorrow"
+                    aria-label="Carry to tomorrow"
+                    className={cn(
+                      "inline-flex shrink-0 items-center justify-center h-6 rounded-md text-slate-300 hover:bg-accent hover:text-slate-100 transition-colors cursor-pointer disabled:opacity-50",
+                      narrow ? "w-6" : "gap-1.5 px-2.5 whitespace-nowrap leading-none bg-transparent border border-slate-600 text-[11px] font-medium",
+                    )}
                   >
                     {carryBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <CalendarClock className="h-3 w-3" />}
-                    Carry to tomorrow
+                    {!narrow && "Carry to tomorrow"}
                   </button>
                 )}
     </>
@@ -865,10 +873,10 @@ export function TaskCard({
           )}
           onClick={openDetail}
         >
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 min-h-11 px-3 py-1.5 sm:flex-nowrap md:px-4">
+          <div className={cn("flex flex-wrap items-center gap-x-2.5 gap-y-1 min-h-11", narrow ? "px-2 py-2" : "px-3 py-1.5 sm:flex-nowrap md:px-4")}>
             {selectBox}
             {priorityControl}
-            {task.task_code && (
+            {task.task_code && !narrow && (
               <span className="hidden w-[4.75rem] shrink-0 truncate text-xs tabular-nums text-muted-foreground lg:block">{task.task_code}</span>
             )}
             {statusControl}
@@ -880,6 +888,18 @@ export function TaskCard({
             >
               {task.task_name}
             </button>
+            {narrow ? (
+              <div className="flex w-full flex-wrap items-center gap-x-2 gap-y-1 pl-1.5">
+                {task.task_code && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">{task.task_code}</span>}
+                {datePicker}
+                {avatarControl}
+                <CompletionBadges task={task} />
+                <div className="ml-auto flex shrink-0 items-center gap-1">
+                  {carryControl}
+                  {quickActions}
+                </div>
+              </div>
+            ) : (
             <div className="relative flex w-full shrink-0 flex-wrap items-center justify-end gap-2 sm:w-auto sm:flex-nowrap">
               {quickActions}
               <CompletionBadges task={task} />
@@ -895,9 +915,10 @@ export function TaskCard({
               {avatarControl}
               <div className="flex shrink-0 justify-end sm:w-[6.5rem]">{datePicker}</div>
             </div>
+            )}
           </div>
           {(task.status === "In Review" || completeModalOpen) && (
-            <div className="px-3 pb-2 empty:hidden md:px-4 sm:pl-11 space-y-2">{extras}</div>
+            <div className={cn("px-3 pb-2 empty:hidden space-y-2", !narrow && "md:px-4 sm:pl-11")}>{extras}</div>
           )}
         </div>
       ) : (
