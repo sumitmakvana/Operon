@@ -3,6 +3,8 @@ import { useNavigate } from "@tanstack/react-router";
 
 const SOUND_PREF_KEY = "operon_notif_sound_enabled";
 const DESKTOP_PREF_KEY = "operon_notif_desktop_enabled";
+/** Keeps the Settings switch and the account menu toggle in step on the same page. */
+const SOUND_PREF_EVENT = "operon:notif-sound-changed";
 
 // Pleasant 2-tone chime using Web Audio API (no external asset download needed)
 export function playNotificationChime() {
@@ -194,7 +196,14 @@ export function useBrowserNotifications(
     setSoundEnabledState(enabled);
     if (typeof window !== "undefined") {
       localStorage.setItem(SOUND_PREF_KEY, String(enabled));
+      window.dispatchEvent(new Event(SOUND_PREF_EVENT));
     }
+  }, []);
+
+  useEffect(() => {
+    const sync = () => setSoundEnabledState(isNotifSoundEnabled());
+    window.addEventListener(SOUND_PREF_EVENT, sync);
+    return () => window.removeEventListener(SOUND_PREF_EVENT, sync);
   }, []);
 
   const setDesktopEnabled = useCallback((enabled: boolean) => {

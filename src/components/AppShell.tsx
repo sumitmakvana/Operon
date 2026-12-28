@@ -66,14 +66,7 @@ import { GlobalSearchModal } from "@/components/GlobalSearchModal";
 import { DraggableNotepadModal } from "@/components/notebook/DraggableNotepadModal";
 import { DockNotepadBar } from "@/components/notebook/DockNotepadBar";
 import type { Task } from "@/lib/types";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-} from "@/components/ui/dropdown-menu";
+import { UserMenu } from "@/components/UserMenu";
 import { Sheet, SheetContent, SheetClose } from "@/components/ui/sheet";
 
 const memberNav = [
@@ -321,38 +314,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {...(sidebarHidden ? { inert: true } : {})}
       >
         <div className="mb-2 flex h-9 items-center gap-1">
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button type="button" className="flex h-8 cursor-pointer items-center gap-2 rounded-lg px-1.5 text-sm font-semibold outline-none transition-colors hover:bg-secondary">
-                <img src="/brand/operon-logo-on-dark.png" alt="" className="h-5 w-auto object-contain grayscale brightness-150" />
-                Operon
-                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="start" className="w-56">
-              <DropdownMenuItem asChild>
-                <Link to={isManager ? "/team-capacity" : "/my-day"} className="cursor-pointer">Home</Link>
-              </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link to="/settings/notifications" className="cursor-pointer">Settings</Link>
-              </DropdownMenuItem>
-              {isAdmin && (
-                <>
-                  <DropdownMenuItem asChild>
-                    <Link to="/configure" className="cursor-pointer">Configure</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/admin" className="cursor-pointer">Admin Controls</Link>
-                  </DropdownMenuItem>
-                </>
-              )}
-              <DropdownMenuItem asChild>
-                <Link to="/desktop-hub" className="cursor-pointer">Download desktop app</Link>
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">Sign Out</DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Link
+            to={isManager ? "/team-capacity" : "/my-day"}
+            aria-label="Operon home"
+            className="flex h-8 items-center gap-2 rounded-lg px-1.5 text-sm font-semibold outline-none transition-colors hover:bg-secondary focus-visible:ring-1 focus-visible:ring-ring"
+          >
+            <img src="/brand/operon-logo-on-dark.png" alt="" className="h-5 w-auto object-contain grayscale brightness-150" />
+            Operon
+          </Link>
           <button type="button" className={cn(iconButton, "ml-auto")} onClick={() => setSearchModalOpen(true)} title="Search" aria-label="Search">
             <Search className="h-4 w-4" />
           </button>
@@ -445,58 +414,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
             {/* Profile Dropdown */}
             {user ? (
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="group flex h-7 cursor-pointer select-none items-center gap-2 rounded-full pl-0.5 pr-2 text-muted-foreground outline-none transition-colors hover:bg-secondary hover:text-foreground"
-                  >
-                    {profile?.avatar_url ? (
-                      <img
-                        src={profile.avatar_url}
-                        alt={displayName}
-                        className="h-6 w-6 rounded-full object-cover shrink-0"
-                      />
-                    ) : (
-                      <div className="h-6 w-6 rounded-full bg-accent text-foreground flex items-center justify-center text-[10px] font-semibold shrink-0">
-                        {userAvatarInitial}
-                      </div>
-                    )}
-                    <span className="hidden max-w-[120px] truncate text-xs font-medium lg:inline-block">
-                      {displayName}
-                    </span>
-                    <ChevronDown className="hidden h-3.5 w-3.5 lg:block" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel className="font-normal">
-                    <div className="flex flex-col space-y-1">
-                      <p className="text-sm font-semibold leading-none">{displayName}</p>
-                      <p className="text-xs leading-none text-muted-foreground truncate">
-                        {profile?.email || user.email}
-                      </p>
-                    </div>
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link to="/settings/notifications" className="cursor-pointer">
-                      <Settings className="mr-2 h-4 w-4" />
-                      <span>Settings</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link to="/settings/password" className="cursor-pointer">
-                      <KeyRound className="mr-2 h-4 w-4" />
-                      <span>Change password</span>
-                    </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem onClick={handleLogout} className="text-destructive cursor-pointer">
-                    <LogOut className="mr-2 h-4 w-4" />
-                    <span>Sign Out</span>
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+              <UserMenu
+                name={displayName}
+                email={profile?.email || user.email}
+                avatarUrl={profile?.avatar_url}
+                isAdmin={isAdmin}
+                onSignOut={handleLogout}
+              />
             ) : null}
           </header>
         </div>

@@ -168,3 +168,12 @@ Presentation only. No API calls, permissions, calculations or saved data changed
   and table. Members see the same page without "Save Snapshot" and "Carry Forward All Tasks", as before.
 - **New:** `StatusDot`, the shared coloured dot. An empty search result now says so instead of
   "All team members have submitted".
+
+## One account menu (28 December 2026)
+
+- The sidebar "Operon" menu is gone. The logo is now a plain link to the user's home page (My Day for members,
+  Team Capacity for managers, the same page the old "Home" item opened).
+- The top-right avatar opens the only account menu (`UserMenu`): Settings, Notification sound, Change password,
+  Download desktop app, then Configure and Admin Controls for admins only, then Sign Out.
+- "Notification sound" uses the same saved preference as the Audio Chime switch in Settings.
+- No Theme item: the app has no theme switch.
