@@ -10,7 +10,7 @@
  */
 import { useCallback, useEffect, useRef } from "react";
 import { toast } from "sonner";
-import { X } from "lucide-react";
+import { toastIcons } from "@/components/ui/toast-icons";
 import { useAuth } from "@/hooks/use-auth";
 import { useRealtimeTasks } from "@/hooks/use-realtime-tasks";
 import {
@@ -210,48 +210,52 @@ export function PlannedHoursAlertManager() {
       // Custom toast: three buttons (sonner's built-in toast only has two).
       toast.custom(
         (id) => (
-          <div className="relative w-[356px] max-w-full rounded-lg border border-border bg-popover p-3 pr-8 text-popover-foreground shadow-none">
+          <div className="toast-card relative flex w-[356px] max-w-full items-start gap-3 py-3.5 pl-4 pr-10 max-[600px]:w-full">
             <button
               type="button"
               aria-label="Close"
               title="Close (the timer still auto-pauses on time)"
-              className="absolute right-2 top-2 rounded p-0.5 text-muted-foreground hover:bg-accent hover:text-foreground"
+              className="toast-close absolute right-2.5 top-3 grid size-6 cursor-pointer place-items-center rounded-md"
               onClick={() => toast.dismiss(id)}
             >
-              <X className="h-4 w-4" />
+              {toastIcons.close}
             </button>
-            <p className="text-sm">{body}</p>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              <button
-                type="button"
-                className="rounded-md bg-primary px-2.5 py-1 text-xs font-medium text-primary-foreground hover:opacity-90"
-                onClick={() => {
-                  toast.dismiss(id);
-                  void runAction("mark-done", info.id);
-                }}
-              >
-                Mark Done
-              </button>
-              <button
-                type="button"
-                className="rounded-md border border-border bg-muted px-2.5 py-1 text-xs font-medium hover:bg-accent"
-                onClick={() => {
-                  toast.dismiss(id);
-                  void runAction("extend", info.id);
-                }}
-              >
-                Extend +{EXTEND_LABEL}
-              </button>
-              <button
-                type="button"
-                className="rounded-md border border-border bg-muted px-2.5 py-1 text-xs font-medium hover:bg-accent"
-                onClick={() => {
-                  toast.dismiss(id);
-                  void runAction("pause-now", info.id);
-                }}
-              >
-                Pause Now
-              </button>
+            <span className="mt-px shrink-0">{toastIcons.warning}</span>
+            <div className="min-w-0 flex-1">
+              <p className="toast-title">Planned time reached</p>
+              <p className="toast-description mt-0.5">{body}</p>
+              <div className="mt-2.5 flex flex-wrap gap-1">
+                <button
+                  type="button"
+                  className="rounded-md bg-primary px-2 py-1 text-xs font-medium text-primary-foreground hover:opacity-90"
+                  onClick={() => {
+                    toast.dismiss(id);
+                    void runAction("mark-done", info.id);
+                  }}
+                >
+                  Mark Done
+                </button>
+                <button
+                  type="button"
+                  className="rounded-md border border-border bg-muted px-2 py-1 text-xs font-medium hover:bg-accent"
+                  onClick={() => {
+                    toast.dismiss(id);
+                    void runAction("extend", info.id);
+                  }}
+                >
+                  Extend +{EXTEND_LABEL}
+                </button>
+                <button
+                  type="button"
+                  className="rounded-md border border-border bg-muted px-2 py-1 text-xs font-medium hover:bg-accent"
+                  onClick={() => {
+                    toast.dismiss(id);
+                    void runAction("pause-now", info.id);
+                  }}
+                >
+                  Pause Now
+                </button>
+              </div>
             </div>
           </div>
         ),

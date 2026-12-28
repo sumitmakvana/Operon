@@ -178,7 +178,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <LoadingProvider>
         <Outlet />
-        <Toaster position="top-right" />
+        <Toaster />
       </LoadingProvider>
     </QueryClientProvider>
   );

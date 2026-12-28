@@ -32,6 +32,7 @@ import {
 } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { toastIcons } from "@/components/ui/toast-icons";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { showDesktopNotification } from "@/hooks/use-browser-notifications";
@@ -126,6 +127,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     );
     toast(n.title || "Operon Notification", {
       description: n.body || undefined,
+      icon: toastIcons.info,
       action: {
         label: "View",
         onClick: () => {

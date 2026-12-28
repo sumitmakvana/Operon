@@ -627,3 +627,108 @@ html.ux4g-high-contrast-light img[src*="operon-logo-on-dark"] { filter: brightne
 
 /* The preview sets numbers and codes in the UI font; real code blocks stay monospaced. */
 .font-mono:not(pre):not(code):not(textarea) { font-family: var(--font-sans, "Inter Variable", sans-serif); font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------
+ * Toasts (sonner). One dark card for every type; only the icon is coloured.
+ * .toast-card / .toast-title / .toast-description / .toast-close are for toast.custom() content.
+ * ------------------------------------------------------------------ */
+:root {
+  --toast-bg: #16161b;
+  --toast-border: #222226;
+  --toast-title: #f4f4f5;
+  --toast-description: #a1a1aa;
+  --toast-hover: #222226;
+  --toast-success: #10b981;
+  --toast-error: #ef4444;
+  --toast-warning: #f59e0b;
+  --toast-info: #a1a1aa;
+}
+/* The accessibility toolbar's contrast themes keep their own colours */
+html.ux4g-high-contrast-dark,
+html.ux4g-high-contrast-light {
+  --toast-bg: var(--popover);
+  --toast-border: var(--border);
+  --toast-title: var(--popover-foreground);
+  --toast-description: var(--popover-foreground);
+  --toast-hover: var(--accent);
+  --toast-info: var(--popover-foreground);
+}
+html.ux4g-high-contrast-light {
+  --toast-success: #0b5d1e;
+  --toast-error: #a30000;
+  --toast-warning: #6b4a00;
+}
+
+.toast-card,
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] {
+  background: var(--toast-bg);
+  border: 1px solid var(--toast-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  color: var(--toast-title);
+}
+.toast-title,
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] [data-title] {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--toast-title);
+}
+.toast-description,
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] [data-description] {
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 18px;
+  color: var(--toast-description);
+}
+.toast-close,
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] [data-close-button] {
+  color: var(--toast-description);
+  transition: background-color 0.15s, color 0.15s;
+}
+.toast-close:hover,
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] [data-close-button]:hover {
+  background: var(--toast-hover);
+  color: var(--toast-title);
+}
+
+[data-sonner-toaster].app-toaster { font-family: inherit; }
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] {
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 40px 14px 16px;
+}
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] [data-icon] {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+}
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] [data-icon] svg { margin: 0; }
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] [data-content] {
+  flex: 1;
+  min-width: 0;
+}
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] [data-close-button] {
+  top: 12px;
+  right: 10px;
+  left: auto;
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 6px;
+  transform: none;
+}
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] [data-close-button]:not(:hover) { background: transparent; }
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] :is([data-button], [data-cancel]) {
+  align-self: center;
+  border: 1px solid var(--toast-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--toast-title);
+}
+[data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] :is([data-button], [data-cancel]):hover { background: var(--toast-hover); }
+[data-sonner-toaster].app-toaster [data-sonner-toast]:focus-visible,
+[data-sonner-toaster].app-toaster [data-sonner-toast] button:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
