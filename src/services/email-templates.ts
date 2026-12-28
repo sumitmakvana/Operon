@@ -1,4 +1,13 @@
+import { emailActionUrl } from "@/lib/push-action-token.server";
 import type { Task } from "@/lib/types";
+
+interface ActionLinkOptions {
+  /**
+   * Include the one-click buttons (default). They let whoever receives the email act as `userId`,
+   * so pass false unless the email goes only to that user.
+   */
+  actionLinks?: boolean;
+}
 
 /**
  * Base email layout helper matching the exact Operon UI mockup design.
@@ -408,6 +417,7 @@ export function getUncompletedEodTasksHtml(
   userId: string,
   tasks: Task[],
   origin: string,
+  { actionLinks = true }: ActionLinkOptions = {},
 ): string {
   if (tasks.length === 0) {
     const cardHtml = `
@@ -435,8 +445,13 @@ export function getUncompletedEodTasksHtml(
   let listHtml = "";
   for (const t of tasks) {
     const codeStr = t.task_code ? `[${t.task_code}] ` : "";
-    const completeUrl = `${origin}/api/public/actions/complete-task?taskId=${t.id}&userId=${userId}`;
-    const carryUrl = `${origin}/api/public/actions/carry-forward-task?taskId=${t.id}&userId=${userId}`;
+    const completeUrl = actionLinks && emailActionUrl(origin, userId, t.id, "email-complete");
+    const carryUrl = actionLinks && emailActionUrl(origin, userId, t.id, "email-carry");
+    const buttons =
+      completeUrl && carryUrl
+        ? `<a href="${completeUrl}" class="btn-blue">Mark Completed</a>
+          <a href="${carryUrl}" class="btn-outline">Carry Forward</a>`
+        : `<a href="${origin}/my-day" class="btn-blue">Open in Operon</a>`;
 
     listHtml += `
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px;">
@@ -447,8 +462,7 @@ export function getUncompletedEodTasksHtml(
           Status: <span style="color: #2563eb; font-weight: 600;">${t.status}</span>
         </div>
         <div>
-          <a href="${completeUrl}" class="btn-blue">Mark Completed</a>
-          <a href="${carryUrl}" class="btn-outline">Carry Forward</a>
+          ${buttons}
         </div>
       </div>
     `;
@@ -594,11 +608,16 @@ export function getZeroTasksNudgeHtml(userId: string, origin: string): string {
  * Generate HTML for unstarted tasks nudge.
  * Route target: /today
  */
-export function getUnstartedTasksNudgeHtml(userId: string, tasks: Task[], origin: string): string {
+export function getUnstartedTasksNudgeHtml(
+  userId: string,
+  tasks: Task[],
+  origin: string,
+  { actionLinks = true }: ActionLinkOptions = {},
+): string {
   let listHtml = "";
   for (const t of tasks) {
     const codeStr = t.task_code ? `[${t.task_code}] ` : "";
-    const startUrl = `${origin}/api/public/actions/start-task?taskId=${t.id}&userId=${userId}`;
+    const startUrl = actionLinks && emailActionUrl(origin, userId, t.id, "email-start");
     listHtml += `
       <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;">
         <table style="width: 100%; border-collapse: collapse;">
@@ -607,7 +626,7 @@ export function getUnstartedTasksNudgeHtml(userId: string, tasks: Task[], origin
               <div style="font-size: 13px; font-weight: 700; color: #0f172a;">${codeStr}${t.task_name}</div>
             </td>
             <td style="text-align: right; vertical-align: middle; width: 100px;">
-              <a href="${startUrl}" class="btn-blue" style="padding: 6px 12px; font-size: 12px;">Start Task</a>
+              <a href="${startUrl || `${origin}/today`}" class="btn-blue" style="padding: 6px 12px; font-size: 12px;">${startUrl ? "Start Task" : "Open"}</a>
             </td>
           </tr>
         </table>
