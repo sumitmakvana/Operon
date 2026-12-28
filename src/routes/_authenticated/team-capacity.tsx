@@ -1665,7 +1665,7 @@ function TeamCapacityPage() {
                             <CapacityGrid rows={sortedMembers} columns={projectColumns(group.projectName)} getRowKey={(m) => m.profile.id} />
                           </div>
                         ) : sortedMembers.length > 0 ? (
-                          <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5">
+                          <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                             {sortedMembers.map((m) => {
                               const p = m.profile;
                               const liveTask = m.activeTasks[0]; // ONLY In Progress task!
@@ -1682,13 +1682,13 @@ function TeamCapacityPage() {
                                 <div
                                   key={p.id}
                                   className={cn(
-                                    "flex min-w-0 flex-col gap-2 rounded-lg border border-border bg-card p-2.5 text-xs transition-colors hover:bg-raised",
+                                    "flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-card p-3 text-[13px] transition-colors hover:bg-raised",
                                     isOnLeave && "opacity-70"
                                   )}
                                 >
-                                  {/* Header: avatar, name, availability */}
-                                  <div className="flex min-w-0 items-center gap-2">
-                                    <button type="button" onClick={() => setInspectMemberId(p.id)} className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left">
+                                  {/* Header: avatar and name, availability below */}
+                                  <div className="flex min-w-0 flex-col items-start gap-2">
+                                    <button type="button" onClick={() => setInspectMemberId(p.id)} className="flex min-w-0 max-w-full cursor-pointer items-center gap-2 text-left">
                                       <Avatar className="h-5 w-5 shrink-0">
                                         {p.avatar_url ? (
                                           <AvatarImage src={p.avatar_url} alt={p.display_name} />
@@ -1700,7 +1700,7 @@ function TeamCapacityPage() {
                                       </Avatar>
                                       <span className="truncate text-[13px] font-medium text-foreground" title={p.display_name}>{p.display_name}</span>
                                     </button>
-                                    <div className="flex min-w-0 shrink-0 items-center gap-1">
+                                    <div className="flex min-w-0 max-w-full items-center gap-1.5">
                                       {isWfh && !isOnLeave && <span className="text-[10px] text-muted-foreground">WFH</span>}
                                       {availabilityPill(memberInfo?.capacityStatus, !!isOnLeave)}
                                     </div>
@@ -1817,39 +1817,41 @@ function TeamCapacityPage() {
                                       </div>
                                     </div>
                                   ) : (
-                                    <div className="space-y-1">
+                                    <div className="space-y-2">
                                       {[
-                                        { label: "Now", task: liveTask, empty: isOnLeave ? "On leave" : "No active task" },
+                                        { label: "Current", task: liveTask, empty: isOnLeave ? "On leave" : "No active task" },
                                         { label: "Next", task: queuedTask, empty: "—" },
                                       ].map((slot) => (
-                                        <div key={slot.label} className="flex min-w-0 items-center gap-2">
-                                          <span className="w-8 shrink-0 text-[11px] text-muted-foreground">{slot.label}</span>
-                                          {slot.task ? (
-                                            <>
-                                              {slot.label === "Now" && (
-                                                <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", slot.task.started_at ? "bg-emerald-400" : "border border-muted-foreground")} title={slot.task.started_at ? "Timer on" : "Timer paused"} />
-                                              )}
+                                        <div key={slot.label} className="min-w-0">
+                                          <div className="text-xs text-muted-foreground">{slot.label}</div>
+                                          <div className="flex min-w-0 items-center gap-2">
+                                            {slot.task ? (
+                                              <>
+                                                {slot.label === "Current" && (
+                                                  <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", slot.task.started_at ? "bg-emerald-400" : "border border-muted-foreground")} title={slot.task.started_at ? "Timer on" : "Timer paused"} />
+                                                )}
+                                                <button
+                                                  type="button"
+                                                  onClick={() => setActiveTaskModalItem({ task: slot.task!, member: p })}
+                                                  title={slot.task.task_name}
+                                                  className="min-w-0 flex-1 cursor-pointer truncate text-left text-[13px] text-foreground hover:underline"
+                                                >
+                                                  {slot.task.task_name}
+                                                </button>
+                                              </>
+                                            ) : (
+                                              <span className="min-w-0 flex-1 truncate text-[13px] text-muted-foreground">{slot.empty}</span>
+                                            )}
+                                            {slot.label === "Current" && !slot.task && !isOnLeave && (
                                               <button
                                                 type="button"
-                                                onClick={() => setActiveTaskModalItem({ task: slot.task!, member: p })}
-                                                title={slot.task.task_name}
-                                                className="min-w-0 flex-1 cursor-pointer truncate text-left text-xs text-foreground hover:underline"
+                                                onClick={() => handleAssignTask(p.id, isIdle ? undefined : group.projectName)}
+                                                className="shrink-0 cursor-pointer text-xs text-muted-foreground hover:text-foreground"
                                               >
-                                                {slot.task.task_name}
+                                                + Assign
                                               </button>
-                                            </>
-                                          ) : (
-                                            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{slot.empty}</span>
-                                          )}
-                                          {slot.label === "Now" && !slot.task && !isOnLeave && (
-                                            <button
-                                              type="button"
-                                              onClick={() => handleAssignTask(p.id, isIdle ? undefined : group.projectName)}
-                                              className="shrink-0 cursor-pointer text-[11px] text-muted-foreground hover:text-foreground"
-                                            >
-                                              + Assign
-                                            </button>
-                                          )}
+                                            )}
+                                          </div>
                                         </div>
                                       ))}
                                       {liveTask?.started_at && <TaskHoursBadges task={liveTask} variant="badges" className="max-w-full shrink-0 text-[11px]" />}
