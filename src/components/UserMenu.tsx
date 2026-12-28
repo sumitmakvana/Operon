@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { Link } from "@tanstack/react-router";
 import { Bell, BellOff, ChevronDown, Download, KeyRound, LogOut, Settings, ShieldAlert, SlidersHorizontal } from "lucide-react";
 import {
@@ -14,12 +15,28 @@ import { cn } from "@/lib/utils";
 const ITEM = "h-8 cursor-pointer gap-2.5 px-2 text-[13px] [&>svg]:text-muted-foreground";
 const SEPARATOR = "bg-border";
 
+/** "sumit.makwana" or "Sumit Makwana" -> "SM" */
+function initials(name: string) {
+  const parts = name.split(/[\s._-]+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "U") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+}
+
+const subscribeOnline = (onChange: () => void) => {
+  window.addEventListener("online", onChange);
+  window.addEventListener("offline", onChange);
+  return () => {
+    window.removeEventListener("online", onChange);
+    window.removeEventListener("offline", onChange);
+  };
+};
+const useIsOnline = () => useSyncExternalStore(subscribeOnline, () => navigator.onLine, () => true);
+
 function UserAvatar({ url, name, className }: { url?: string | null; name: string; className: string }) {
   return url ? (
     <img src={url} alt="" className={cn("shrink-0 rounded-full object-cover", className)} />
   ) : (
-    <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full bg-accent font-semibold text-foreground", className)}>
-      {name.charAt(0).toUpperCase()}
+    <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full bg-primary font-semibold text-primary-foreground", className)}>
+      {initials(name)}
     </span>
   );
 }
@@ -59,17 +76,27 @@ export function UserMenu({
   isAdmin: boolean;
   onSignOut: () => void;
 }) {
+  const online = useIsOnline();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
           type="button"
           aria-label={`Account menu for ${name}`}
-          className="flex h-7 shrink-0 cursor-pointer select-none items-center gap-2 rounded-full pl-0.5 pr-0.5 text-muted-foreground outline-none transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-secondary data-[state=open]:text-foreground lg:pr-2"
+          title={name}
+          className="flex h-7 shrink-0 cursor-pointer select-none items-center gap-1 rounded-full pl-0.5 pr-1.5 text-muted-foreground outline-none transition-colors hover:bg-secondary hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-secondary data-[state=open]:text-foreground"
         >
-          <UserAvatar url={avatarUrl} name={name} className="h-6 w-6 text-[10px]" />
-          <span className="hidden max-w-[120px] truncate text-xs font-medium lg:inline-block">{name}</span>
-          <ChevronDown className="hidden h-3.5 w-3.5 lg:block" />
+          <span className="relative">
+            <UserAvatar url={avatarUrl} name={name} className="h-6 w-6 text-[10px]" />
+            <span
+              aria-hidden
+              className={cn(
+                "absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-background",
+                online ? "bg-[var(--toast-success)]" : "bg-muted-foreground",
+              )}
+            />
+          </span>
+          <ChevronDown className="h-3.5 w-3.5" />
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={6} className="w-64 border-border bg-[var(--toast-bg)]">
