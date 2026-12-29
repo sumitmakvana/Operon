@@ -51,6 +51,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMyDayFreshness } from "@/lib/my-day-cache";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { loadMyProfile } from "@/lib/my-profile";
+import { useThemeSync } from "@/lib/theme-sync";
 import { cn } from "@/lib/utils";
 import { SyncStatusBadge } from "@/components/SyncStatusBadge";
 import { NotificationsModal } from "@/components/NotificationsModal";
@@ -119,6 +120,7 @@ const footerButton = "inline-flex h-7 cursor-pointer items-center gap-1.5 rounde
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, isManager, isAdmin } = useAuth();
+  useThemeSync(user?.id);
   // Another reviewer's decision refreshes every per-reviewer view on screen.
   const invalidateReviewDecisions = useInvalidateReviewDecisions();
   useReviewDecisionsRealtime(invalidateReviewDecisions, "shell-review-decisions");

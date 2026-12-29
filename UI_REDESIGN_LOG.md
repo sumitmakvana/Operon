@@ -177,3 +177,27 @@ Presentation only. No API calls, permissions, calculations or saved data changed
   Download desktop app, then Configure and Admin Controls for admins only, then Sign Out.
 - "Notification sound" uses the same saved preference as the Audio Chime switch in Settings.
 - No Theme item: the app has no theme switch.
+
+## Interface themes (29 December 2026)
+
+- **Settings > Appearance** (`/settings/appearance`, also in the account menu): System preference, Light, Pure Light,
+  Dark, Magic Blue, Classic Dark, Custom. System preference has its own Light and Dark choice; Custom takes a
+  background and an accent colour.
+- Dark is still the default, so nothing changes for anyone who does not pick a theme. The choice is saved per user in
+  `user_preferences.theme` (migration `20261229000000_user_preferences.sql`, run it before deploying). The browser keeps
+  a copy (`operon_theme`) so the page opens in the right colours; `lib/theme-sync.ts` keeps the two in step.
+- **How it works:** `lib/theme.ts` sets `data-theme` and `data-appearance` on `<html>`; the colours are in `styles.css`
+  under "Interface themes". Tailwind's colour families now point at four shared ramps, and light themes flip them, so
+  keep writing classes for dark (`text-slate-300`, `text-white`). Use tokens, not hex values, for new colours.
+- Sign-in screens stay dark. The accessibility contrast theme still wins over any interface theme.
+- Settings pages share one tab strip (`SettingsNav`), now shown to members too, with Appearance and Password added.
+
+## Settings access by role (29 December 2026)
+
+- Members get Appearance, Notifications and Password. Managers and admins also get Operations and Email Operations.
+  Members who open those two addresses directly go to My Day (`MANAGER_ONLY_PREFIXES`).
+- The three "send test email" server functions now refuse members (`requireManager` in `lib/access.server.ts`). They use
+  the admin client, which skips row-level security, so any signed-in user could call them before.
+- Work settings, team and task saves now check field names before building SQL (`assertColumnNames`).
+- The `user_preferences` rule uses `req_uid()`, not `auth.uid()`: the browser saves through PostgREST 12, which does not fill
+  the setting `auth.uid()` reads, so saves were refused with 403.

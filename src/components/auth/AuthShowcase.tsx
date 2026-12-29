@@ -153,7 +153,7 @@ export function AuthShowcase() {
                     className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors duration-500 ${
                       on
                         ? "border-ring bg-primary/20 text-foreground"
-                        : "border-white/10 bg-white/[0.03] text-muted-foreground group-hover:text-muted-foreground"
+                        : "border-[#fff]/10 bg-[#fff]/[0.03] text-muted-foreground group-hover:text-muted-foreground"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -175,10 +175,10 @@ export function AuthShowcase() {
                         <span key={active} className="sc-detail block pt-1 text-[14px] text-muted-foreground">
                           {line}
                         </span>
-                        <span className="mt-2.5 block rounded-lg border border-white/[0.08] bg-white/[0.04] px-3 py-2 text-[13px] text-muted-foreground">
+                        <span className="mt-2.5 block rounded-lg border border-[#fff]/[0.08] bg-[#fff]/[0.04] px-3 py-2 text-[13px] text-muted-foreground">
                           {detail}
                         </span>
-                        <span className="mt-2.5 block h-[3px] overflow-hidden rounded-full bg-white/[0.08]">
+                        <span className="mt-2.5 block h-[3px] overflow-hidden rounded-full bg-[#fff]/[0.08]">
                           {on && !paused && !reduced && <span key={active} className="sc-bar block h-full rounded-full bg-primary" />}
                           {on && (paused || reduced) && <span className="block h-full w-full rounded-full bg-primary/60" />}
                         </span>

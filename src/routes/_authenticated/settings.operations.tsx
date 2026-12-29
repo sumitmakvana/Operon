@@ -1,5 +1,6 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import { SettingsNav } from "@/components/SettingsNav";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -178,34 +179,7 @@ function OpsSettings() {
     <div className="max-w-3xl mx-auto px-3 md:px-4 py-4 space-y-5">
       <h1 className="text-[15px] font-medium">Operations settings</h1>
 
-      {isManager && (
-        <div className="flex gap-2 border-b border-border pb-2">
-          <Link
-            to="/settings/notifications"
-            className="px-3 py-1.5 text-xs font-medium rounded-md transition-colors"
-            activeProps={{ className: "bg-primary text-primary-foreground font-semibold" }}
-            inactiveProps={{ className: "text-muted-foreground hover:text-foreground hover:bg-accent/40" }}
-          >
-            Notifications
-          </Link>
-          <Link
-            to="/settings/operations"
-            className="px-3 py-1.5 text-xs font-medium rounded-md transition-colors"
-            activeProps={{ className: "bg-primary text-primary-foreground font-semibold" }}
-            inactiveProps={{ className: "text-muted-foreground hover:text-foreground hover:bg-accent/40" }}
-          >
-            Operations
-          </Link>
-          <Link
-            to="/settings/email-operations"
-            className="px-3 py-1.5 text-xs font-medium rounded-md transition-colors"
-            activeProps={{ className: "bg-primary text-primary-foreground font-semibold" }}
-            inactiveProps={{ className: "text-muted-foreground hover:text-foreground hover:bg-accent/40" }}
-          >
-            Email Operations
-          </Link>
-        </div>
-      )}
+      <SettingsNav />
 
       <Card className="p-4 space-y-3">
         <h2 className="text-sm font-semibold">Work settings</h2>

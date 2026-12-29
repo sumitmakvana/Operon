@@ -1,6 +1,7 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
+import { SettingsNav } from "@/components/SettingsNav";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -110,40 +111,7 @@ function NotifPrefsPage() {
         </Button>
       </div>
 
-      {isManager && (
-        <div className="flex gap-2 border-b border-border pb-2">
-          <Link
-            to="/settings/notifications"
-            className="px-3 py-1.5 text-xs font-medium rounded-md transition-colors"
-            activeProps={{ className: "bg-primary text-primary-foreground font-semibold" }}
-            inactiveProps={{
-              className: "text-muted-foreground hover:text-foreground hover:bg-accent/40",
-            }}
-          >
-            Notifications
-          </Link>
-          <Link
-            to="/settings/operations"
-            className="px-3 py-1.5 text-xs font-medium rounded-md transition-colors"
-            activeProps={{ className: "bg-primary text-primary-foreground font-semibold" }}
-            inactiveProps={{
-              className: "text-muted-foreground hover:text-foreground hover:bg-accent/40",
-            }}
-          >
-            Operations
-          </Link>
-          <Link
-            to="/settings/email-operations"
-            className="px-3 py-1.5 text-xs font-medium rounded-md transition-colors"
-            activeProps={{ className: "bg-primary text-primary-foreground font-semibold" }}
-            inactiveProps={{
-              className: "text-muted-foreground hover:text-foreground hover:bg-accent/40",
-            }}
-          >
-            Email Operations
-          </Link>
-        </div>
-      )}
+      <SettingsNav />
 
       {/* Chrome & Browser Desktop Notifications */}
       <Card className="p-4 space-y-3.5 border-ring/25 bg-gradient-to-br from-accent/5 via-background to-background shadow-none">

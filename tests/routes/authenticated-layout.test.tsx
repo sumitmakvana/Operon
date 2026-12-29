@@ -115,6 +115,15 @@ describe("authenticated layout: the gate still works", () => {
     expect(replace).toHaveBeenCalledWith("/my-day");
   });
 
+  it.each(["/settings/operations", "/settings/email-operations"])("a member opening %s directly is turned away", async (pathname) => {
+    getMyRoles.mockResolvedValue(["member"]);
+    loc = { pathname, search: "" };
+    const { queryByTestId } = render(<Layout />);
+    await flush();
+    expect(replace).toHaveBeenCalledWith("/my-day");
+    expect(queryByTestId("outlet")).toBeNull();
+  });
+
   it("a manager demoted (role cache invalidated) is stopped on the very next path", async () => {
     const { rerender } = render(<Layout />);
     await flush(); // on /my-day as a manager

@@ -1404,7 +1404,7 @@ export function TaskFormDialog({
                               <button
                                 type="button"
                                 onClick={() => removePendingFile(item.id)}
-                                className="p-1 rounded-full bg-destructive/90 text-white hover:bg-destructive transition-colors shrink-0 shadow-none"
+                                className="p-1 rounded-full bg-destructive/90 text-destructive-foreground hover:bg-destructive transition-colors shrink-0 shadow-none"
                                 title="Remove attachment"
                               >
                                 <X className="h-3 w-3" />

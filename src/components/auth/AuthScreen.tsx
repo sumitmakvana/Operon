@@ -15,7 +15,7 @@ export const authLink =
 /** Full-page frame shared by the signed-out screens (log in, forgot password, set password). */
 export function AuthScreen({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <div className="relative min-h-screen flex flex-col bg-background text-foreground antialiased">
+    <div data-theme="dark" className="relative min-h-screen flex flex-col bg-background text-foreground antialiased">
       <style>{`
         @keyframes auth-rise { from { opacity: 0; transform: translateY(18px) } to { opacity: 1; transform: none } }
         @keyframes auth-ring { 0% { transform: translate(-50%,-50%) scale(.8); opacity: .6 } 100% { transform: translate(-50%,-50%) scale(2.6); opacity: 0 } }
@@ -36,7 +36,7 @@ export function AuthScreen({ title, children }: { title: string; children: React
       <main className="relative flex-1 flex items-center justify-center px-5 py-12 [@media(max-height:780px)]:py-5">
         <div className="w-full max-w-[520px]">
           <div className="w-full">
-          {/* These screens are dark in both themes, so they always use the logo made for dark. */}
+          {/* These screens are dark in every theme, so they always use the logo made for dark. */}
           <div className="auth-rise flex flex-col items-center lg:hidden">
             <div className="relative flex items-center justify-center">
               <span className="auth-ring absolute left-[11%] top-1/2 h-16 w-16 rounded-full border border-ring/40" />
@@ -49,7 +49,7 @@ export function AuthScreen({ title, children }: { title: string; children: React
             <div className="mt-5 [@media(max-height:780px)]:hidden h-px w-24 bg-gradient-to-r from-transparent via-accent to-transparent" />
           </div>
           <div
-            className="auth-rise mt-10 lg:mt-0 [@media(max-height:780px)]:mt-4 lg:[@media(max-height:780px)]:mt-0 rounded-[28px] border border-white/10 bg-white/[0.04] px-6 py-9 [@media(max-height:780px)]:py-6 [@media(max-height:600px)]:py-4 shadow-2xl shadow-black/40 backdrop-blur-xl sm:px-12"
+            className="auth-rise mt-10 lg:mt-0 [@media(max-height:780px)]:mt-4 lg:[@media(max-height:780px)]:mt-0 rounded-[28px] border border-[#fff]/10 bg-[#fff]/[0.04] px-6 py-9 [@media(max-height:780px)]:py-6 [@media(max-height:600px)]:py-4 shadow-2xl shadow-black/40 backdrop-blur-xl sm:px-12"
             style={{ animationDelay: ".14s" }}
           >
             <div className="mx-auto w-full max-w-[344px] flex flex-col items-center">

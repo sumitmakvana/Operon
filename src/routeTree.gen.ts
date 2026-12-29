@@ -52,6 +52,7 @@ import { Route as AuthenticatedSettingsPasswordRouteImport } from './routes/_aut
 import { Route as AuthenticatedSettingsOperationsRouteImport } from './routes/_authenticated/settings.operations'
 import { Route as AuthenticatedSettingsNotificationsRouteImport } from './routes/_authenticated/settings.notifications'
 import { Route as AuthenticatedSettingsEmailOperationsRouteImport } from './routes/_authenticated/settings.email-operations'
+import { Route as AuthenticatedSettingsAppearanceRouteImport } from './routes/_authenticated/settings.appearance'
 import { Route as AuthenticatedConfigureNewRouteImport } from './routes/_authenticated/configure.new'
 import { Route as ApiPublicHooksWorkloadSnapshotRouteImport } from './routes/api/public/hooks/workload-snapshot'
 import { Route as ApiPublicHooksPlanningSuggestionsRouteImport } from './routes/api/public/hooks/planning-suggestions'
@@ -289,6 +290,12 @@ const AuthenticatedSettingsEmailOperationsRoute =
     path: '/settings/email-operations',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedSettingsAppearanceRoute =
+  AuthenticatedSettingsAppearanceRouteImport.update({
+    id: '/settings/appearance',
+    path: '/settings/appearance',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedConfigureNewRoute =
   AuthenticatedConfigureNewRouteImport.update({
     id: '/new',
@@ -402,6 +409,7 @@ export interface FileRoutesByFullPath {
   '/app-storage/file': typeof AppStorageFileRoute
   '/app-storage/upload': typeof AppStorageUploadRoute
   '/configure/new': typeof AuthenticatedConfigureNewRoute
+  '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/email-operations': typeof AuthenticatedSettingsEmailOperationsRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/operations': typeof AuthenticatedSettingsOperationsRoute
@@ -459,6 +467,7 @@ export interface FileRoutesByTo {
   '/app-storage/file': typeof AppStorageFileRoute
   '/app-storage/upload': typeof AppStorageUploadRoute
   '/configure/new': typeof AuthenticatedConfigureNewRoute
+  '/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/settings/email-operations': typeof AuthenticatedSettingsEmailOperationsRoute
   '/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/settings/operations': typeof AuthenticatedSettingsOperationsRoute
@@ -518,6 +527,7 @@ export interface FileRoutesById {
   '/app-storage/file': typeof AppStorageFileRoute
   '/app-storage/upload': typeof AppStorageUploadRoute
   '/_authenticated/configure/new': typeof AuthenticatedConfigureNewRoute
+  '/_authenticated/settings/appearance': typeof AuthenticatedSettingsAppearanceRoute
   '/_authenticated/settings/email-operations': typeof AuthenticatedSettingsEmailOperationsRoute
   '/_authenticated/settings/notifications': typeof AuthenticatedSettingsNotificationsRoute
   '/_authenticated/settings/operations': typeof AuthenticatedSettingsOperationsRoute
@@ -577,6 +587,7 @@ export interface FileRouteTypes {
     | '/app-storage/file'
     | '/app-storage/upload'
     | '/configure/new'
+    | '/settings/appearance'
     | '/settings/email-operations'
     | '/settings/notifications'
     | '/settings/operations'
@@ -634,6 +645,7 @@ export interface FileRouteTypes {
     | '/app-storage/file'
     | '/app-storage/upload'
     | '/configure/new'
+    | '/settings/appearance'
     | '/settings/email-operations'
     | '/settings/notifications'
     | '/settings/operations'
@@ -692,6 +704,7 @@ export interface FileRouteTypes {
     | '/app-storage/file'
     | '/app-storage/upload'
     | '/_authenticated/configure/new'
+    | '/_authenticated/settings/appearance'
     | '/_authenticated/settings/email-operations'
     | '/_authenticated/settings/notifications'
     | '/_authenticated/settings/operations'
@@ -1046,6 +1059,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSettingsEmailOperationsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/settings/appearance': {
+      id: '/_authenticated/settings/appearance'
+      path: '/settings/appearance'
+      fullPath: '/settings/appearance'
+      preLoaderRoute: typeof AuthenticatedSettingsAppearanceRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/configure/new': {
       id: '/_authenticated/configure/new'
       path: '/new'
@@ -1182,6 +1202,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedTeamCapacityRoute: typeof AuthenticatedTeamCapacityRoute
   AuthenticatedTimeTrackingRoute: typeof AuthenticatedTimeTrackingRoute
   AuthenticatedTodayRoute: typeof AuthenticatedTodayRoute
+  AuthenticatedSettingsAppearanceRoute: typeof AuthenticatedSettingsAppearanceRoute
   AuthenticatedSettingsEmailOperationsRoute: typeof AuthenticatedSettingsEmailOperationsRoute
   AuthenticatedSettingsNotificationsRoute: typeof AuthenticatedSettingsNotificationsRoute
   AuthenticatedSettingsOperationsRoute: typeof AuthenticatedSettingsOperationsRoute
@@ -1216,6 +1237,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedTeamCapacityRoute: AuthenticatedTeamCapacityRoute,
   AuthenticatedTimeTrackingRoute: AuthenticatedTimeTrackingRoute,
   AuthenticatedTodayRoute: AuthenticatedTodayRoute,
+  AuthenticatedSettingsAppearanceRoute: AuthenticatedSettingsAppearanceRoute,
   AuthenticatedSettingsEmailOperationsRoute:
     AuthenticatedSettingsEmailOperationsRoute,
   AuthenticatedSettingsNotificationsRoute:

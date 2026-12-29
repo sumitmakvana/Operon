@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { requireManager } from "@/lib/access.server";
 import { withUser } from "@/integrations/postgres/query.server";
 import { getPool } from "@/integrations/postgres/client.server";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
@@ -198,7 +199,8 @@ export const dispatchEodTestEmailFn = createServerFn({ method: "POST" })
   .validator((d: { targetEmail?: string }) =>
     z.object({ targetEmail: z.string().optional() }).parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await requireManager(context.userId); // the report covers the whole team
     const today = getTodayDateStr("Asia/Kolkata");
     const [{ data: profiles }, { data: tasks }] = await Promise.all([
       supabaseAdmin
@@ -331,6 +333,7 @@ export const dispatchMemberEodTestEmailFn = createServerFn({ method: "POST" })
     z.object({ targetEmail: z.string().optional() }).parse(d),
   )
   .handler(async ({ data, context }) => {
+    await requireManager(context.userId); // can send another person's tasks
     const today = getTodayDateStr("Asia/Kolkata");
     const origin = process.env.APP_URL || "https://operon.noesisanalytics.co.in";
 
@@ -402,6 +405,7 @@ export const dispatchMorningNudgeTestEmailFn = createServerFn({ method: "POST" }
     z.object({ targetEmail: z.string().optional() }).parse(d),
   )
   .handler(async ({ data, context }) => {
+    await requireManager(context.userId); // can send another person's tasks
     const origin = process.env.APP_URL || "https://operon.noesisanalytics.co.in";
 
     const rawEmails = data.targetEmail || "";

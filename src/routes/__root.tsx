@@ -5,6 +5,7 @@ import { auth } from "@/integrations/backend/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { LoadingProvider } from "@/components/GlobalLoader";
+import { startTheme, THEME_BOOT_SCRIPT } from "@/lib/theme";
 import appCss from "../styles.css?url";
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
@@ -80,8 +81,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className="dark">
-      <head><HeadContent /></head>
+    // The boot script may change the data-* attributes before React takes over the page.
+    <html lang="en" className="dark" data-theme="dark" data-appearance="dark" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+        <HeadContent />
+      </head>
       <body className="bg-background text-foreground">
         {children}
         <Scripts />
@@ -97,6 +102,8 @@ function RootComponent() {
   const router = useRouter();
   const [initialized, setInitialized] = useState(false);
   const [mounted, setMounted] = useState(false);
+
+  useEffect(() => startTheme(), []);
 
   useEffect(() => {
     setMounted(true);

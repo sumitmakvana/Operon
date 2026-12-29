@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertColumnNames } from "@/lib/access.server";
 import { withUser } from "@/integrations/postgres/query.server";
 import { pushTaskProgress } from "@/lib/task-push.server";
 import { bankTimer, pauseOtherRunningTimers } from "@/lib/task-timer.server";
@@ -86,6 +87,7 @@ export const createTaskFn = createServerFn({ method: "POST" })
       }
 
       const keys = Object.keys(payload);
+      assertColumnNames(keys);
       if (keys.length === 0) throw new Error("Empty task payload");
 
       // BACKEND ENFORCEMENT: Single running timer per user. Only a running timer
@@ -247,6 +249,7 @@ export const updateTaskFn = createServerFn({ method: "POST" })
       delete patch.auto_pause_at;
 
       const keys = Object.keys(patch);
+      assertColumnNames(keys);
       // Only updated_by left (it is always set above): nothing but the reassignment to do.
       const onlyReassign = reassigning && keys.every((k) => k === "updated_by");
       if (keys.length === 0) throw new Error("Empty task patch");

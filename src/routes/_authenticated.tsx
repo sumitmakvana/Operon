@@ -27,6 +27,8 @@ const MANAGER_ONLY_PREFIXES = [
   "/eod",
   // "/workload", // Workload temporarily disabled
   "/reports",
+  "/settings/operations",
+  "/settings/email-operations",
 ];
 
 const ADMIN_ONLY_PREFIXES = ["/admin", "/configure"];

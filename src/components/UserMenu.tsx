@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { Link } from "@tanstack/react-router";
-import { Bell, BellOff, ChevronDown, Download, KeyRound, LogOut, Settings, ShieldAlert, SlidersHorizontal } from "lucide-react";
+import { Bell, BellOff, ChevronDown, Download, KeyRound, LogOut, Palette, Settings, ShieldAlert, SlidersHorizontal } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -110,6 +110,9 @@ export function UserMenu({
         <DropdownMenuSeparator className={SEPARATOR} />
         <DropdownMenuItem asChild className={ITEM}>
           <Link to="/settings/notifications"><Settings /> Settings</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild className={ITEM}>
+          <Link to="/settings/appearance"><Palette /> Appearance</Link>
         </DropdownMenuItem>
         <NotificationSoundItem />
         <DropdownMenuItem asChild className={ITEM}>

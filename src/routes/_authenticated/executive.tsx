@@ -953,7 +953,7 @@ function ExecutiveRealDashboard({
   const donutData = useMemo(() => {
     const list = [
       { name: "Completed", value: metrics.completed, color: "#27a644" },
-      { name: "In Progress", value: metrics.inProgress, color: "#d0d0d0" },
+      { name: "In Progress", value: metrics.inProgress, color: "var(--chart-neutral)" },
       { name: "In Review", value: metrics.inReview, color: "#7d7d7d" },
       { name: "Pending", value: metrics.pending, color: "#d2ab5c" },
       { name: "Blocked", value: metrics.blocked, color: "#e5707a" },
@@ -963,7 +963,7 @@ function ExecutiveRealDashboard({
       ? list
       : [
           { name: "Completed", value: 1, color: "#27a644" },
-          { name: "In Progress", value: 0, color: "#d0d0d0" },
+          { name: "In Progress", value: 0, color: "var(--chart-neutral)" },
         ];
   }, [metrics]);
 
@@ -1247,7 +1247,7 @@ function ExecutiveRealDashboard({
                     stroke="#7a7a7a"
                     fontSize={10}
                     tickLine={false}
-                    axisLine={{ stroke: "#242424" }}
+                    axisLine={{ stroke: "var(--chart-axis)" }}
                     interval={0}
                     angle={-20}
                     textAnchor="end"
@@ -1285,7 +1285,7 @@ function ExecutiveRealDashboard({
                     }}
                   />
                   <Bar dataKey="Completed" fill="#27a644" stackId="a" radius={[0, 0, 0, 0]} barSize={18} />
-                  <Bar dataKey="InProgress" fill="#d0d0d0" stackId="a" radius={[0, 0, 0, 0]} barSize={18} />
+                  <Bar dataKey="InProgress" fill="var(--chart-neutral)" stackId="a" radius={[0, 0, 0, 0]} barSize={18} />
                   <Bar dataKey="InReview" fill="#7d7d7d" stackId="a" radius={[0, 0, 0, 0]} barSize={18} />
                   <Bar dataKey="Pending" fill="#d2ab5c" stackId="a" radius={[0, 0, 0, 0]} barSize={18} />
                   <Bar dataKey="Blocked" fill="#e5707a" stackId="a" radius={[2, 2, 0, 0]} barSize={18} />
@@ -1304,7 +1304,7 @@ function ExecutiveRealDashboard({
             <div className="h-[250px] w-full pt-1">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={completionTrendData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <XAxis dataKey="date" stroke="#7a7a7a" fontSize={11} tickLine={false} axisLine={{ stroke: "#242424" }} />
+                  <XAxis dataKey="date" stroke="#7a7a7a" fontSize={11} tickLine={false} axisLine={{ stroke: "var(--chart-axis)" }} />
                   <YAxis stroke="#7a7a7a" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip
                     content={({ active, payload, label }) => {
@@ -1328,7 +1328,7 @@ function ExecutiveRealDashboard({
                     stroke="#27a644"
                     strokeWidth={2.5}
                     dot={{ r: 3, fill: "#27a644" }}
-                    activeDot={{ r: 5, strokeWidth: 2, stroke: "#121212" }}
+                    activeDot={{ r: 5, strokeWidth: 2, stroke: "var(--card)" }}
                   />
                 </LineChart>
               </ResponsiveContainer>
@@ -1363,7 +1363,7 @@ function ExecutiveRealDashboard({
             <div className="h-[220px] w-full pt-1">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={planVsActualData} margin={{ top: 10, right: 10, left: -20, bottom: 20 }}>
-                  <XAxis dataKey="name" stroke="#7a7a7a" fontSize={10} tickLine={false} axisLine={{ stroke: "#242424" }} interval={0} angle={-20} textAnchor="end" />
+                  <XAxis dataKey="name" stroke="#7a7a7a" fontSize={10} tickLine={false} axisLine={{ stroke: "var(--chart-axis)" }} interval={0} angle={-20} textAnchor="end" />
                   <YAxis stroke="#7a7a7a" fontSize={11} tickLine={false} axisLine={false} />
                   <Tooltip
                     content={({ active, payload, label }) => {
@@ -1439,7 +1439,7 @@ function ExecutiveRealDashboard({
             <div className="h-[220px] w-full pt-1">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={taskAgingData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <XAxis dataKey="bucket" stroke="#7a7a7a" fontSize={11} tickLine={false} axisLine={{ stroke: "#242424" }} />
+                  <XAxis dataKey="bucket" stroke="#7a7a7a" fontSize={11} tickLine={false} axisLine={{ stroke: "var(--chart-axis)" }} />
                   <YAxis stroke="#7a7a7a" fontSize={11} tickLine={false} axisLine={false} allowDecimals={false} />
                   <Tooltip
                     content={({ active, payload, label }) => {
@@ -1501,7 +1501,7 @@ function ExecutiveRealDashboard({
                     dataKey="value"
                   >
                     {donutData.map((entry, index) => (
-                      <Cell key={`cell-${index}`} fill={entry.color} stroke="#121212" strokeWidth={2} />
+                      <Cell key={`cell-${index}`} fill={entry.color} stroke="var(--card)" strokeWidth={2} />
                     ))}
                   </Pie>
                 </PieChart>

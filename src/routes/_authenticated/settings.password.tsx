@@ -3,6 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { auth } from "@/integrations/backend/auth";
 import { useAuth } from "@/hooks/use-auth";
+import { SettingsNav } from "@/components/SettingsNav";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -65,6 +66,7 @@ function ChangePasswordPage() {
   return (
     <div className="max-w-xl mx-auto px-3 md:px-4 py-4 space-y-4">
       <h1 className="text-[15px] font-medium">Change password</h1>
+      <SettingsNav />
       <Card className="p-4">
         <form onSubmit={submit} className="space-y-4">
           {/* Lets password managers update the right entry. */}

@@ -76,7 +76,7 @@ export function SignatureField({
   if (previewUrl) {
     return (
       <div className="space-y-1">
-        <img src={previewUrl} alt="signature" className="h-20 rounded-md border border-border bg-white" />
+        <img src={previewUrl} alt="signature" className="h-20 rounded-md border border-border bg-[#fff]" />
         <Button type="button" size="sm" variant="ghost" onClick={() => onChange(null)}><Trash2 className="h-3 w-3 mr-1" />Clear</Button>
       </div>
     );
@@ -86,7 +86,7 @@ export function SignatureField({
     <div className="space-y-2">
       <canvas
         ref={canvasRef} width={400} height={120}
-        className="w-full max-w-sm rounded-md border border-input bg-white touch-none cursor-crosshair"
+        className="w-full max-w-sm rounded-md border border-input bg-[#fff] touch-none cursor-crosshair"
         onPointerDown={start} onPointerMove={move} onPointerUp={end} onPointerLeave={end}
       />
       <div className="flex gap-2">

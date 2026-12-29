@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertColumnNames } from "@/lib/access.server";
 import { withUser } from "@/integrations/postgres/query.server";
 import { markTickerSettingsStale } from "@/lib/ticker-settings-cache.server";
 
@@ -34,12 +35,21 @@ export const getWorkSettingsFn = createServerFn({ method: "GET" })
     return row as any;
   });
 
+const WORK_SETTINGS_WRITABLE = new Set([
+  "workdays",
+  "daily_capacity_hours",
+  "sla_default_days",
+  "morning_digest_time",
+  "evening_digest_time",
+]);
+
 export const updateWorkSettingsFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { patch: Record<string, unknown> }) =>
     z.object({ patch: z.record(z.string(), z.unknown()) }).parse(d),
   )
   .handler(async ({ data, context }) => {
+    assertColumnNames(Object.keys(data.patch), WORK_SETTINGS_WRITABLE);
     const sets: string[] = [];
     const params: unknown[] = [];
     let i = 1;
@@ -110,6 +120,8 @@ export const listTeamsFn = createServerFn({ method: "GET" })
     return rows as any;
   });
 
+const TEAM_WRITABLE = new Set(["name", "parent_team_id", "manager_id"]);
+
 export const createTeamFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { team: Record<string, unknown> }) =>
@@ -117,6 +129,7 @@ export const createTeamFn = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const cols = Object.keys(data.team);
+    assertColumnNames(cols, TEAM_WRITABLE);
     const params = Object.values(data.team);
     const placeholders = cols.map((_, i) => `$${i + 1}`).join(", ");
     await withUser(context.userId, async (client) => {

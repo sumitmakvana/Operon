@@ -287,7 +287,7 @@ export function CompleteTaskEodDialog({
                         <button
                           type="button"
                           onClick={() => removePendingFile(item.id)}
-                          className="p-0.5 rounded-full bg-destructive/90 text-white hover:bg-destructive transition-colors shrink-0"
+                          className="p-0.5 rounded-full bg-destructive/90 text-destructive-foreground hover:bg-destructive transition-colors shrink-0"
                           title="Remove attachment"
                         >
                           <X className="h-3 w-3" />

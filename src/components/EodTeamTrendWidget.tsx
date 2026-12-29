@@ -421,11 +421,11 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
                   <Tooltip
                     wrapperStyle={{ outline: "none" }}
                     content={<CustomBarTooltip />}
-                    cursor={{ fill: "rgba(255,255,255,0.05)" }}
+                    cursor={{ fill: "var(--chart-cursor)" }}
                   />
                   <Legend wrapperStyle={{ fontSize: 11, paddingTop: "10px" }} />
                   <Bar dataKey="Completed" stackId="a" fill="#27a644" radius={[0, 0, 0, 0]} />
-                  <Bar dataKey="InProgress" stackId="a" fill="#d0d0d0" radius={[0, 0, 0, 0]} />
+                  <Bar dataKey="InProgress" stackId="a" fill="var(--chart-neutral)" radius={[0, 0, 0, 0]} />
                   <Bar dataKey="Blocked" stackId="a" fill="#e5707a" radius={[0, 0, 0, 0]} />
                   <Bar dataKey="Pending" stackId="a" fill="#d2ab5c" radius={[4, 4, 0, 0]} />
                 </BarChart>
@@ -453,7 +453,7 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
                 <Tooltip
                   wrapperStyle={{ outline: "none" }}
                   content={<CustomLineTooltip />}
-                  cursor={{ stroke: "rgba(255,255,255,0.1)", strokeWidth: 1 }}
+                  cursor={{ stroke: "var(--border)", strokeWidth: 1 }}
                 />
                 <Line
                   type="monotone"
@@ -461,7 +461,7 @@ export function EodTeamTrendWidget({ tasks, profiles }: EodTeamTrendWidgetProps)
                   name="Tasks Completed"
                   stroke="#27a644"
                   strokeWidth={3}
-                  dot={{ r: 4, fill: "#27a644", strokeWidth: 2, stroke: "#0f172a" }}
+                  dot={{ r: 4, fill: "#27a644", strokeWidth: 2, stroke: "var(--card)" }}
                   activeDot={{ r: 7, fill: "#54bb69" }}
                 />
               </LineChart>

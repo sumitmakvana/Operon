@@ -540,16 +540,16 @@ function TimeTrackingPage() {
               {dailyChartData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={dailyChartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.08)" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
                     <XAxis dataKey="date" stroke="#888" fontSize={11} />
                     <YAxis stroke="#888" fontSize={11} unit="h" />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: "oklch(0.21 0.014 264)",
-                        borderColor: "rgba(255,255,255,0.15)",
+                        backgroundColor: "var(--popover)",
+                        borderColor: "var(--input)",
                         borderRadius: "8px",
                         fontSize: "12px",
-                        color: "#fff",
+                        color: "var(--popover-foreground)",
                       }}
                     />
                     <Legend wrapperStyle={{ fontSize: "11px" }} />
