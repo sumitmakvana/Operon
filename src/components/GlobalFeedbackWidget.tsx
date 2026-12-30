@@ -1,9 +1,10 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import React, { useState, useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { submitDemoFeedback, type DemoFeedbackData } from "@/services/demo-feedback.functions";
 import { useAuth } from "@/hooks/use-auth";
 import { toast } from "sonner";
-import { X, MessageSquarePlus, Loader2, Sparkles, CheckCircle2 } from "lucide-react";
+import { X, MessageSquarePlus, Sparkles, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Dispatched by the right-side toolbar to open the feedback card on desktop. */
@@ -228,7 +229,7 @@ export function GlobalFeedbackWidget() {
               >
                 {isSubmitting ? (
                   <>
-                    <Loader2 className="h-4 w-4 animate-spin text-slate-900" />
+                    <OperonSpinner className="h-4 w-4 text-slate-900" />
                     <span>Submitting...</span>
                   </>
                 ) : (

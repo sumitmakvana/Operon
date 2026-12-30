@@ -1,6 +1,7 @@
 import { useState, type ComponentProps, type ReactNode } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import noesisLogo from "@/components/ui/noesis_analytics_logo.svg";
+import { OperonWordmark } from "@/components/brand/OperonLogo";
 import { AuthBackdrop } from "./AuthBackdrop";
 import { AuthShowcase } from "./AuthShowcase";
 
@@ -36,14 +37,12 @@ export function AuthScreen({ title, children }: { title: string; children: React
       <main className="relative flex-1 flex items-center justify-center px-5 py-12 [@media(max-height:780px)]:py-5">
         <div className="w-full max-w-[520px]">
           <div className="w-full">
-          {/* These screens are dark in every theme, so they always use the logo made for dark. */}
           <div className="auth-rise flex flex-col items-center lg:hidden">
             <div className="relative flex items-center justify-center">
-              <span className="auth-ring absolute left-[11%] top-1/2 h-16 w-16 rounded-full border border-ring/40" />
-              <span className="auth-ring absolute left-[11%] top-1/2 h-16 w-16 rounded-full border border-ring/30" style={{ animationDelay: "1.8s" }} />
+              <span className="auth-ring absolute left-[13%] top-1/2 h-16 w-16 rounded-full border border-ring/40" />
+              <span className="auth-ring absolute left-[13%] top-1/2 h-16 w-16 rounded-full border border-ring/30" style={{ animationDelay: "1.8s" }} />
               <div className="auth-mark relative flex items-center gap-3">
-                <img src="/brand/operon-logo-on-dark.png" alt="" className="h-[48px] w-auto grayscale brightness-150 [@media(max-height:780px)]:h-[40px]" />
-                <span className="text-[26px] [@media(max-height:780px)]:text-[22px] font-semibold tracking-[0.18em] text-foreground">OPERON</span>
+                <OperonWordmark motion="intro" className="h-[52px] w-auto [@media(max-height:780px)]:h-[42px]" />
               </div>
             </div>
             <div className="mt-5 [@media(max-height:780px)]:hidden h-px w-24 bg-gradient-to-r from-transparent via-accent to-transparent" />

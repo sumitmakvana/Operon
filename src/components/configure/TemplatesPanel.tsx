@@ -1,3 +1,4 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -5,7 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { templatesService, type IndustryTemplate } from "@/services/templates";
 import { TemplatePreviewDrawer } from "./TemplatePreviewDrawer";
 import { toast } from "sonner";
-import { Check, Download, Loader2, Eye, Sparkles } from "lucide-react";
+import { Check, Download, Eye, Sparkles } from "lucide-react";
 
 const INDUSTRY_LABEL: Record<IndustryTemplate["industry"], string> = {
   it: "IT", pharma: "Pharma", adhesives: "Adhesives",
@@ -78,7 +79,7 @@ export function TemplatesPanel() {
                   </Button>
                   <Button size="sm" variant={t.is_installed ? "secondary" : "default"} className="flex-1"
                           disabled={installing === t.id} onClick={() => install(t)}>
-                    {installing === t.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Download className="h-3 w-3 mr-1" />}
+                    {installing === t.id ? <OperonSpinner className="h-3 w-3 mr-1" /> : <Download className="h-3 w-3 mr-1" />}
                     {t.is_installed ? "Reinstall" : "Install"}
                   </Button>
                 </div>

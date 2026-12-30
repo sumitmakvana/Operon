@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { FullScreenLoader } from "@/components/brand/SplashScreen";
 import { getRolesShared } from "@/hooks/use-auth";
 
 export const Route = createFileRoute("/")({
@@ -12,5 +13,6 @@ export const Route = createFileRoute("/")({
     const isManager = roles.some((r) => r === "manager" || r === "admin");
     throw redirect({ to: isManager ? "/team-capacity" : "/my-day" });
   },
+  pendingComponent: () => <FullScreenLoader message="Opening your workspace" />,
   component: () => null,
 });

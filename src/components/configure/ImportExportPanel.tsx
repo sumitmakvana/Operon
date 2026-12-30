@@ -1,10 +1,11 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { useRef, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { configIoService, type ConfigPayload, type ImportDiff } from "@/services/config-io";
 import { toast } from "sonner";
-import { Download, Upload, Loader2, FileJson } from "lucide-react";
+import { Download, Upload, FileJson } from "lucide-react";
 
 export function ImportExportPanel() {
   const fileRef = useRef<HTMLInputElement>(null);
@@ -54,7 +55,7 @@ export function ImportExportPanel() {
 
       <div className="flex flex-wrap gap-2">
         <Button onClick={onExport} disabled={busy}>
-          {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
+          {busy ? <OperonSpinner className="h-4 w-4 mr-2" /> : <Download className="h-4 w-4 mr-2" />}
           Export configuration
         </Button>
         <input ref={fileRef} type="file" accept="application/json,.json" className="hidden"

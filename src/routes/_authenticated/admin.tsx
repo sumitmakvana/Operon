@@ -1,3 +1,4 @@
+import { OperonLoader } from "@/components/brand/OperonLoader";
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import React, { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -740,7 +741,7 @@ function AdminPage() {
 
             <div className="space-y-3">
               {loadingAnnouncements ? (
-                <p className="text-center py-4 text-xs text-muted-foreground italic">Loading banners...</p>
+                <OperonLoader title="Loading banners" className="p-4" />
               ) : announcements.length === 0 ? (
                 <p className="text-center py-4 text-xs text-muted-foreground italic">No custom banners created yet.</p>
               ) : (

@@ -1,3 +1,4 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import React, { useEffect, useState, useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
@@ -10,7 +11,6 @@ import {
   Sparkles,
   Send,
   FileText,
-  Loader2,
   ArrowUpRight,
   Award,
   ChevronDown,
@@ -458,7 +458,7 @@ export function MyTodayWorkSummaryCard({ tasks = [], allTasks, completedTotal, u
                 disabled={isSubmitting}
                 className="h-8 text-xs font-semibold bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl shadow-none px-3.5 gap-1.5"
               >
-                {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+                {isSubmitting ? <OperonSpinner className="w-3.5 h-3.5" /> : <Send className="w-3.5 h-3.5" />}
                 <span>Submit Recap</span>
               </Button>
             </div>

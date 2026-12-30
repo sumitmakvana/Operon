@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, redirect, useLocation } from "@tanstack/react-
 import { useEffect, useRef, useState } from "react";
 import { auth } from "@/integrations/backend/auth";
 import { getRolesShared } from "@/hooks/use-auth";
+import { FullScreenLoader } from "@/components/brand/SplashScreen";
 import { AppShell } from "@/components/AppShell";
 import { UnstartedTaskLeaveModal } from "@/components/UnstartedTaskLeaveModal";
 import { MorningResumePromptModal } from "@/components/MorningResumePromptModal";
@@ -45,6 +46,7 @@ export const Route = createFileRoute("/_authenticated")({
       throw redirect({ to: "/login", search: { redirect: location.href } });
     }
   },
+  pendingComponent: () => <FullScreenLoader message="Opening your workspace" />,
   component: AuthenticatedLayout,
 });
 
@@ -90,11 +92,7 @@ function AuthenticatedLayout() {
   }, [location.pathname, location.search]);
 
   if (!ready) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-xs text-muted-foreground">Loading…</div>
-      </div>
-    );
+    return <FullScreenLoader message="Opening your workspace" />;
   }
 
   const isAdmin = roles.includes("admin");

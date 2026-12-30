@@ -1,3 +1,4 @@
+import { OperonLoader } from "@/components/brand/OperonLoader";
 import { loadPeopleSafe } from "@/lib/people";
 import { createFileRoute } from "@tanstack/react-router";
 import { lazy, Suspense, useEffect, useMemo, useState } from "react";
@@ -48,7 +49,7 @@ function IntelligencePage() {
   if (!isManager) {
     return <div className="max-w-md mx-auto px-3 py-12 text-center text-sm text-muted-foreground">Execution Intelligence is available to managers.</div>;
   }
-  if (!data) return <div className="p-8 text-sm text-muted-foreground">Loading intelligence…</div>;
+  if (!data) return <OperonLoader title="Loading intelligence" className="min-h-[60vh]" />;
 
   const topRisks = [...data.risks].sort((a, b) => SEVERITY_RANK[b.severity] - SEVERITY_RANK[a.severity]).slice(0, 5);
   const carryOffenders = [...data.tasks].filter((t) => (t.carry_forward_count ?? 0) >= 2 && t.status !== "Completed").sort((a, b) => (b.carry_forward_count ?? 0) - (a.carry_forward_count ?? 0)).slice(0, 6);

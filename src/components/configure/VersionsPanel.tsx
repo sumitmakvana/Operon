@@ -1,3 +1,4 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -6,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { configSnapshotsService, type ConfigSnapshot } from "@/services/config-snapshots";
 import { toast } from "sonner";
-import { Camera, Download, RotateCcw, Trash2, Loader2 } from "lucide-react";
+import { Camera, Download, RotateCcw, Trash2 } from "lucide-react";
 
 const KIND_LABEL: Record<ConfigSnapshot["kind"], string> = {
   manual: "Manual",
@@ -63,7 +64,7 @@ export function VersionsPanel() {
       <div className="flex gap-2">
         <Input placeholder="Snapshot label (e.g. 'Before Pharma migration')" value={label} onChange={(e) => setLabel(e.target.value)} className="h-9 text-sm" />
         <Button size="sm" onClick={snapshot} disabled={busy === "snap"}>
-          {busy === "snap" ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Camera className="h-3 w-3 mr-1" />}
+          {busy === "snap" ? <OperonSpinner className="h-3 w-3 mr-1" /> : <Camera className="h-3 w-3 mr-1" />}
           Take snapshot
         </Button>
       </div>

@@ -51,6 +51,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useMyDayFreshness } from "@/lib/my-day-cache";
 import { useAuth, signOut } from "@/hooks/use-auth";
 import { loadMyProfile } from "@/lib/my-profile";
+import { OperonMark, OperonWordmark } from "@/components/brand/OperonLogo";
 import { useThemeSync } from "@/lib/theme-sync";
 import { cn } from "@/lib/utils";
 import { SyncStatusBadge } from "@/components/SyncStatusBadge";
@@ -321,8 +322,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             aria-label="Operon home"
             className="flex h-8 items-center gap-2 rounded-lg px-1.5 text-sm font-semibold outline-none transition-colors hover:bg-secondary focus-visible:ring-1 focus-visible:ring-ring"
           >
-            <img src="/brand/operon-logo-on-dark.png" alt="" className="h-5 w-auto object-contain grayscale brightness-150" />
-            Operon
+            <OperonWordmark className="h-5 w-auto" />
           </Link>
           <button type="button" className={cn(iconButton, "ml-auto")} onClick={() => setSearchModalOpen(true)} title="Search" aria-label="Search">
             <Search className="h-4 w-4" />
@@ -373,7 +373,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className={cn("flex min-h-screen flex-col transition-[margin] duration-200 ease-out md:pr-2", sidebarHidden ? "md:ml-2" : "md:ml-60")}>
         <div className="sticky top-0 z-30 bg-sidebar md:pt-2">
           <header className="flex h-12 items-center gap-2 border-b border-border bg-background px-3 md:rounded-t-xl md:border-x md:border-t md:px-4">
-            <img src="/brand/operon-logo-on-dark.png" alt="Operon" className="h-6 w-auto shrink-0 object-contain grayscale brightness-150 md:hidden" />
+            <OperonMark label="Operon" className="h-6 w-6 md:hidden" />
             <button type="button" className={cn(iconButton, "hidden md:flex")} onClick={toggleSidebar} title="Toggle sidebar" aria-label="Toggle sidebar">
               <PanelLeft className="h-4 w-4" />
             </button>
@@ -498,8 +498,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <div className="p-4 bg-card border-b border-border flex flex-col gap-3">
             <div className="flex items-center gap-2.5">
-              <img src="/brand/operon-logo-on-dark.png" alt="" className="h-6 w-auto object-contain grayscale brightness-150" />
-              <span className="text-sm font-semibold">Operon</span>
+              <OperonWordmark className="h-6 w-auto" />
             </div>
             {profile && (
               <div className="flex items-center gap-3 pt-1 border-t border-border">

@@ -1,3 +1,4 @@
+import { OperonLoader } from "@/components/brand/OperonLoader";
 import React, { useState, useEffect, useRef } from "react";
 import {
   BookOpen,
@@ -317,7 +318,7 @@ export function NotebookView() {
       {/* Main Content Area */}
       {status !== "ready" && notes.length === 0 ? (
         <div className="py-16 text-center text-xs text-muted-foreground">
-          {status === "error" ? "Could not load notes. Please refresh." : "Loading notes…"}
+          {status === "error" ? "Could not load notes. Please refresh." : <OperonLoader title="Loading notes" className="p-0" />}
         </div>
       ) : filteredNotes.length === 0 ? (
         <Card className="p-12 text-center border-dashed border-border bg-card/40 flex flex-col items-center justify-center space-y-3">

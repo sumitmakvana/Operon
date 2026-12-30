@@ -1,6 +1,7 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Pen, Trash2, Loader2 } from "lucide-react";
+import { Pen, Trash2 } from "lucide-react";
 import { attachmentsService } from "@/services/attachments";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -92,7 +93,7 @@ export function SignatureField({
       <div className="flex gap-2">
         <Button type="button" size="sm" variant="outline" onClick={clear}><Trash2 className="h-3 w-3 mr-1" />Clear</Button>
         <Button type="button" size="sm" onClick={save} disabled={busy || !workItemId}>
-          {busy ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Pen className="h-3 w-3 mr-1" />}Save signature
+          {busy ? <OperonSpinner className="h-3 w-3 mr-1" /> : <Pen className="h-3 w-3 mr-1" />}Save signature
         </Button>
       </div>
       {!workItemId && <p className="text-[10px] text-muted-foreground">Save the work item first to capture a signature.</p>}

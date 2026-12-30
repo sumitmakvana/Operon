@@ -1,6 +1,7 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { MapPin, Loader2, X, AlertTriangle } from "lucide-react";
+import { MapPin, X, AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 
 export type GeoValue = { lat: number; lng: number; accuracy_m?: number; captured_at?: string };
@@ -99,7 +100,7 @@ export function GeoField({
         </div>
       ) : (
         <Button type="button" variant="outline" size="sm" disabled={busy} onClick={capture} className="min-h-9">
-          {busy ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <MapPin className="h-3 w-3 mr-1" />}
+          {busy ? <OperonSpinner className="h-3 w-3 mr-1" /> : <MapPin className="h-3 w-3 mr-1" />}
           {busy ? `Locating… (try ${attempt}/${MAX_ATTEMPTS})` : "Capture location"}
         </Button>
       )}

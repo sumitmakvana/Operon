@@ -5,6 +5,8 @@ import { auth } from "@/integrations/backend/auth";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
 import { LoadingProvider } from "@/components/GlobalLoader";
+import { EndSplash, FullScreenLoader, SplashScreen } from "@/components/brand/SplashScreen";
+import { finishBoot } from "@/lib/splash";
 import { startTheme, THEME_BOOT_SCRIPT } from "@/lib/theme";
 import appCss from "../styles.css?url";
 
@@ -15,12 +17,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1, maximum-scale=1" },
       { title: "Operon" },
       { name: "description", content: "Lightweight execution, analytics, and workload management for operational teams." },
-      { name: "theme-color", content: "#4f46e5" },
+      { name: "theme-color", content: "#08090a" },
       { name: "apple-mobile-web-app-capable", content: "yes" },
       { name: "apple-mobile-web-app-status-bar-style", content: "default" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
       { rel: "icon", type: "image/png", sizes: "32x32", href: "/favicon-32.png" },
       { rel: "icon", type: "image/png", sizes: "16x16", href: "/favicon-16.png" },
       { rel: "manifest", href: "/manifest.json" },
@@ -53,6 +56,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
     return (
       <div className="min-h-screen flex items-center justify-center bg-background text-foreground p-4">
+        <EndSplash />
         <div className="text-center max-w-md">
           <h1 className="text-xl font-semibold">
             {isChunkError ? "A new update is available" : "Something went wrong"}
@@ -89,6 +93,7 @@ function RootShell({ children }: { children: React.ReactNode }) {
       </head>
       <body className="bg-background text-foreground">
         {children}
+        <SplashScreen />
         <Scripts />
       </body>
     </html>
@@ -173,13 +178,11 @@ function RootComponent() {
     }
   }, []);
 
-  if (!initialized && mounted) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background text-foreground">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (initialized) finishBoot();
+  }, [initialized]);
+
+  if (!initialized && mounted) return <FullScreenLoader message="Starting your workspace" />;
 
   return (
     <QueryClientProvider client={queryClient}>

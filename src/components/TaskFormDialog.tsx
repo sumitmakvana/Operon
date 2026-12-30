@@ -1,3 +1,4 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { assignable, loadPeopleSafe } from "@/lib/people";
 import {
   loadMasterProjects,
@@ -65,7 +66,6 @@ import {
   X,
   ChevronsUpDown,
   Sparkles,
-  Loader2,
   CheckCircle2,
   Clock,
   MessageSquare,
@@ -1952,7 +1952,7 @@ export function TaskFormDialog({
             Cancel
           </Button>
           <Button onClick={handleSave} disabled={saving} className="gap-1.5 rounded-full bg-primary px-4 font-medium text-primary-foreground shadow-none hover:bg-primary/90">
-            {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+            {saving && <OperonSpinner className="w-4 h-4" />}
             <span>
               {form.id
                 ? "Save Changes"

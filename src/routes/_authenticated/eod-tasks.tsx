@@ -1,3 +1,5 @@
+import { OperonLoader } from "@/components/brand/OperonLoader";
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -9,7 +11,7 @@ import { StatusGlyph } from "@/components/StatusGlyph";
 import { toast } from "sonner";
 import { useRealtimeTasks } from "@/hooks/use-realtime-tasks";
 import { useAuth } from "@/hooks/use-auth";
-import { Check, ChevronRight, Info, Loader2, ShieldCheck } from "lucide-react";
+import { Check, ChevronRight, Info, ShieldCheck } from "lucide-react";
 import { taskEodService, type EodTaskRow, type EodProgressStatus } from "@/services/task-eod";
 import { todayISO } from "@/lib/format";
 import type { TaskPriority, TaskStatus } from "@/lib/types";
@@ -162,7 +164,7 @@ function EodTasksPage() {
         </p>
       </details>
 
-      {loading && rows.length === 0 && <div className={EMPTY_BOX}>Loading…</div>}
+      {loading && rows.length === 0 && <div className={EMPTY_BOX}><OperonLoader title="Loading your tasks" className="p-0" /></div>}
 
       {!loading && rows.length === 0 && (
         <div className={EMPTY_BOX}>No active tasks assigned to you today — nothing to submit.</div>
@@ -304,7 +306,7 @@ function EodTasksPage() {
                   className="h-7"
                   variant={hasChanges ? "default" : "outline"}
                 >
-                  {d.busy ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : null}
+                  {d.busy ? <OperonSpinner className="h-3.5 w-3.5 mr-1" /> : null}
                   {submission ? (hasChanges ? "Save Changes" : "Saved") : "Submit EOD"}
                 </Button>
               </div>

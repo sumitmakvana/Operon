@@ -1,3 +1,4 @@
+import { OperonMark } from "@/components/brand/OperonLogo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { useAuth } from "@/hooks/use-auth";
@@ -400,7 +401,7 @@ export function TeamMemberLeavesPage() {
               {loading ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-muted-foreground">
-                    <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
+                    <OperonMark motion="loop" className="mx-auto mb-2 h-8 w-8 text-foreground" />
                     Loading leave records...
                   </td>
                 </tr>

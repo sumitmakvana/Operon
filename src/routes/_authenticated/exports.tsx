@@ -1,3 +1,4 @@
+import { OperonMark } from "@/components/brand/OperonLogo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, useMemo, useRef } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -708,7 +709,7 @@ function ExportsPage() {
                   {loading ? (
                     <tr>
                       <td colSpan={4} className="py-12 text-center text-xs text-muted-foreground">
-                        <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
+                        <OperonMark motion="loop" className="mx-auto mb-2 h-8 w-8 text-foreground" />
                         Generating project summary...
                       </td>
                     </tr>
@@ -808,7 +809,7 @@ function ExportsPage() {
                 {loading ? (
                   <tr>
                     <td colSpan={6} className="py-12 text-center text-xs text-muted-foreground">
-                      <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
+                      <OperonMark motion="loop" className="mx-auto mb-2 h-8 w-8 text-foreground" />
                       Generating capacity report...
                     </td>
                   </tr>
@@ -1603,7 +1604,7 @@ function ProjectDetailModal({
             <div className="space-y-4">
               {loadingTasks ? (
                 <div className="py-12 text-center text-xs text-muted-foreground">
-                  <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
+                  <OperonMark motion="loop" className="mx-auto mb-2 h-8 w-8 text-foreground" />
                   Loading day-wise project activity...
                 </div>
               ) : groupedDailyLogs.length > 0 ? (
@@ -1831,7 +1832,7 @@ function ProjectDetailModal({
 
               {loadingTasks ? (
                 <div className="py-12 text-center text-xs text-muted-foreground">
-                  <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
+                  <OperonMark motion="loop" className="mx-auto mb-2 h-8 w-8 text-foreground" />
                   Loading project tasks...
                 </div>
               ) : filteredTasks.length === 0 ? (
@@ -2154,7 +2155,7 @@ function MemberTasksModal({
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {loading ? (
             <div className="py-12 text-center text-xs text-muted-foreground">
-              <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
+              <OperonMark motion="loop" className="mx-auto mb-2 h-8 w-8 text-foreground" />
               Loading tasks for {memberName}...
             </div>
           ) : memberTasks.length === 0 ? (

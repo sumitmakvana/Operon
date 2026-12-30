@@ -1,3 +1,4 @@
+import { OperonLoader, OperonSpinner } from "@/components/brand/OperonLoader";
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -10,7 +11,7 @@ import { onboardingService, ONBOARDING_STEPS, type Onboarding } from "@/services
 import { templatesService, type IndustryTemplate } from "@/services/templates";
 import { workItemTypesService } from "@/services/work-item-types";
 import { toast } from "sonner";
-import { Check, Loader2, Rocket, ArrowRight, ArrowLeft, Sparkles } from "lucide-react";
+import { Check, Rocket, ArrowRight, ArrowLeft, Sparkles } from "lucide-react";
 import type { WorkItemType } from "@/lib/types";
 
 export const Route = createFileRoute("/_authenticated/onboarding")({
@@ -44,7 +45,7 @@ function OnboardingPage() {
     workItemTypesService.list(true).then(setTypes).catch(() => {});
   }, []);
 
-  if (!state) return <div className="p-12 text-center"><Loader2 className="h-5 w-5 animate-spin mx-auto" /></div>;
+  if (!state) return <OperonLoader title="Loading setup" className="min-h-[60vh]" />;
 
   const step = state.current_step;
   const pct = Math.round((step / (ONBOARDING_STEPS.length - 1)) * 100);
@@ -131,7 +132,7 @@ function OnboardingPage() {
                       finally { setBusy(false); }
                     }}
                     disabled={busy} className="w-full">
-                    {busy ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Sparkles className="h-4 w-4 mr-2" />}
+                    {busy ? <OperonSpinner className="h-4 w-4 mr-2" /> : <Sparkles className="h-4 w-4 mr-2" />}
                     {tpl.is_installed ? "Reinstall & continue" : "Install template pack"}
                   </Button>
                 </Card>

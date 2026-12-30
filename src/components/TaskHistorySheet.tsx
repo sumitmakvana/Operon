@@ -1,8 +1,9 @@
+import { OperonLoader } from "@/components/brand/OperonLoader";
 import { useCallback, useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ArrowRight, ArrowRightCircle, Activity, Paperclip, MessageSquare, Loader2, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowRightCircle, Activity, Paperclip, MessageSquare, Sparkles } from "lucide-react";
 import { StatusBadge } from "./StatusBadge";
 import { AttachmentsPanel } from "./AttachmentsPanel";
 import { CommentsPanel } from "./CommentsPanel";
@@ -131,10 +132,7 @@ export function TaskHistorySheet({
 
             <TabsContent value="timeline" className="mt-3 space-y-2">
               {loading ? (
-                <div className="flex items-center justify-center p-6 text-muted-foreground text-xs gap-2">
-                  <Loader2 className="h-4 w-4 animate-spin text-primary" />
-                  <span>Loading activity history...</span>
-                </div>
+                <OperonLoader title="Loading activity history" className="p-6" />
               ) : items.length === 0 ? (
                 <p className="text-xs text-muted-foreground italic">No activity yet.</p>
               ) : (

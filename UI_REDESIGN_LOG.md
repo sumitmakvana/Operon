@@ -201,3 +201,14 @@ Presentation only. No API calls, permissions, calculations or saved data changed
 - Work settings, team and task saves now check field names before building SQL (`assertColumnNames`).
 - The `user_preferences` rule uses `req_uid()`, not `auth.uid()`: the browser saves through PostgREST 12, which does not fill
   the setting `auth.uid()` reads, so saves were refused with 403.
+
+## New logo and loaders (30 December 2026)
+
+- **Logo:** source SVGs are in `public/brand`. In the app use `OperonMark` or `OperonWordmark` (`components/brand/OperonLogo`);
+  they take the text colour, so they work in every theme. The wordmark already reads "Operon": do not write the name beside it.
+- **Icons:** `node scripts/generate-brand-icons.mjs` makes the web, desktop and Android icons from those SVGs.
+- **Full-screen loader:** one `SplashScreen` in the root document, part of the first HTML. Screens that are not ready render
+  `FullScreenLoader`, which keeps it up (`lib/splash.ts`). The logo animation plays in full once per browser tab (1.5 s at most);
+  after that the loader leaves as soon as the app is ready. After 10 seconds it says so and offers a reload.
+- **Smaller loaders:** `OperonLoader` for panels and pages, `OperonSpinner` for buttons. Do not add `Loader2` spinners.
+- With "reduce motion" on, the logo is still and there is no moving background.

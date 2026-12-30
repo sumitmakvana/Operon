@@ -1,3 +1,4 @@
+import { OperonLoader } from "@/components/brand/OperonLoader";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -6,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
-  AlertTriangle, TrendingUp, Lightbulb, Wrench, Users, Clock, Folder, Activity, Loader2,
+  AlertTriangle, TrendingUp, Lightbulb, Wrench, Users, Clock, Folder, Activity,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -47,9 +48,7 @@ function ForecastPage() {
 
   if (loading || !data) {
     return (
-      <div className="max-w-5xl mx-auto px-3 md:px-4 py-10 flex items-center justify-center text-muted-foreground">
-        <Loader2 className="h-4 w-4 mr-2 animate-spin" /> Computing forecast…
-      </div>
+      <OperonLoader title="Computing forecast" className="min-h-[60vh]" />
     );
   }
 

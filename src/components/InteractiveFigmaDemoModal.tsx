@@ -1,3 +1,4 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import React, { useState } from "react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -33,7 +34,6 @@ import {
   Bell,
   Download,
   Upload,
-  Loader2,
   X,
   Zap,
   Lock,
@@ -408,7 +408,7 @@ export function InteractiveFigmaDemoModal({ open, onOpenChange }: InteractiveFig
                   }`}
                 >
                   {creatingTask ? (
-                    <><Loader2 className="h-4 w-4 animate-spin" /> Saving Task to Database...</>
+                    <><OperonSpinner className="h-4 w-4" /> Saving Task to Database...</>
                   ) : taskCreated ? (
                     <>✓ Task Saved to Database & Step 2 Unlocked!</>
                   ) : (
@@ -1226,7 +1226,7 @@ export function InteractiveFigmaDemoModal({ open, onOpenChange }: InteractiveFig
                     className="w-full py-2.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs rounded-xl shadow-none cursor-pointer gap-2"
                   >
                     {submittingFeedback ? (
-                      <><Loader2 className="h-4 w-4 animate-spin" /> Saving Response...</>
+                      <><OperonSpinner className="h-4 w-4" /> Saving Response...</>
                     ) : (
                       <><Send className="h-3.5 w-3.5" /> Submit Feedback & Save</>
                     )}

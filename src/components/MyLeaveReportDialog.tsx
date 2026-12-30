@@ -1,3 +1,4 @@
+import { OperonMark } from "@/components/brand/OperonLogo";
 import { useEffect, useMemo, useState } from "react";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -88,7 +89,7 @@ export function MyLeaveReportDialog({ open, onOpenChange }: MyLeaveReportDialogP
 
         {loading ? (
           <div className="py-10 text-center text-xs text-muted-foreground">
-            <RefreshCw className="h-5 w-5 animate-spin mx-auto mb-2 text-primary" />
+            <OperonMark motion="loop" className="mx-auto mb-2 h-8 w-8 text-foreground" />
             Loading your leave report...
           </div>
         ) : (

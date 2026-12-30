@@ -1,6 +1,7 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Camera, Loader2, X, CloudOff } from "lucide-react";
+import { Camera, X, CloudOff } from "lucide-react";
 import { attachmentsService } from "@/services/attachments";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -111,7 +112,7 @@ export function PhotoField({
         </div>
       ) : (
         <Button type="button" variant="outline" size="sm" disabled={busy || !workItemId} onClick={() => ref.current?.click()} className="min-h-9">
-          {busy ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <Camera className="h-3 w-3 mr-1" />}
+          {busy ? <OperonSpinner className="h-3 w-3 mr-1" /> : <Camera className="h-3 w-3 mr-1" />}
           {capture ? "Take photo" : "Upload photo"}
         </Button>
       )}

@@ -1,10 +1,11 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { createFileRoute } from "@tanstack/react-router";
 import { useOnlineSync } from "@/hooks/use-online-sync";
 import { offlineQueue } from "@/lib/offline-queue";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Cloud, CloudOff, RefreshCw, Trash2, RotateCw, Loader2 } from "lucide-react";
+import { Cloud, CloudOff, RefreshCw, Trash2, RotateCw } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/sync")({
@@ -49,7 +50,7 @@ function SyncCenterPage() {
           </p>
         </div>
         <Button size="sm" disabled={!online || syncing} onClick={sync} className="h-9 min-w-[96px]">
-          {syncing ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <RefreshCw className="h-4 w-4 mr-1" />}
+          {syncing ? <OperonSpinner className="h-4 w-4 mr-1" /> : <RefreshCw className="h-4 w-4 mr-1" />}
           Sync now
         </Button>
       </div>

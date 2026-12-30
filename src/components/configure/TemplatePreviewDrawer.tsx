@@ -1,10 +1,11 @@
+import { OperonLoader, OperonSpinner } from "@/components/brand/OperonLoader";
 import { useEffect, useState } from "react";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/components/ui/sheet";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { templatesService, type IndustryTemplate, type TemplateComponent } from "@/services/templates";
 import { toast } from "sonner";
-import { Loader2, Download } from "lucide-react";
+import { Download } from "lucide-react";
 
 const KIND_LABEL: Record<TemplateComponent["component_kind"], string> = {
   work_item_type: "Work Item Type",
@@ -57,7 +58,7 @@ export function TemplatePreviewDrawer({
           <SheetDescription>{template?.description}</SheetDescription>
         </SheetHeader>
         {loading ? (
-          <div className="py-8 text-center"><Loader2 className="h-5 w-5 animate-spin mx-auto text-muted-foreground" /></div>
+          <OperonLoader title="Loading template" />
         ) : (
           <div className="mt-4 space-y-4">
             <div className="flex flex-wrap gap-1">
@@ -92,7 +93,7 @@ export function TemplatePreviewDrawer({
             ) : null)}
             <div className="pt-3 border-t">
               <Button onClick={onInstall} disabled={installing} className="w-full">
-                {installing ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
+                {installing ? <OperonSpinner className="h-4 w-4 mr-2" /> : <Download className="h-4 w-4 mr-2" />}
                 {template?.is_installed ? "Reinstall" : "Install"} this pack
               </Button>
               <p className="text-[10px] text-muted-foreground text-center mt-2">A safety snapshot is taken automatically.</p>

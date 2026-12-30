@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { OperonWordmark } from "@/components/brand/OperonLogo";
 import { AlertTriangle, CalendarCheck, CheckCircle2, ClipboardList, Timer } from "lucide-react";
 import { useReducedMotion } from "./AuthBackdrop";
 
@@ -109,12 +110,7 @@ export function AuthShowcase() {
 
       <div className="mx-auto w-full max-w-[520px]">
         <div className="sc-in flex items-center gap-3">
-          <img
-            src="/brand/operon-logo-on-dark.png"
-            alt=""
-            className="grayscale brightness-150 h-12 [@media(max-height:700px)]:h-10 w-auto"
-          />
-          <span className="text-[30px] [@media(max-height:700px)]:text-[26px] font-semibold tracking-[0.18em] text-foreground">OPERON</span>
+          <OperonWordmark motion="intro" className="h-14 w-auto [@media(max-height:700px)]:h-11" />
         </div>
 
         <h2

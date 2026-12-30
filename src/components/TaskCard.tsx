@@ -1,3 +1,4 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { useEffect, useState, useRef, useMemo } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -41,7 +42,6 @@ import {
   History,
   Pencil,
   Trash2,
-  Loader2,
   Copy,
   FileText,
   ChevronDown,
@@ -724,7 +724,7 @@ export function TaskCard({
                       narrow ? "w-6" : "gap-1.5 px-2.5 whitespace-nowrap leading-none bg-transparent border border-slate-600 text-[11px] font-medium",
                     )}
                   >
-                    {carryBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <CalendarClock className="h-3 w-3" />}
+                    {carryBusy ? <OperonSpinner className="h-3 w-3" /> : <CalendarClock className="h-3 w-3" />}
                     {!narrow && "Carry to tomorrow"}
                   </button>
                 )}
@@ -777,7 +777,7 @@ export function TaskCard({
                   onClick={handleInlineSubmit}
                   className="h-7 px-3 text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white gap-1 rounded-lg shadow-none cursor-pointer"
                 >
-                  {inlineBusy ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
+                  {inlineBusy ? <OperonSpinner className="h-3 w-3" /> : <Check className="h-3 w-3" />}
                   <span>Save ↵</span>
                 </Button>
               </div>

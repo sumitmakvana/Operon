@@ -1,3 +1,4 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { useState, useEffect, useMemo } from "react";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter,
@@ -18,7 +19,6 @@ import {
   Users, 
   FileSpreadsheet, 
   Settings, 
-  Loader2 
 } from "lucide-react";
 import * as XLSX from "xlsx";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -1236,7 +1236,7 @@ export function CSVImportDialog({
               >
                 {busy ? (
                   <>
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" /> Importing...
+                    <OperonSpinner className="h-3.5 w-3.5" /> Importing...
                   </>
                 ) : (
                   <>

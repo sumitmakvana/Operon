@@ -1,6 +1,6 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Loader2 } from "lucide-react";
 import { auth } from "@/integrations/backend/auth";
 import {
   AuthFormError,
@@ -123,7 +123,7 @@ function SetPasswordPage() {
         <AuthFormError message={error} />
         <button type="submit" disabled={loading || !token} className={primaryPill}>
           {loading ? (
-            <Loader2 className="h-4 w-4 animate-spin" aria-label="Please wait" />
+            <OperonSpinner className="h-4 w-4" aria-label="Please wait" />
           ) : (
             "Save password"
           )}

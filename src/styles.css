@@ -755,7 +755,7 @@ input.picker-dark::-webkit-calendar-picker-indicator:hover {
   [data-state] { animation: none !important; }
 }
 
-/* High-contrast light: darker success/warning/error text, and a visible logo. */
+/* High-contrast light: darker success/warning/error text. */
 html.ux4g-high-contrast-light {
   --status-blocked: #a30000;
   --status-hold: #6b4a00;
@@ -766,7 +766,6 @@ html.ux4g-high-contrast-light {
   --color-amber-300: #6b4a00; --color-amber-400: #6b4a00; --color-amber-500: #6b4a00;
   --color-red-300: #a30000; --color-red-400: #a30000; --color-red-500: #a30000;
 }
-html.ux4g-high-contrast-light img[src*="operon-logo-on-dark"] { filter: brightness(0) !important; }
 
 /* A row of stat cells separated by hairlines, as in the preview */
 @layer components {
@@ -889,9 +888,6 @@ html[data-appearance="light"]:not([class*="ux4g-high-contrast"]) {
   color-scheme: light;
   scrollbar-color: var(--input) transparent;
 
-  /* The logo is drawn for dark backgrounds. Sign-in screens stay dark, so theirs is left alone. */
-  img[src*="operon-logo-on-dark"]:not([data-theme="dark"] *) { filter: brightness(0) !important; }
-
   /* Native date icons are already dark here, so undo the inverting done for the dark themes. */
   input { color-scheme: light !important; }
   input::-webkit-calendar-picker-indicator { filter: none !important; }
@@ -903,4 +899,88 @@ html[data-appearance="light"]:not([class*="ux4g-high-contrast"]) {
   .shadow-black\/70 { --tw-shadow-color: rgb(0 0 0 / 0.16); }
   .toast-card,
   [data-sonner-toaster].app-toaster [data-sonner-toast][data-styled="true"] { box-shadow: 0 8px 24px rgb(0 0 0 / 0.12); }
+}
+
+/* ==========================================================================
+   Operon logo motion (components/brand)
+   op-intro assembles the logo once, then keeps the bars working. op-loop only keeps them working.
+   ========================================================================== */
+.op-brain, .op-bar, .op-dot, .op-letter { transform-box: fill-box; }
+.op-brain { transform-origin: right center; }
+.op-bar { transform-origin: left center; }
+.op-dot { transform-origin: center; }
+
+@keyframes op-pop { from { opacity: 0; transform: scale(0.6); } }
+@keyframes op-draw { from { stroke-dashoffset: 1; opacity: 0; } to { stroke-dashoffset: 0; } }
+@keyframes op-grow { from { transform: scaleX(0); } }
+@keyframes op-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes op-busy { 0%, 55%, 100% { transform: scaleX(1); } 25% { transform: scaleX(0.45); } }
+@keyframes op-beat { 0%, 55%, 100% { transform: scale(1); } 25% { transform: scale(0.45); } }
+
+.op-intro {
+  --op-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  .op-brain { animation: op-pop 0.45s var(--op-ease) both; }
+  .op-fold { stroke-dasharray: 1; animation: op-draw 0.45s var(--op-ease) calc(0.2s + var(--op-i, 0) * 0.08s) both; }
+  .op-bar {
+    animation:
+      op-grow 0.4s var(--op-ease) calc(0.42s + var(--op-i, 0) * 0.07s) both,
+      op-busy 1.8s ease-in-out calc(1.6s + var(--op-i, 0) * 0.12s) infinite;
+  }
+  .op-dot { animation: op-pop 0.3s var(--op-ease) 0.8s both, op-beat 1.8s ease-in-out 2.1s infinite; }
+  .op-letter { animation: op-rise 0.45s var(--op-ease) calc(0.72s + var(--op-i, 0) * 0.05s) both; }
+}
+.op-loop {
+  .op-bar { animation: op-busy 1.3s ease-in-out calc(var(--op-i, 0) * 0.12s) infinite; }
+  .op-dot { animation: op-beat 1.3s ease-in-out 0.48s infinite; }
+}
+
+/* Full-screen loader: thoughts run in from the left, work streams out to the right. */
+.op-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  clip-path: inset(0);
+  background: var(--background);
+  color: var(--foreground);
+}
+/* Leaves with a sweep in the direction of the work. */
+.op-splash[data-state="closed"] {
+  clip-path: inset(0 0 0 100%);
+  visibility: hidden;
+  pointer-events: none;
+  transition: clip-path 0.5s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s 0.5s;
+}
+.op-splash[data-state="closed"] * { animation-play-state: paused !important; }
+.op-splash-body { position: relative; display: flex; flex-direction: column; align-items: center; padding-top: 4rem; }
+.op-field {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(2800px, 125vw);
+  max-width: none;
+  height: auto;
+  transform: translate(-50%, -50%);
+}
+/* Upright phones: thoughts come down from the top, work drops out at the bottom. */
+@media (max-aspect-ratio: 4/5) {
+  .op-field { width: 2300px; transform: translate(-50%, -50%) rotate(90deg); }
+}
+@keyframes op-think { from { stroke-dashoffset: 0.16; } to { stroke-dashoffset: -1; } }
+@keyframes op-ship {
+  0% { transform: translateX(-60px) scaleX(0); opacity: 0; }
+  15% { transform: translateX(0) scaleX(1); opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateX(1150px) scaleX(1); opacity: 0; }
+}
+.op-thought { stroke-dasharray: 0.16 2; opacity: 0.75; animation: op-think 3s cubic-bezier(0.4, 0, 0.7, 1) infinite backwards; }
+.op-work { transform-box: fill-box; transform-origin: left center; animation: op-ship 6s cubic-bezier(0.4, 0, 0.8, 1) infinite backwards; }
+.op-message { animation: op-rise 0.35s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .op-brain, .op-bar, .op-dot, .op-letter, .op-fold, .op-message { animation: none !important; }
+  .op-thought, .op-work { display: none; }
+  .op-splash[data-state="closed"] { transition: none; }
 }

@@ -1,3 +1,4 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { useState, useEffect, useRef } from "react";
 import {
   Dialog,
@@ -11,7 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle2, Clock, Loader2, Image as ImageIcon, Paperclip, X, FileText } from "lucide-react";
+import { CheckCircle2, Clock, Image as ImageIcon, Paperclip, X, FileText } from "lucide-react";
 import { TaskHoursBadges } from "./TaskHoursBadges";
 import type { Task } from "@/lib/types";
 import { tasksService } from "@/services/tasks";
@@ -319,7 +320,7 @@ export function CompleteTaskEodDialog({
             disabled={busy}
             className="h-8 text-xs font-semibold gap-1.5"
           >
-            {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+            {busy ? <OperonSpinner className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
             Save & Complete ({hours || "0"}h)
           </Button>
         </DialogFooter>

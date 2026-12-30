@@ -4,6 +4,8 @@
 // and the related tests) to re-enable.
 export {};
 /*
+import { OperonLoader } from "@/components/brand/OperonLoader";
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -66,7 +68,7 @@ export function TaskEodReviewCard() {
       </div>
 
       {loading && (
-        <p className="text-xs text-muted-foreground italic">Loading…</p>
+        <OperonLoader title="Loading reviews" className="p-4" />
       )}
 
       {!loading && rows.length === 0 && (
@@ -111,7 +113,7 @@ export function TaskEodReviewCard() {
                       onClick={() => ack(r.id)}
                       disabled={busyId === r.id}
                     >
-                      {busyId === r.id ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : null}
+                      {busyId === r.id ? <OperonSpinner className="h-3 w-3 mr-1" /> : null}
                       Acknowledge
                     </Button>
                   )}

@@ -1,7 +1,8 @@
+import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { ArrowLeft, Loader2 } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { auth } from "@/integrations/backend/auth";
 import { getMyRoles } from "@/services/auth.functions";
 import {
@@ -117,7 +118,7 @@ function LoginPage() {
       className={authField}
     />
   );
-  const spin = <Loader2 className="h-4 w-4 animate-spin" aria-label="Please wait" />;
+  const spin = <OperonSpinner className="h-4 w-4" aria-label="Please wait" />;
   const backToLogin = (
     <button type="button" onClick={() => show("login")} className={authLink + " mt-2"}>
       <ArrowLeft className="h-4 w-4" />
