@@ -78,6 +78,18 @@ function CalendarPage() {
   const [leaveReportOpen, setLeaveReportOpen] = useState(false);
   const [editingLeave, setEditingLeave] = useState<Leave | null>(null);
   const [holidaysSheetOpen, setHolidaysSheetOpen] = useState(false);
+  const thisYear = String(new Date().getFullYear());
+  const [holidayYear, setHolidayYear] = useState(thisYear);
+  const holidayYears = useMemo(
+    () => [...new Set([thisYear, ...customHolidays.map((h) => getHolidayDateStr(h).slice(0, 4)).filter(Boolean)])].sort(),
+    [customHolidays, thisYear]
+  );
+  const holidaysIn = (year: string) => customHolidays.filter((h) => getHolidayDateStr(h).startsWith(year));
+  const yearHolidays = holidaysIn(holidayYear);
+  const openHolidays = (year = thisYear) => {
+    setHolidayYear(holidayYears.includes(year) ? year : thisYear);
+    setHolidaysSheetOpen(true);
+  };
 
   
   // Custom Month/Year Picker States
@@ -470,7 +482,7 @@ function CalendarPage() {
     } else if (e.leave) {
       handleDayClick(d);
     } else {
-      setHolidaysSheetOpen(true);
+      openHolidays(String(d.getFullYear()));
     }
   };
 
@@ -677,8 +689,8 @@ function CalendarPage() {
                   <DropdownMenuItem onClick={() => setLeaveReportOpen(true)}>
                     <FileText className="mr-2 h-3.5 w-3.5" /> Leave report
                   </DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setHolidaysSheetOpen(true)}>
-                    <Building2 className="mr-2 h-3.5 w-3.5" /> Office holidays ({customHolidays.length})
+                  <DropdownMenuItem onClick={() => openHolidays()}>
+                    <Building2 className="mr-2 h-3.5 w-3.5" /> Office holidays ({holidaysIn(thisYear).length})
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -1065,7 +1077,7 @@ function CalendarPage() {
               <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
                 <Building2 className="w-4.5 h-4.5" />
               </div>
-              Office Holiday Schedule ({customHolidays.length})
+              Office Holiday Schedule ({yearHolidays.length})
             </SheetTitle>
             <SheetDescription className="text-xs text-muted-foreground leading-normal">
               Schedule of office closure dates. The office remains closed on these dates, task start dates skip these days, and SLA due dates deduct these days.
@@ -1073,15 +1085,23 @@ function CalendarPage() {
           </SheetHeader>
 
           <div className="space-y-3 pt-2">
-            {customHolidays.length > 0 ? (
+            <Select value={holidayYear} onValueChange={setHolidayYear}>
+              <SelectTrigger aria-label="Holiday year" className={FILTER_PILL}><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {holidayYears.map((y) => (
+                  <SelectItem key={y} value={y}>{y}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {yearHolidays.length > 0 ? (
               <div className="rounded-xl border border-border/60 overflow-hidden bg-background/50 text-xs shadow-none">
                 <div className="grid grid-cols-12 bg-muted/40 px-3.5 py-2 font-semibold text-muted-foreground normal-case text-[10px] normal-case border-b border-border/40">
-                  <div className="col-span-4">Date</div>
-                  <div className="col-span-3">Day</div>
-                  <div className="col-span-5">Holiday Name</div>
+                  <div className="col-span-3">Date</div>
+                  <div className="col-span-2">Day</div>
+                  <div className="col-span-7">Holiday Name</div>
                 </div>
                 <div className="divide-y divide-border/40">
-                  {customHolidays.map((h) => {
+                  {yearHolidays.map((h) => {
                     let dayName = "";
                     const dateStr = getHolidayDateStr(h).slice(0, 10);
                     let formatted = dateStr;
@@ -1089,19 +1109,19 @@ function CalendarPage() {
                       const [y, m, d] = dateStr.split("-").map(Number);
                       const dt = new Date(y, m - 1, d);
                       dayName = dt.toLocaleDateString("en-US", { weekday: "short" });
-                      formatted = dt.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+                      formatted = dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
                     } catch (e) {}
 
                     return (
                       <div key={h.id} className="grid grid-cols-12 items-center px-3.5 py-2.5 hover:bg-accent/20 transition-colors">
-                        <div className="col-span-4 font-mono font-medium text-foreground flex items-center gap-1.5">
+                        <div className="col-span-3 font-mono font-medium text-foreground flex items-center gap-1.5">
                           <CalendarIcon className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
                           <span>{formatted}</span>
                         </div>
-                        <div className="col-span-3 text-muted-foreground font-medium">{dayName}</div>
-                        <div className="col-span-5 font-semibold text-foreground flex items-center justify-between gap-1.5">
-                          <span className="truncate">{h.label}</span>
-                          <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shrink-0">
+                        <div className="col-span-2 text-muted-foreground font-medium">{dayName}</div>
+                        <div className="col-span-7 font-semibold text-foreground flex items-center justify-between gap-1.5">
+                          <span className="min-w-0 break-words">{h.label}</span>
+                          <span className="hidden sm:inline text-[10px] font-semibold px-1.5 py-0.2 rounded bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 shrink-0">
                             Office Closed
                           </span>
                         </div>
@@ -1115,7 +1135,7 @@ function CalendarPage() {
                 <div className="w-10 h-10 rounded-full bg-muted/60 mx-auto flex items-center justify-center text-muted-foreground">
                   <Palmtree className="w-5 h-5 text-indigo-400" />
                 </div>
-                <p className="text-xs font-semibold text-foreground">No office holidays configured.</p>
+                <p className="text-xs font-semibold text-foreground">No office holidays added for {holidayYear}.</p>
                 <p className="text-[11px] text-muted-foreground">Admins can configure official holidays in Settings ➔ Operations.</p>
               </div>
             )}
