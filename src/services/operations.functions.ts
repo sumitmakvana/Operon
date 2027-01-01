@@ -11,25 +11,12 @@ export const getWorkSettingsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const row = await withUser(context.userId, async (client) => {
-      try {
-        const res = await client.query(
-          `SELECT id, workdays, daily_capacity_hours, sla_default_days, morning_digest_time, evening_digest_time
-             FROM public.work_settings WHERE id = 1`,
-        );
-        return res.rows[0] ?? null;
-      } catch (err) {
-        // Fallback if morning_digest_time or evening_digest_time columns do not exist yet in database
-        const res = await client.query(
-          `SELECT id, workdays, daily_capacity_hours, sla_default_days
-             FROM public.work_settings WHERE id = 1`,
-        );
-        const data = res.rows[0] ?? null;
-        if (data) {
-          data.morning_digest_time = "10:00";
-          data.evening_digest_time = "18:00";
-        }
-        return data;
-      }
+      // "*", so a column whose migration has not run yet is simply missing instead of failing the request.
+      const res = await client.query(`SELECT * FROM public.work_settings WHERE id = 1`);
+      const data = res.rows[0] ?? null;
+      if (!data) return null;
+      const { updated_at: _updatedAt, ...settings } = data;
+      return { ...settings, morning_digest_time: data.morning_digest_time ?? "10:00", evening_digest_time: data.evening_digest_time ?? "18:00" };
     });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return row as any;
@@ -41,6 +28,10 @@ const WORK_SETTINGS_WRITABLE = new Set([
   "sla_default_days",
   "morning_digest_time",
   "evening_digest_time",
+  "load_full_from_pct",
+  "load_overloaded_above_pct",
+  "default_task_hours",
+  "count_late_unstarted",
 ]);
 
 export const updateWorkSettingsFn = createServerFn({ method: "POST" })

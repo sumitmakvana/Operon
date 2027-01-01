@@ -97,6 +97,67 @@ export async function fetchOlderCompleted(
   return shapeRows(data, todayStr, cols);
 }
 
+/**
+ * Tasks (with worklogs) that can hold hours logged between two days, for dates older than the window:
+ * those with a worklog in the range, and those completed in it or shortly after (hours typed in without
+ * a timer are dated from the completion day, back over at most a few days).
+ */
+export async function fetchTasksLoggedBetween(from: string, to: string, todayStr: string): Promise<TaskWithWorklogs[]> {
+  const day = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+  const [a, b] = [day(from, -1), day(to, 10)];
+  const [logged, completed] = await Promise.all([
+    orderFor((tasksTable() as any).select(`${WITH_WORKLOGS}, hit:task_worklogs!inner(id)`).gte("hit.work_date", from).lte("hit.work_date", to)),
+    orderFor(
+      (tasksTable() as any)
+        .select(WITH_WORKLOGS)
+        .eq("status", "Completed")
+        .or(`and(completed_at.gte.${a},completed_at.lt.${b}),and(completed_at.is.null,updated_at.gte.${a},updated_at.lt.${b})`),
+    ),
+  ]);
+  if (logged.error) throw logged.error;
+  if (completed.error) throw completed.error;
+  return shapeRows(mergeById<any>(logged.data ?? [], completed.data ?? []), todayStr);
+}
+
+/**
+ * Everything one person may have logged between two days: tasks they have a worklog on (also when the task
+ * moved to someone else since), their open tasks (running timer, hours typed in), and those they completed.
+ * A worklog on a task this user may no longer read still counts: it comes back under a nameless task.
+ */
+export async function fetchPersonTasksLoggedBetween(
+  userId: string,
+  from: string,
+  to: string,
+  todayStr: string,
+): Promise<TaskWithWorklogs[]> {
+  const day = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
+  const [a, b] = [day(from, -1), day(to, 10)];
+  const mine = () => (tasksTable() as any).select(WITH_WORKLOGS).eq("assigned_to", userId);
+  const [logs, logged, open, completed] = await Promise.all([
+    (supabase as any).from("task_worklogs").select(WORKLOG_COLS).eq("user_id", userId).gte("work_date", from).lte("work_date", to),
+    orderFor(
+      (tasksTable() as any)
+        .select(`${WITH_WORKLOGS}, hit:task_worklogs!inner(id)`)
+        .eq("hit.user_id", userId)
+        .gte("hit.work_date", from)
+        .lte("hit.work_date", to),
+    ),
+    orderFor(mine().neq("status", "Completed")),
+    orderFor(
+      mine()
+        .eq("status", "Completed")
+        .or(`and(completed_at.gte.${a},completed_at.lt.${b}),and(completed_at.is.null,updated_at.gte.${a},updated_at.lt.${b})`),
+    ),
+  ]);
+  for (const r of [logs, logged, open, completed]) if (r.error) throw r.error;
+  const tasks = mergeById<any>(mergeById<any>(logged.data ?? [], completed.data ?? []), open.data ?? []);
+  const known = new Set(tasks.map((t) => t.id));
+  const hidden = ((logs.data ?? []) as TaskWorklog[])
+    .filter((w) => !known.has(w.task_id))
+    .map((w) => ({ id: w.task_id, task_name: "Task moved to someone else", assigned_to: null, worklogs: [w] }));
+  return shapeRows([...tasks, ...hidden], todayStr);
+}
+
 /** Tiny rows for older completed tasks: enough to keep every counter exact. */
 export async function fetchOlderCompletedSummary(cutoff: string): Promise<OlderCompletedStub[]> {
   const { data, error } = await (tasksTable() as any)

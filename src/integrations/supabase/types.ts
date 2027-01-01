@@ -1805,6 +1805,10 @@ export type Database = {
           workdays: number[]
           morning_digest_time: string
           evening_digest_time: string
+          load_full_from_pct: number
+          load_overloaded_above_pct: number
+          default_task_hours: number
+          count_late_unstarted: boolean
         }
         Insert: {
           daily_capacity_hours?: number
@@ -1814,6 +1818,10 @@ export type Database = {
           workdays?: number[]
           morning_digest_time?: string
           evening_digest_time?: string
+          load_full_from_pct?: number
+          load_overloaded_above_pct?: number
+          default_task_hours?: number
+          count_late_unstarted?: boolean
         }
         Update: {
           daily_capacity_hours?: number
@@ -1823,6 +1831,10 @@ export type Database = {
           workdays?: number[]
           morning_digest_time?: string
           evening_digest_time?: string
+          load_full_from_pct?: number
+          load_overloaded_above_pct?: number
+          default_task_hours?: number
+          count_late_unstarted?: boolean
         }
         Relationships: []
       }

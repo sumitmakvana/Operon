@@ -1,6 +1,6 @@
 import { createFileRoute, redirect, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { CapacityGrid, type CapacityGridColumn } from "@/components/grid/CapacityGrid";
 import { Badge } from "@/components/ui/badge";
@@ -82,6 +82,10 @@ import { TeamReviewQueue } from "@/components/review/TeamReviewQueue";
 import { isReviewAging, reviewSubmittedAt } from "@/lib/review";
 import { tasksService } from "@/services/tasks";
 import { leavesService } from "@/services/leaves";
+import { holidaysService, workSettingsService } from "@/services/operations";
+import { LOAD_STATUS_LABEL, leaveToday, loadRulesFrom, memberDay, type LoadContext } from "@/lib/workload-rules";
+import { LoadBar, LoadPill, MemberTodayList } from "@/components/capacity/MemberTodayList";
+import { MemberLogCalendar } from "@/components/capacity/MemberLogCalendar";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 import { CompletionBadges } from "@/components/CompletionBadges";
@@ -193,7 +197,12 @@ function TeamCapacityPage() {
       if (!next.delete(name)) next.add(name);
       return next;
     });
-  const [viewMode, setViewMode] = useState<"table" | "card" | "grid">("card");
+  // Members: what each person does today. Projects: the same people by project (default). Log: hours logged per day.
+  const [groupBy, setGroupBy] = useState<"member" | "project" | "log">("project");
+  // Members and projects each keep their own view.
+  const [viewModes, setViewModes] = useState<Record<"member" | "project", "table" | "card" | "grid">>({ member: "card", project: "table" });
+  const viewMode = groupBy === "log" ? "table" : viewModes[groupBy];
+  const setViewMode = (mode: "table" | "card" | "grid") => setViewModes((prev) => ({ ...prev, [groupBy]: mode }));
   const [selectedAssignMemberId, setSelectedAssignMemberId] = useState<string | null>(null);
   const [selectedPresetProjectName, setSelectedPresetProjectName] = useState<string | null>(null);
   const [showActiveOnly, setShowActiveOnly] = useState<boolean>(true);
@@ -217,7 +226,13 @@ function TeamCapacityPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 25;
 
-  const todayStr = useMemo(() => getTodayDateStr(), []);
+  // Running timers and the date move on while the page is open.
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 60_000);
+    return () => clearInterval(id);
+  }, []);
+  const todayStr = useMemo(() => getTodayDateStr(), [nowMs]);
 
   // Compute yesterday string (YYYY-MM-DD)
   const yesterdayStr = useMemo(() => {
@@ -322,6 +337,29 @@ function TeamCapacityPage() {
     ...realtimeCovered(),
   });
 
+  // 6. Rules for today's load (Settings > Operations) and office holidays
+  const { data: workSettings } = useQuery({
+    queryKey: ["capacity-work-settings"],
+    queryFn: () => workSettingsService.get(),
+    ...slowChanging(),
+  });
+  const { data: holidayRows } = useQuery({
+    queryKey: ["capacity-holidays"],
+    queryFn: () => holidaysService.list(),
+    ...slowChanging(),
+  });
+  const loadCtx = useMemo<LoadContext>(
+    () => ({
+      today: todayStr,
+      nowMs: Math.max(nowMs, Date.now()),
+      rules: loadRulesFrom(workSettings),
+      holidays: new Set((holidayRows ?? []).map((d) => String(d.calendar_date).slice(0, 10))),
+    }),
+    // `tasks`: a refresh can bring a timer that started after the last minute tick.
+    [todayStr, nowMs, workSettings, holidayRows, tasks],
+  );
+  const rules = loadCtx.rules;
+
   // Realtime (Socket.IO; no polling): task and worklog changes refresh the task data, leave changes
   // refresh availability. The channel layer also refetches after a reconnect / long tab absence.
   // A burst of events (or a local save plus its realtime echo) becomes one delta refresh, after the last one.
@@ -375,40 +413,14 @@ function TeamCapacityPage() {
         return due < todayStr;
       });
 
-      // Active leave or WFH status for today (DB leaves/wfh for today)
-      const wfhRecord = activeLeavesToday.find(
-        (l: any) => l.user_id === p.id && l.status !== "rejected" && l.status !== "cancelled" && l.status !== "tentative" && l.leave_type === "wfh"
-      );
-      const leaveRecord = activeLeavesToday.find(
-        (l: any) => l.user_id === p.id && l.status !== "rejected" && l.status !== "cancelled" && l.status !== "tentative" && l.leave_type !== "wfh"
-      );
-      const activeLeave = leaveRecord;
-      const isOnLeave = !!activeLeave;
-      const isWfh = !!wfhRecord;
+      const { leave: activeLeave, isOnLeave, isHalfDay, isWfh } = leaveToday(p.id, activeLeavesToday);
 
-      // Planned Hours for Capacity
-      const rawPlannedHours = memberTasks.reduce(
-        (s, t) => (t.status !== "Completed" ? s + Number(t.planned_hours ?? 0) : s),
-        0,
-      );
-      const plannedHours = Math.round(rawPlannedHours * 100) / 100;
+      // Today's load (see lib/workload-rules.ts)
+      const day = memberDay(memberTasks, { isOnLeave, isHalfDay }, loadCtx);
 
-      const maxDailyHours = 8;
-      const capacityPct = Math.min(150, Math.round((plannedHours / maxDailyHours) * 100));
-
-      let capacityStatus: "free" | "available" | "partially" | "overloaded" | "leave" = "available";
-
-      if (isOnLeave) {
-        capacityStatus = "leave";
-      } else if (plannedHours === 0) {
-        capacityStatus = "free";
-      } else if (plannedHours > 8 || blockedTasks.length > 0) {
-        capacityStatus = "overloaded";
-      } else if (plannedHours >= 5.5) {
-        capacityStatus = "partially";
-      } else {
-        capacityStatus = "available";
-      }
+      // Backlog: planned hours of everything still open, whatever the day.
+      const queuedHours =
+        Math.round(memberTasks.reduce((s, t) => (t.status !== "Completed" ? s + Number(t.planned_hours ?? 0) : s), 0) * 100) / 100;
 
       // --- Completed Today ---
       const completedTodayTasks = memberTasks.filter((t) => isTaskCompletedToday(t, todayStr));
@@ -558,19 +570,19 @@ function TeamCapacityPage() {
         blockedTasks,
         overdueTasks,
         inReviewTasks,
-        plannedHours,
-        maxDailyHours,
-        capacityPct,
-        capacityStatus,
+        day,
+        capacityPct: day.pct,
+        capacityStatus: day.status,
         title,
         skills: realProjectSkills,
         projectsBreakdown,
         mainProjectName,
         teamName,
-        queuedHours: plannedHours,
-        isLowQueue: plannedHours < 16,
+        queuedHours,
+        isLowQueue: queuedHours < 16,
         activeLeave,
         isOnLeave,
+        isHalfDay,
         isWfh,
         completedTodayTasks,
         completedTodayHours,
@@ -580,7 +592,7 @@ function TeamCapacityPage() {
         completedYesterdayCount,
       };
     });
-  }, [activeProfiles, tasks, teams, todayStr, yesterdayStr, olderByMember]);
+  }, [activeProfiles, tasks, teams, todayStr, yesterdayStr, olderByMember, activeLeavesToday, loadCtx]);
 
   // Filtered Members
   const filteredMembers = useMemo(() => {
@@ -617,11 +629,7 @@ function TeamCapacityPage() {
 
       const matchAvailability =
         availabilityFilter === "all" ||
-        (availabilityFilter === "free" && item.capacityStatus === "free") ||
-        (availabilityFilter === "available" && item.capacityStatus === "available") ||
-        (availabilityFilter === "partially" && item.capacityStatus === "partially") ||
-        (availabilityFilter === "overloaded" && item.capacityStatus === "overloaded") ||
-        (availabilityFilter === "low_queue" && item.isLowQueue);
+        (availabilityFilter === "low_queue" ? item.isLowQueue : item.capacityStatus === availabilityFilter);
 
       return matchSearch && matchTeam && matchProject && matchStatus && matchAvailability;
     });
@@ -655,11 +663,8 @@ function TeamCapacityPage() {
       parts.push(`Overdue Tasks (${filteredMembers.length} members, ${overdueCount} past due)`);
     }
 
-    if (availabilityFilter === "free") parts.push("Free Today (0h)");
-    else if (availabilityFilter === "available") parts.push("Available (<5.5h)");
-    else if (availabilityFilter === "partially") parts.push("Partially Available (5.5h-8h)");
-    else if (availabilityFilter === "overloaded") parts.push("Overloaded (>8h)");
-    else if (availabilityFilter === "low_queue") parts.push("⚡ Low Backlog (<16h)");
+    if (availabilityFilter === "low_queue") parts.push("⚡ Low Backlog (<16h)");
+    else if (availabilityFilter !== "all") parts.push(`${LOAD_STATUS_LABEL[availabilityFilter as keyof typeof LOAD_STATUS_LABEL]} today`);
 
     if (teamFilter !== "all") parts.push(`Team: ${teamFilter}`);
     if (projectFilter !== "all") parts.push(`Project: ${projectFilter}`);
@@ -750,10 +755,7 @@ function TeamCapacityPage() {
 
     const result = Array.from(groupMap.values()).map((g) => {
       const membersList = Array.from(g.membersMap.values()).map((m) => {
-        const activeLeave = activeLeavesToday.find((l: any) => l.user_id === m.profile.id && l.status !== "rejected" && l.status !== "cancelled" && l.status !== "tentative" && l.leave_type !== "wfh");
-        const activeWfh = activeLeavesToday.find((l: any) => l.user_id === m.profile.id && l.status !== "rejected" && l.status !== "cancelled" && l.status !== "tentative" && l.leave_type === "wfh");
-        const isOnLeave = !!activeLeave;
-        const isWfh = !!activeWfh;
+        const { leave: activeLeave, isOnLeave, isWfh } = leaveToday(m.profile.id, activeLeavesToday);
         const activeTasks = isOnLeave ? [] : m.tasks.filter((t) => t.status === "In Progress");
         const upcomingTasks = m.tasks.filter((t) => t.status === "To Do" || (t.status as string) === "Pending");
         const completedTodayTasks = m.tasks.filter((t) => isTaskCompletedToday(t, todayStr));
@@ -962,35 +964,48 @@ function TeamCapacityPage() {
       ]
     : projectGroupedData;
 
+  // Members in Cards or Grid view: one section with everyone once, drawn by the same code as the
+  // project sections. (Members in Table view is MemberTodayList.)
+  const ALL_MEMBERS_SECTION = "All members";
+  const inProjectFilter = useCallback((t: Task) => projectFilter === "all" || (t.project_name ?? "").toLowerCase().includes(projectFilter.toLowerCase()), [projectFilter]);
+  const memberSection = (): typeof projectSections => {
+    if (!filteredMembers.length) return [];
+    const members = [...filteredMembers].sort((a, b) => Number(a.isOnLeave) - Number(b.isOnLeave)).map((i) => {
+      const today = new Set(i.day.tasks.map((d) => d.task.id));
+      const own = i.memberTasks.filter(inProjectFilter);
+      return {
+        profile: i.profile,
+        title: i.title,
+        teamName: i.teamName,
+        tasks: own,
+        activeTasks: i.isOnLeave ? [] : i.activeTasks.filter(inProjectFilter),
+        // Today's work first, so "Next" is the next task of the day.
+        upcomingTasks: i.upcomingTasks.filter(inProjectFilter).sort((a, b) => Number(today.has(b.id)) - Number(today.has(a.id))),
+        completedTodayTasks: i.completedTodayTasks.filter(inProjectFilter),
+        overdueTasks: i.overdueTasks.filter(inProjectFilter),
+        totalPlannedHours: 0,
+        totalActualHours: 0,
+        activeLeave: i.activeLeave,
+        isOnLeave: i.isOnLeave,
+        isWfh: i.isWfh,
+      } as unknown as SectionMember;
+    });
+    return [{ projectName: ALL_MEMBERS_SECTION, clientName: "", totalProjectTasks: 0, totalPlannedHours: 0, activeTasksCount: 0, members }];
+  };
+  const sections = groupBy === "member" ? (viewMode === "table" ? [] : memberSection()) : projectSections;
+  /** The project to preselect when assigning from a section. */
+  const sectionProject = (name: string) =>
+    name === IDLE_SECTION ? undefined : name === ALL_MEMBERS_SECTION ? (projectFilter === "all" ? undefined : projectFilter) : name;
+
   const infoFor = (id: string) => memberData.find((md) => md.profile.id === id);
 
-  const availabilityPill = (status: string | undefined, isOnLeave: boolean) => (
-    <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-border px-2 py-0.5 text-[11px] text-muted-foreground">
-      <span
-        className={cn(
-          "h-1.5 w-1.5 shrink-0 rounded-full",
-          isOnLeave ? "bg-status-hold" : status === "overloaded" ? "bg-rose-400" : status === "free" ? "border border-muted-foreground" : "bg-muted-foreground",
-        )}
-      />
-      <span className="truncate">
-        {isOnLeave ? "On Leave" : ({ free: "Free Today", available: "Available", partially: "Partially Available", overloaded: "Overloaded", leave: "On Leave" } as Record<string, string>)[status ?? "available"]}
-      </span>
-    </span>
-  );
-
+  const loadPill = (id: string) => {
+    const info = infoFor(id);
+    return info ? <LoadPill status={info.day.status} /> : null;
+  };
   const loadBar = (id: string) => {
     const info = infoFor(id);
-    return (
-      <div className="flex items-center gap-2" title="Daily load against the 8h base">
-        <div className="h-1 min-w-8 flex-1 overflow-hidden rounded-full bg-border">
-          <div
-            className={cn("h-full rounded-full", info?.capacityStatus === "overloaded" ? "bg-rose-400" : "bg-muted-foreground")}
-            style={{ width: `${Math.min(100, info?.capacityPct ?? 0)}%` }}
-          />
-        </div>
-        <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground">{Math.round(Number(info?.plannedHours || 0) * 10) / 10}/8h</span>
-      </div>
-    );
+    return info ? <LoadBar day={info.day} /> : null;
   };
 
   const projectColumns = (projectName: string): CapacityGridColumn<SectionMember>[] => [
@@ -1028,7 +1043,7 @@ function TeamCapacityPage() {
           return (
             <span className="flex items-center gap-2 text-muted-foreground">
               —
-              <button type="button" onClick={() => handleAssignTask(m.profile.id, projectName === IDLE_SECTION ? undefined : projectName)} className="cursor-pointer hover:text-foreground">
+              <button type="button" onClick={() => handleAssignTask(m.profile.id, sectionProject(projectName))} className="cursor-pointer hover:text-foreground">
                 + Assign
               </button>
             </span>
@@ -1048,6 +1063,7 @@ function TeamCapacityPage() {
                   <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", t.started_at ? "bg-emerald-400" : "border border-muted-foreground")} title={t.started_at ? "Timer on" : "Timer paused"} />
                 )}
                 <span className="truncate">{t.task_name || t.task_code}</span>
+                {groupBy === "member" && <span className="max-w-[40%] shrink-0 truncate text-[11px] text-muted-foreground">{t.project_name?.trim() || "No project"}</span>}
               </button>
             ))}
             {list.length > 2 && (
@@ -1075,7 +1091,7 @@ function TeamCapacityPage() {
           <span className="text-muted-foreground">—</span>
         ),
     },
-    { key: "capacity", header: "Capacity", flex: 1.3, minWidth: 110, sortValue: (m) => infoFor(m.profile.id)?.capacityPct ?? 0, render: (m) => loadBar(m.profile.id) },
+    { key: "capacity", header: "Today's load", flex: 1.3, minWidth: 110, sortValue: (m) => infoFor(m.profile.id)?.capacityPct ?? 0, render: (m) => loadBar(m.profile.id) },
     {
       key: "overdue",
       header: "Overdue",
@@ -1090,7 +1106,7 @@ function TeamCapacityPage() {
       flex: 1.3,
       minWidth: 120,
       sortValue: (m) => infoFor(m.profile.id)?.capacityStatus ?? "",
-      render: (m) => availabilityPill(infoFor(m.profile.id)?.capacityStatus, m.isOnLeave),
+      render: (m) => loadPill(m.profile.id),
     },
     // The sortable Grid view also carries today's completed work and skills
     {
@@ -1155,29 +1171,7 @@ function TeamCapacityPage() {
 
   return (
     <div className="min-h-full bg-background text-foreground p-3.5 pb-24 sm:p-5 md:pb-5 space-y-4 font-sans overflow-x-hidden">
-      {/* Top Page Header */}
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <h1 className="sr-only">Team Capacity & Workload Dashboard</h1>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Link to="/exports">
-            <Button
-              size="sm"
-              variant="outline"
-              className="h-8 text-xs gap-1.5 font-medium border-border bg-card text-foreground hover:bg-accent"
-            >
-              <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-500" /> Export Report (Excel/CSV)
-            </Button>
-          </Link>
-          <Button
-            size="sm"
-            onClick={() => handleAssignTask(user?.id ?? "")}
-            className="h-8 text-xs font-semibold gap-1.5 shadow-none px-3.5 bg-primary text-primary-foreground hover:bg-primary/90"
-          >
-            <Plus className="h-3.5 w-3.5" /> Assign Work
-          </Button>
-        </div>
-      </div>
+      <h1 className="sr-only">Team Capacity & Workload Dashboard</h1>
 
       {/* Top Metric KPI Cards Bar (Clean, Minimal, Neutral) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-px overflow-hidden rounded-lg border border-border bg-border">
@@ -1212,7 +1206,7 @@ function TeamCapacityPage() {
           title="Click to filter members who completed tasks today"
         >
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-            <span>Completed Today</span>
+            <span className="whitespace-nowrap tracking-tight">Completed Today</span>
           </div>
           <div className="text-lg font-medium text-foreground tabular-nums tracking-tight">{kpis.completedTodayCount}</div>
         </div>
@@ -1328,9 +1322,99 @@ function TeamCapacityPage() {
         </div>
       </div>
 
+      {/* View switch and page actions: the same place in every view */}
+      <div className="flex flex-wrap items-center gap-2">
+        {/* Members (today) or projects */}
+        <div role="group" aria-label="Group by" className="flex items-center gap-1 bg-muted/40 border border-border p-1 rounded-md h-8 shrink-0">
+          {([["member", "Members", Users], ["project", "Projects", Briefcase], ["log", "Logged hours", Clock]] as const).map(([value, label, Icon]) => (
+            <Button
+              key={value}
+              size="sm"
+              variant={groupBy === value ? "secondary" : "ghost"}
+              aria-pressed={groupBy === value}
+              onClick={() => setGroupBy(value)}
+              className={cn(
+                "h-6 text-xs px-2.5 gap-1.5 font-medium rounded-xs transition-colors",
+                groupBy === value
+                  ? "bg-accent text-foreground font-semibold border border-border/80 shadow-none"
+                  : "text-muted-foreground hover:bg-transparent hover:text-foreground"
+              )}
+            >
+              <Icon className="h-3.5 w-3.5" /> {label}
+            </Button>
+          ))}
+        </div>
+
+        {/* View: the same three for members and projects */}
+        {groupBy !== "log" && <div role="group" aria-label="View" className="flex items-center gap-1 bg-muted/40 border border-border p-1 rounded-md h-8 shrink-0">
+          <Button
+            size="sm"
+            variant={viewMode === "table" ? "secondary" : "ghost"}
+            onClick={() => setViewMode("table")}
+            aria-pressed={viewMode === "table"}
+            className={cn(
+              "h-6 text-xs px-2 gap-1.5 font-medium rounded-xs transition-colors",
+              viewMode === "table"
+                ? "bg-accent text-foreground font-semibold border border-border/80 shadow-none"
+                : "text-muted-foreground hover:bg-transparent hover:text-foreground"
+            )}
+          >
+            <Table className="h-3.5 w-3.5" /> Table
+          </Button>
+          <Button
+            size="sm"
+            variant={viewMode === "card" ? "secondary" : "ghost"}
+            onClick={() => setViewMode("card")}
+            aria-pressed={viewMode === "card"}
+            className={cn(
+              "h-6 text-xs px-2 gap-1.5 font-medium rounded-xs transition-colors",
+              viewMode === "card"
+                ? "bg-accent text-foreground font-semibold border border-border/80 shadow-none"
+                : "text-muted-foreground hover:bg-transparent hover:text-foreground"
+            )}
+          >
+            <Grid className="h-3.5 w-3.5" /> Cards
+          </Button>
+          <Button
+            size="sm"
+            variant={viewMode === "grid" ? "secondary" : "ghost"}
+            onClick={() => setViewMode("grid")}
+            aria-pressed={viewMode === "grid"}
+            className={cn(
+              "h-6 text-xs px-2 gap-1.5 font-medium rounded-xs transition-colors",
+              viewMode === "grid"
+                ? "bg-accent text-foreground font-semibold border border-border/80 shadow-none"
+                : "text-muted-foreground hover:bg-transparent hover:text-foreground"
+            )}
+          >
+            <Rows3 className="h-3.5 w-3.5" /> Grid
+          </Button>
+        </div>}
+
+        <div className="flex shrink-0 items-center gap-2 sm:ml-auto">
+          <Button
+            asChild
+            size="sm"
+            variant="outline"
+            className="h-8 text-xs gap-1.5 px-3 font-medium border-border bg-card text-foreground hover:bg-accent"
+          >
+            <Link to="/exports" title="Export to Excel or CSV">
+              <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-500" /> Export Report
+            </Link>
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => handleAssignTask(user?.id ?? "")}
+            className="h-8 text-xs font-semibold gap-1.5 shadow-none px-3 bg-primary text-primary-foreground hover:bg-primary/90"
+          >
+            <Plus className="h-3.5 w-3.5" /> Assign Work
+          </Button>
+        </div>
+      </div>
+
       {/* Filter Toolbar: one row */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative w-full sm:w-56">
+        <div className="relative w-full sm:w-auto sm:min-w-44 sm:flex-1">
           <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground" />
           <Input
             placeholder="Filter members..."
@@ -1373,10 +1457,9 @@ function TeamCapacityPage() {
             </SelectTrigger>
             <SelectContent className="bg-popover border-border text-xs text-popover-foreground z-[9999]">
               <SelectItem value="all">All Availability</SelectItem>
-              <SelectItem value="free">Free Today</SelectItem>
-              <SelectItem value="available">Available</SelectItem>
-              <SelectItem value="partially">Partially Available</SelectItem>
-              <SelectItem value="overloaded">Overloaded</SelectItem>
+              {Object.entries(LOAD_STATUS_LABEL).map(([value, label]) => (
+                <SelectItem key={value} value={value}>{label}</SelectItem>
+              ))}
               <SelectItem value="low_queue">⚡ Low Backlog (&lt; 16h)</SelectItem>
             </SelectContent>
           </Select>
@@ -1442,36 +1525,14 @@ function TeamCapacityPage() {
                 Show Active Work Only
               </label>
             </div>
-            <div className="space-y-2.5 border-t border-border pt-2.5">
-              <div className="font-semibold text-foreground border-b border-border pb-1.5 flex items-center justify-between">
-                  <span>Availability Rules & Capacity</span>
-                  <Badge variant="outline" className="text-[9px] border-border text-muted-foreground font-mono">
-                    8h Daily Base
-                  </Badge>
-                </div>
-                <div className="space-y-2 text-[11px]">
-                  <div className="flex items-start gap-2">
-                    <span className="h-2 w-2 rounded-full bg-emerald-500 mt-1 shrink-0" />
-                    <div>
-                      <span className="font-semibold text-foreground">Free / Available (&lt;5.5h):</span>
-                      <span className="text-muted-foreground block text-[10px]">Low workload with clear capacity.</span>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <span className="h-2 w-2 rounded-full bg-amber-500 mt-1 shrink-0" />
-                    <div>
-                      <span className="font-semibold text-foreground">Partially Available (5.5h – 8h):</span>
-                      <span className="text-muted-foreground block text-[10px]">Near max daily hours.</span>
-                    </div>
-                  </div>
-                  <div className="flex items-start gap-2">
-                    <span className="h-2 w-2 rounded-full bg-rose-500 mt-1 shrink-0" />
-                    <div>
-                      <span className="font-semibold text-foreground">Overloaded (&gt;8h / Blocked):</span>
-                      <span className="text-muted-foreground block text-[10px]">Overcapacity or active blocker.</span>
-                    </div>
-                  </div>
-                </div>
+            <div className="space-y-1.5 border-t border-border pt-2.5 text-[11px] text-muted-foreground">
+              <div className="text-xs font-semibold text-foreground">How today's load works</div>
+              <p>Hours logged today plus the work left for today, divided by {rules.dailyHours}h ({rules.dailyHours / 2}h on a half day).</p>
+              <p>A task over several days is split across its working days. {rules.countLateUnstarted ? "Late tasks count in full." : "Late tasks that nobody started are shown separately."} Blocked, on hold and in review tasks do not count.</p>
+              <p>
+                <span className="text-foreground">Available</span> below {rules.fullFromPct}% · <span className="text-foreground">Full</span> from {rules.fullFromPct}% · <span className="text-foreground">Overloaded</span> above {rules.overloadedAbovePct}%
+              </p>
+              <Link to="/settings/operations" className="inline-block text-foreground underline underline-offset-2">Change these rules</Link>
             </div>
           </PopoverContent>
         </Popover>
@@ -1481,49 +1542,6 @@ function TeamCapacityPage() {
             Clear
           </Button>
         )}
-
-            {/* View Mode Toggle */}
-            <div className="flex items-center gap-1 bg-muted/40 border border-border p-1 rounded-md h-8 md:ml-auto shrink-0">
-              <Button
-                size="sm"
-                variant={viewMode === "table" ? "secondary" : "ghost"}
-                onClick={() => setViewMode("table")}
-                className={cn(
-                  "h-6 text-xs px-2.5 gap-1.5 font-medium rounded-xs transition-colors",
-                  viewMode === "table"
-                    ? "bg-accent text-foreground font-semibold border border-border/80 shadow-none"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Table className="h-3.5 w-3.5" /> Table
-              </Button>
-              <Button
-                size="sm"
-                variant={viewMode === "card" ? "secondary" : "ghost"}
-                onClick={() => setViewMode("card")}
-                className={cn(
-                  "h-6 text-xs px-2.5 gap-1.5 font-medium rounded-xs transition-colors",
-                  viewMode === "card"
-                    ? "bg-accent text-foreground font-semibold border border-border/80 shadow-none"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Grid className="h-3.5 w-3.5" /> Cards
-              </Button>
-              <Button
-                size="sm"
-                variant={viewMode === "grid" ? "secondary" : "ghost"}
-                onClick={() => setViewMode("grid")}
-                className={cn(
-                  "h-6 text-xs px-2.5 gap-1.5 font-medium rounded-xs transition-colors",
-                  viewMode === "grid"
-                    ? "bg-accent text-foreground font-semibold border border-border/80 shadow-none"
-                    : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                <Rows3 className="h-3.5 w-3.5" /> Grid
-              </Button>
-            </div>
       </div>
 
       {/* Active Filter Notice Banner for ALL Filters */}
@@ -1561,12 +1579,43 @@ function TeamCapacityPage() {
         />
       )}
 
-      {/* PROJECT SECTIONS: table, cards and grid views */}
-      {statusFilter !== "in_review" && (
+      {/* MEMBERS, table view: what everyone is doing today */}
+      {statusFilter !== "in_review" && groupBy === "member" && viewMode === "table" && (
+        <MemberTodayList
+          rows={filteredMembers.map((m) => ({
+            profile: m.profile,
+            day: m.day,
+            isWfh: m.isWfh,
+            isHalfDay: m.isHalfDay,
+            listed: ({ completed: m.completedTodayTasks, in_progress: m.activeTasks, to_do: m.upcomingTasks, overdue: m.overdueTasks } as Record<string, Task[]>)[statusFilter],
+          }))}
+          projectFilter={projectFilter === "all" ? undefined : projectFilter}
+          onOpenMember={setInspectMemberId}
+          onOpenTask={(task, profile) =>
+            task.status === "In Progress" ? setActiveTaskModalItem({ task, member: profile }) : setInspectTaskItem({ task, profile })
+          }
+          onAssign={(id) => handleAssignTask(id, projectFilter === "all" ? undefined : projectFilter)}
+        />
+      )}
+
+      {/* LOGGED HOURS: a calendar of hours per person per day, from the timer or typed in */}
+      {statusFilter !== "in_review" && groupBy === "log" && (
+        <MemberLogCalendar
+          members={filteredMembers.map((m) => m.profile)}
+          tasks={tasks}
+          ctx={loadCtx}
+          include={inProjectFilter}
+          onOpenMember={setInspectMemberId}
+          onOpenTask={(task, profile) => setInspectTaskItem({ task, profile })}
+        />
+      )}
+
+      {/* PROJECT SECTIONS (all views), and MEMBERS as cards or grid */}
+      {statusFilter !== "in_review" && (groupBy === "project" || viewMode !== "table") && (
         <div>
-          {projectSections.length > 0 ? (
+          {sections.length > 0 ? (
             <div className="space-y-3">
-              {projectSections.map((group) => {
+              {sections.map((group) => {
                 const isIdle = group.projectName === IDLE_SECTION;
                 // Sort members so working members (In Progress) ALWAYS appear at the top!
                 const sortedMembers = [...group.members].sort((a, b) => {
@@ -1576,7 +1625,7 @@ function TeamCapacityPage() {
                 });
 
                 const collapsed = collapsedProjects.has(group.projectName);
-                // Average of the members' daily load (8h base), as shown on their cards
+                // Average of the members' daily load, as shown on their cards
                 const load = sortedMembers.length
                   ? Math.round(
                       sortedMembers.reduce((sum, m) => sum + Math.min(100, memberData.find((md) => md.profile.id === m.profile.id)?.capacityPct ?? 0), 0) /
@@ -1591,7 +1640,7 @@ function TeamCapacityPage() {
                   >
                     {/* Project Card Header */}
                     <div>
-                      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-raised px-3 py-2 md:px-4">
+                      {group.projectName !== ALL_MEMBERS_SECTION && <div className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-raised px-3 py-2 md:px-4">
                         <div className="min-w-0 flex flex-1 flex-wrap items-center gap-x-3 gap-y-1">
                           <div className="flex min-w-0 items-center gap-2 text-[13px] font-medium text-foreground">
                             <button
@@ -1656,7 +1705,7 @@ function TeamCapacityPage() {
                             </button>
                           </PopoverContent>
                         </Popover>}
-                      </div>
+                      </div>}
 
                       {/* Active Members & Work Status List inside Card */}
                       <div className={cn(collapsed && "hidden")}>
@@ -1671,10 +1720,8 @@ function TeamCapacityPage() {
                               const liveTask = m.activeTasks[0]; // ONLY In Progress task!
                               const queuedTask = m.upcomingTasks[0];
                               const memberInfo = memberData.find((md) => md.profile.id === p.id);
-                              const activeLeave = memberInfo?.activeLeave || activeLeavesToday.find((l: any) => l.user_id === p.id && l.status !== "rejected" && l.status !== "cancelled" && l.status !== "tentative" && l.leave_type !== "wfh");
-                              const activeWfh = memberInfo?.isWfh || activeLeavesToday.some((l: any) => l.user_id === p.id && l.status !== "rejected" && l.status !== "cancelled" && l.status !== "tentative" && l.leave_type === "wfh");
-                              const isOnLeave = !!activeLeave || memberInfo?.isOnLeave;
-                              const isWfh = !!activeWfh || memberInfo?.isWfh;
+                              const isOnLeave = !!memberInfo?.isOnLeave;
+                              const isWfh = !!memberInfo?.isWfh;
                               const isWorkingNow = !!liveTask && !isOnLeave;
                               const isFree = memberInfo?.capacityStatus === "free" && !isWorkingNow && !isOnLeave;
 
@@ -1702,7 +1749,8 @@ function TeamCapacityPage() {
                                     </button>
                                     <div className="flex min-w-0 max-w-full items-center gap-1.5">
                                       {isWfh && !isOnLeave && <span className="text-[10px] text-muted-foreground">WFH</span>}
-                                      {availabilityPill(memberInfo?.capacityStatus, !!isOnLeave)}
+                                      {loadPill(p.id)}
+                                      {memberInfo?.isHalfDay && <span className="text-[10px] text-muted-foreground">Half day</span>}
                                     </div>
                                   </div>
 
@@ -1809,7 +1857,7 @@ function TeamCapacityPage() {
                                         <span>Ready for new task assignment</span>
                                         <button
                                           type="button"
-                                          onClick={() => handleAssignTask(p.id, isIdle ? undefined : group.projectName)}
+                                          onClick={() => handleAssignTask(p.id, sectionProject(group.projectName))}
                                           className="text-[10px] font-semibold text-emerald-400 hover:underline shrink-0"
                                         >
                                           + Assign
@@ -1845,20 +1893,23 @@ function TeamCapacityPage() {
                                             {slot.label === "Current" && !slot.task && !isOnLeave && (
                                               <button
                                                 type="button"
-                                                onClick={() => handleAssignTask(p.id, isIdle ? undefined : group.projectName)}
+                                                onClick={() => handleAssignTask(p.id, sectionProject(group.projectName))}
                                                 className="shrink-0 cursor-pointer text-xs text-muted-foreground hover:text-foreground"
                                               >
                                                 + Assign
                                               </button>
                                             )}
                                           </div>
+                                          {groupBy === "member" && slot.task && (
+                                            <div className="truncate text-[11px] text-muted-foreground" title={slot.task.project_name ?? undefined}>{slot.task.project_name?.trim() || "No project"}</div>
+                                          )}
                                         </div>
                                       ))}
                                       {liveTask?.started_at && <TaskHoursBadges task={liveTask} variant="badges" className="max-w-full shrink-0 text-[11px]" />}
                                     </div>
                                   )}
 
-                                  {/* Daily load against the 8h base, with today's completed work */}
+                                  {/* Today's load, with today's completed work */}
                                   <div className="mt-auto flex items-center gap-2">
                                     <div className="min-w-0 flex-1">{loadBar(p.id)}</div>
                                     <button
@@ -1897,7 +1948,7 @@ function TeamCapacityPage() {
           ) : (
             <div className="p-12 text-center bg-card border border-border rounded-lg space-y-3">
               <Briefcase className="h-8 w-8 text-muted-foreground mx-auto" />
-              <div className="text-sm font-semibold text-foreground">No Project Workload Found</div>
+              <div className="text-sm font-semibold text-foreground">{groupBy === "member" ? "No members found" : "No Project Workload Found"}</div>
               <p className="text-xs text-muted-foreground max-w-sm mx-auto">
                 No active projects or members match your current filters. Try turning off "Active Work Only" or clearing search.
               </p>

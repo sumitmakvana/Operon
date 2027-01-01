@@ -212,3 +212,18 @@ Presentation only. No API calls, permissions, calculations or saved data changed
   after that the loader leaves as soon as the app is ready. After 10 seconds it says so and offers a reload.
 - **Smaller loaders:** `OperonLoader` for panels and pages, `OperonSpinner` for buttons. Do not add `Loader2` spinners.
 - With "reduce motion" on, the logo is still and there is no moving background.
+
+## Team Capacity: what everyone does today (31 December 2026)
+
+- Team Capacity opens on **Projects**. **Members** (same Table, Cards and Grid buttons, opens in Cards) shows, in Table view, one row per person with the task in progress and its project, the other tasks of today,
+  today's load, and what is blocked or late. **Projects** shows the earlier Table, Cards and Grid. No new page.
+- **Logged hours** (third tab) is a calendar of hours per person per day, by week or month; click a day for its tasks. It uses
+  the timer and the hours typed in by hand (`loggedByDay` in `lib/workload-rules.ts`; today's load uses the same hours).
+- **Today's load** is hours logged today plus the work left for today, divided by the hours the person can work today. Before,
+  it added the planned hours of every open task, whatever the day. The rules are in `lib/workload-rules.ts`; use it for any
+  other screen that shows today's load.
+- A half-day leave halves the hours (it used to count as a full day off). Office holidays and non-working days show "Day off".
+  A blocked task no longer makes a person "Overloaded"; it is shown beside the load.
+- Managers and admins change the limits in Settings > Operations > "Today's load rules" (migration
+  `20261231000000_workload_rules.sql`; until it runs the app uses 80%, 100%, 1h and off, and saving that card fails).
+- The Executive "Capacity" column is now called "Hours: logged / planned", which is what it always showed.

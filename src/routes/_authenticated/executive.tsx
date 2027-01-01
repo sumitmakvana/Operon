@@ -1061,7 +1061,7 @@ function ExecutiveRealDashboard({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-semibold text-foreground tracking-tight">Team workload</h3>
-            <p className="text-xs text-muted-foreground">Real task allocation, status breakdown, and capacity per team member</p>
+            <p className="text-xs text-muted-foreground">Tasks by status, and logged against planned hours, for the selected period</p>
           </div>
           <div className="flex w-full sm:w-auto items-center gap-3">
             <div className="flex items-center gap-1 bg-background border border-border p-0.5 rounded-lg">
@@ -1102,7 +1102,7 @@ function ExecutiveRealDashboard({
                 <th className="py-2.5 px-3 font-semibold text-center">Pending</th>
                 <th className="py-2.5 px-3 font-semibold text-center">Blocked</th>
                 <th className="py-2.5 px-3 font-semibold text-center">Total</th>
-                <th className="py-2.5 px-3 font-semibold min-w-[130px]">Capacity</th>
+                <th className="py-2.5 px-3 font-semibold min-w-[130px]">Hours: logged / planned</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/40 font-medium">

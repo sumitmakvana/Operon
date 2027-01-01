@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { LoadRulesCard } from "@/components/capacity/LoadRulesCard";
 import { SettingsNav } from "@/components/SettingsNav";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -141,6 +143,7 @@ export const Route = createFileRoute("/_authenticated/settings/operations")({
 
 function OpsSettings() {
   const { isManager } = useAuth();
+  const queryClient = useQueryClient();
   const [teams, setTeams] = useState<Team[]>([]);
   const [projects, setProjects] = useState<Project[]>([]);
   const [holidays, setHolidays] = useState<HolidayCalendar[]>([]);
@@ -155,6 +158,7 @@ function OpsSettings() {
     setTeams(t);
     setProjects(p);
     setHolidays(h);
+    void queryClient.invalidateQueries({ queryKey: ["capacity-holidays"] });
     setServerSettings((prevServer) => {
       if (!prevServer || JSON.stringify(prevServer) !== JSON.stringify(s)) {
         setSettings((prevDraft) => {
@@ -244,9 +248,12 @@ function OpsSettings() {
             morning_digest_time: settings.morning_digest_time ?? "10:00",
             evening_digest_time: settings.evening_digest_time ?? "18:00",
           });
+          void queryClient.invalidateQueries({ queryKey: ["capacity-work-settings"] });
           toast.success("Settings saved");
         }}>Save</Button>
       </Card>
+
+      <LoadRulesCard settings={settings} onSaved={load} />
 
       <Card className="p-4 space-y-3">
         <h2 className="text-sm font-semibold">Teams</h2>
