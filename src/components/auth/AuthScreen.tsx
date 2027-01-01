@@ -67,7 +67,7 @@ export function AuthScreen({ title, children }: { title: string; children: React
       </main>
       <footer className="relative pb-8 [@media(max-height:780px)]:pb-3 flex items-center justify-center gap-2 text-xs text-muted-foreground">
         <span>Powered by</span>
-        <img src={noesisLogo} alt="Noesis Analytics" className="h-6 w-auto" />
+        <img src={noesisLogo} alt="Noesis Analytics" className="h-6 w-auto brightness-0 invert" />
       </footer>
       </div>
       </div>
