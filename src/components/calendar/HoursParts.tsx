@@ -18,19 +18,17 @@ const hoursTitle = (d: DayHours) => {
     .join(" · ");
 };
 
-/** Month cells: the hours logged, and how much of that is extra. What is left is in the tooltip and the bar. */
+/** Month cells: the hours as plain text; only extra hours get a badge. What is left is in the tooltip and the bar. */
 export function HoursPill({ hours: d }: { hours: DayHours }) {
   const dayOff = d.target === 0;
+  const extra = d.extra > 0;
   return (
-    <span
-      title={hoursTitle(d)}
-      className={cn(
-        "shrink-0 whitespace-nowrap text-[11px] font-medium leading-4 tabular-nums sm:rounded-full sm:px-1.5 sm:py-0.5",
-        d.extra > 0 ? "text-amber-400 sm:bg-amber-400/10" : d.logged > 0 ? "text-foreground sm:bg-raised" : "text-muted-foreground",
+    <span title={hoursTitle(d)} className="flex shrink-0 items-center gap-1 whitespace-nowrap text-[11px] leading-4 tabular-nums text-muted-foreground">
+      {/* Too narrow for the badge: the hours themselves turn amber. */}
+      {!dayOff && <span className={cn(extra && "text-amber-400/90 @min-[7rem]:text-muted-foreground")}>{shortHours(d.logged)}</span>}
+      {extra && (
+        <span className={cn("rounded px-1 text-amber-400/90 sm:bg-amber-400/10", !dayOff && "hidden @min-[7rem]:inline")}>+{shortHours(d.extra)}</span>
       )}
-    >
-      {dayOff ? `+${shortHours(d.extra)}` : shortHours(d.logged)}
-      {!dayOff && d.extra > 0 && <span className="hidden opacity-80 @min-[7rem]:inline"> (+{shortHours(d.extra)})</span>}
     </span>
   );
 }
@@ -40,11 +38,11 @@ export function HoursBar({ hours: d }: { hours: DayHours | null }) {
   const total = d ? Math.max(d.target, d.logged) : 0;
   const pct = (n: number) => `${total ? (n / total) * 100 : 0}%`;
   return (
-    <div aria-hidden title={d ? hoursTitle(d) : undefined} className={cn("flex h-[3px] overflow-hidden rounded-full", d && "bg-accent")}>
+    <div aria-hidden title={d ? hoursTitle(d) : undefined} className={cn("flex h-0.5 overflow-hidden rounded-full", d && "bg-accent/60")}>
       {d && (
         <>
-          <span className="bg-emerald-400/80" style={{ width: pct(Math.min(d.logged, d.target)) }} />
-          {d.extra > 0 && <span className="bg-amber-400" style={{ width: pct(d.logged - d.target) }} />}
+          <span className="bg-emerald-500/40" style={{ width: pct(Math.min(d.logged, d.target)) }} />
+          {d.extra > 0 && <span className="bg-amber-500/40" style={{ width: pct(d.logged - d.target) }} />}
         </>
       )}
     </div>
@@ -113,11 +111,11 @@ export function MonthHoursBar({
           <>
             <dl className={cn("grid flex-1 grid-cols-2 gap-x-4 gap-y-2", figures.length > 4 ? "sm:grid-cols-5" : "sm:grid-cols-4")}>
               {figures.map(([label, value, note]) => (
-                <div key={label} className="min-w-0">
+                <div key={label} title={note || undefined} className="min-w-0">
                   <dt className="text-[11px] text-muted-foreground">{label}</dt>
                   <dd className={cn("flex items-baseline gap-1.5 text-sm font-semibold tabular-nums", label === "Extra" ? "text-amber-400" : "text-foreground")}>
                     {value}
-                    {note && <span title={note} className="truncate text-[11px] font-normal text-muted-foreground">{note}</span>}
+                    {note && <span className={cn("truncate text-[11px] font-normal text-muted-foreground", figures.length > 4 && "lg:max-xl:hidden")}>{note}</span>}
                   </dd>
                 </div>
               ))}

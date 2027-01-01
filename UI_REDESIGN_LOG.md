@@ -236,8 +236,8 @@ Presentation only. No API calls, permissions, calculations or saved data changed
 
 ## Calendar: logged hours and month summary (1 January 2027)
 
-- A month cell shows one value, the hours logged, with any extra beside it ("8.6h (+0.6h)"), and a thin bar: green logged, grey
-  still to do, amber extra. What is left is in the tooltip. Week, Day and List write it out; the day panel lists the tasks.
+- A month cell shows one value, the hours logged, as plain text, with any extra in a soft amber badge ("8.6h +0.6h"), and a 2px bar:
+  green logged, grey still to do, amber extra. Bars, dots and grid lines are faded on purpose, so the numbers and tasks stand out. What is left is in the tooltip. Week, Day and List write it out; the day panel lists the tasks.
 - A month cell lists at most two tasks. Leave and WFH are one chip ("3 on leave · 1 WFH"); click it for the names.
 - They are your own hours. When a manager picks an assignee, they are that person's.
 - The target is the daily hours from Settings; half on a half-day leave, none on leave, office holidays and non-working days.

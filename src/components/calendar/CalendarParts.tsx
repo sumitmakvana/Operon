@@ -85,12 +85,12 @@ function EventChip({ event, wrap = false, onClick }: { event: CalEvent; wrap?: b
       }}
       title={`${event.label} · ${event.tag ?? event.task?.status ?? KIND_META[event.kind].name}`}
       className={cn(
-        "flex w-full min-w-0 cursor-pointer gap-1.5 rounded bg-raised px-1.5 text-left text-xs text-foreground transition-colors hover:bg-accent",
+        "flex w-full min-w-0 cursor-pointer gap-1.5 rounded bg-raised/50 px-1.5 text-left text-xs text-foreground/90 transition-colors hover:bg-accent",
         wrap ? "items-start py-1 leading-snug" : "h-[22px] items-center",
         isDone(event) && "text-muted-foreground",
       )}
     >
-      <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", KIND_META[event.kind].dot, wrap && "mt-[5px]")} />
+      <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full opacity-60", KIND_META[event.kind].dot, wrap && "mt-[5px]")} />
       <span className={cn("min-w-0 flex-1", wrap ? "line-clamp-3 break-words" : "truncate")}>{event.label}</span>
       {event.tag && <span className="shrink-0 text-[10px] text-muted-foreground">{event.tag}</span>}
     </button>
@@ -149,7 +149,7 @@ function AwayChip({ events, date, onEventClick }: { events: CalEvent[]; date: Da
         >
           {groups.map((g) => (
             <span key={g.kind} className="flex items-center gap-1 whitespace-nowrap">
-              <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full", KIND_META[g.kind].dot)} />
+              <span className={cn("h-1.5 w-1.5 shrink-0 rounded-full opacity-60", KIND_META[g.kind].dot)} />
               {g.n} {g.label}
             </span>
           ))}
@@ -240,11 +240,11 @@ export function MonthGrid({
               key={dateStr}
               onClick={() => onDayClick(date)}
               className={cn(
-                "@container min-h-16 min-w-0 cursor-pointer overflow-hidden border-border p-1 transition-colors hover:bg-raised/60 sm:min-h-32 sm:p-2",
+                "@container min-h-16 min-w-0 cursor-pointer overflow-hidden border-border/50 p-1 transition-colors hover:bg-raised/40 sm:min-h-32 sm:p-2.5",
                 idx % 7 > 0 && "border-l",
                 idx > 6 && "border-t",
-                weekend && "bg-card/60",
-                isToday && "bg-raised/70 ring-1 ring-inset ring-primary/40",
+                weekend && "bg-card/40",
+                isToday && "bg-raised/50 ring-1 ring-inset ring-primary/25",
               )}
             >
               <div className={cn(!isCurrentMonth && "opacity-40")}>
@@ -272,7 +272,7 @@ export function MonthGrid({
                 {/* Mobile: dots only, the day panel has the details */}
                 <div className="flex flex-wrap justify-center gap-1 sm:hidden">
                   {events.slice(0, 6).map((e) => (
-                    <span key={e.id} className={cn("h-1.5 w-1.5 rounded-full", KIND_META[e.kind].dot)} />
+                    <span key={e.id} className={cn("h-1.5 w-1.5 rounded-full opacity-60", KIND_META[e.kind].dot)} />
                   ))}
                 </div>
               </div>
