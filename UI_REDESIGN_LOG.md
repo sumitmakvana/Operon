@@ -233,3 +233,15 @@ Presentation only. No API calls, permissions, calculations or saved data changed
 - The report card has its heading and team totals back (Working Days, Per Member, Members, Team Gross Capacity, Till Today:
   Expected, Logged, Remaining), in place of the strip of boxes. The member CSV and Excel files list the same totals above the
   table. All of them come from `lib/capacity-summary.ts`.
+
+## Calendar: logged hours and month summary (1 January 2027)
+
+- A month cell shows one value, the hours logged, with any extra beside it ("8.6h (+0.6h)"), and a thin bar: green logged, grey
+  still to do, amber extra. What is left is in the tooltip. Week, Day and List write it out; the day panel lists the tasks.
+- A month cell lists at most two tasks. Leave and WFH are one chip ("3 on leave · 1 WFH"); click it for the names.
+- They are your own hours. When a manager picks an assignee, they are that person's.
+- The target is the daily hours from Settings; half on a half-day leave, none on leave, office holidays and non-working days.
+  Days to come never show "left".
+- The bottom bar totals the month: working days, expected, logged, remaining, extra (only when logged is over expected), and a status. The status compares the hours logged
+  with the days before today, so the current day cannot put anyone behind.
+- Rules in `lib/month-hours.ts`, on top of `loggedByDay`, so the numbers match Team Capacity > Logged hours.

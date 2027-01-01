@@ -5,6 +5,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import { useRealtimeTasks } from "@/hooks/use-realtime-tasks";
 import { useRealtimeRefresh } from "@/hooks/use-realtime-refresh";
+import { usePersonHours } from "@/hooks/use-person-hours";
+import { monthHours, shortHours } from "@/lib/month-hours";
+import { HoursLabel, MonthHoursBar, hasHours } from "@/components/calendar/HoursParts";
+import { EntryLine } from "@/components/capacity/MemberLogCalendar";
 import { TaskFormDialog } from "@/components/TaskFormDialog";
 import { TaskDetailModal } from "@/components/TaskDetailModal";
 import { LeaveDialog } from "@/components/LeaveDialog";
@@ -61,6 +65,7 @@ function CalendarPage() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [apiHolidays, setApiHolidays] = useState<Record<string, Holiday>>({});
   const [customHolidays, setCustomHolidays] = useState<HolidayCalendar[]>([]);
+  const [othersLoaded, setOthersLoaded] = useState(false);
 
   const year = currentDate.getFullYear();
   const month = currentDate.getMonth();
@@ -139,6 +144,7 @@ function CalendarPage() {
     setProfiles(p);
     setLeaves(l || []);
     setCustomHolidays(h || []);
+    setOthersLoaded(true);
   }, []);
 
   const load = useCallback(() => Promise.all([loadTasks(), loadOthers()]), [loadTasks, loadOthers]);
@@ -391,6 +397,32 @@ function CalendarPage() {
 
   const monthDays = useMemo(() => calendarCells.filter((c) => c.isCurrentMonth).map((c) => c.date), [calendarCells]);
 
+  // Logged hours: your own, or those of the person a manager picked in the assignee filter.
+  const hoursUser = isManager && assignee !== ALL ? assignee : user?.id;
+  const [gridFrom, gridTo] = taskRangeKey.split("|");
+  const hours = usePersonHours({
+    userId: rolesReady ? hoursUser : undefined,
+    from: gridFrom,
+    to: gridTo,
+    leaves: othersLoaded ? leaves : null,
+    holidays: customHolidays,
+  });
+  const { hoursFor, ctx: hoursCtx } = hours;
+  const hoursOwner = hoursUser === user?.id ? "Your hours" : (profiles.find((p) => p.id === hoursUser)?.display_name ?? "Member");
+  const monthTotals = useMemo(
+    () => (hours.ready ? monthHours(monthDays.map((d) => hoursFor(toLocalISO(d))!), hoursCtx) : null),
+    [hours.ready, hoursFor, hoursCtx, monthDays],
+  );
+  const selectedHours = selectedDateStr ? hoursFor(selectedDateStr) : null;
+  const hoursOf = (d: Date) => {
+    const h = hoursFor(toLocalISO(d));
+    return hasHours(h, hoursCtx.today) ? h : null;
+  };
+  const renderHours = (d: Date) => {
+    const h = hoursOf(d);
+    return h && <HoursLabel hours={h} today={hoursCtx.today} />;
+  };
+
   const viewTitle = useMemo(() => {
     if (view === "week") {
       const a = weekDays[0];
@@ -421,18 +453,20 @@ function CalendarPage() {
   };
 
   // Open the same details the rest of the app uses for each event type
+  const openTask = (id: string) =>
+    void supabase
+      .from("tasks")
+      .select("*")
+      .eq("id", id)
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data) setDetailTask(data as Task);
+        else toast.error("This task is no longer available to you.");
+      });
   const handleEventClick = (e: CalEvent, d: Date) => {
     if (e.task) {
       // The grid holds light rows; the detail modal needs the whole task, so read it now.
-      const id = e.task.id;
-      void supabase
-        .from("tasks")
-        .select("*")
-        .eq("id", id)
-        .maybeSingle()
-        .then(({ data }) => {
-          if (data) setDetailTask(data as Task);
-        });
+      openTask(e.task.id);
     } else if (e.leave) {
       handleDayClick(d);
     } else {
@@ -716,13 +750,20 @@ function CalendarPage() {
 
           {/* Active view (scrolls inside the card on desktop) */}
           <div className="min-h-0 lg:flex-1 lg:overflow-y-auto">
-          {view === "month" && <MonthGrid cells={calendarCells} eventsFor={eventsFor} onDayClick={handleDayClick} onEventClick={handleEventClick} />}
-          {view === "week" && <WeekView days={weekDays} eventsFor={eventsFor} onDayClick={handleDayClick} onEventClick={handleEventClick} />}
+          {view === "month" && <MonthGrid cells={calendarCells} eventsFor={eventsFor} hoursOf={hoursOf} onDayClick={handleDayClick} onEventClick={handleEventClick} />}
+          {view === "week" && <WeekView days={weekDays} eventsFor={eventsFor} renderHours={renderHours} onDayClick={handleDayClick} onEventClick={handleEventClick} />}
           {view === "day" && (
-            <DayView date={currentDate} events={eventsFor(currentDate)} onOpen={() => handleDayClick(currentDate)} onEventClick={handleEventClick} />
+            <DayView date={currentDate} events={eventsFor(currentDate)} hours={renderHours(currentDate)} onOpen={() => handleDayClick(currentDate)} onEventClick={handleEventClick} />
           )}
-          {view === "list" && <ListView days={monthDays} eventsFor={eventsFor} onDayClick={handleDayClick} onEventClick={handleEventClick} />}
+          {view === "list" && <ListView days={monthDays} eventsFor={eventsFor} renderHours={renderHours} onDayClick={handleDayClick} onEventClick={handleEventClick} />}
           </div>
+          <MonthHoursBar
+            who={hoursOwner}
+            month={`${MONTHS[month]} ${year}`}
+            totals={monthTotals}
+            isError={hours.isError}
+            onRetry={() => void hours.retry()}
+          />
         </section>
 
       </div>
@@ -765,6 +806,27 @@ function CalendarPage() {
               {selectedDateTasks.length} task{selectedDateTasks.length === 1 ? "" : "s"} and {selectedDateLeaveSummary} for this date.
             </SheetDescription>
           </SheetHeader>
+
+          {/* Logged hours of the person shown on the calendar */}
+          {hasHours(selectedHours, hoursCtx.today) && (
+            <div className="border-b border-border py-3.5">
+              <div className="mb-1 flex items-baseline justify-between gap-3">
+                <span className="truncate text-xs font-semibold text-foreground">{hoursOwner}</span>
+                <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
+                  {shortHours(selectedHours.logged)}
+                  {selectedHours.target > 0 && ` of ${shortHours(selectedHours.target)}`}
+                  {selectedHours.left > 0 && ` · ${shortHours(selectedHours.left)} left`}
+                  {selectedHours.extra > 0 && <span className="text-amber-400">{` · +${shortHours(selectedHours.extra)} extra`}</span>}
+                  {selectedHours.isHalfDay && " · half day"}
+                </span>
+              </div>
+              {selectedHours.entries.length ? (
+                selectedHours.entries.map((e) => <EntryLine key={e.task.id} entry={e} onOpen={() => openTask(e.task.id)} />)
+              ) : (
+                <p className="py-1 text-xs text-muted-foreground">No time logged on this day.</p>
+              )}
+            </div>
+          )}
 
           {/* Team Availability Section */}
           <div className="py-3.5 border-b border-border space-y-2.5">
