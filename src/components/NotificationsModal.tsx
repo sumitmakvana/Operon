@@ -18,9 +18,27 @@ import {
 } from "lucide-react";
 import { useNotifications } from "@/hooks/use-notifications";
 import type { AppNotification } from "@/lib/types";
+import {
+  notificationSeverity,
+  splitByPriority,
+  type NotificationSeverity,
+} from "@/lib/notification-priority";
 import { cn } from "@/lib/utils";
 
 type TabFilter = "all" | "unread";
+
+const SEVERITY_BAR: Record<NotificationSeverity, string> = {
+  urgent: "bg-destructive",
+  attention: "bg-amber-500",
+  info: "bg-primary/40",
+  muted: "bg-muted-foreground/25",
+};
+
+// Spoken to screen readers, so the bar colour is not the only cue.
+const SEVERITY_LABEL: Partial<Record<NotificationSeverity, string>> = {
+  urgent: "Urgent",
+  attention: "Needs attention",
+};
 
 function formatNotifDateTime(iso: string): string {
   const d = new Date(iso);
@@ -53,7 +71,7 @@ function getNotifIconConfig(n: AppNotification) {
   if (type === "review_changes_requested") {
     return { icon: AlertOctagon, bg: "bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20" };
   }
-  if (type.includes("blocked") || title.includes("blocked")) {
+  if (type === "task_blocked") {
     return {
       icon: AlertOctagon,
       bg: "bg-destructive/15 text-destructive border-destructive/20",
@@ -113,18 +131,20 @@ export function NotificationsModalContent({
   }, [items, activeTab]);
 
   const groupedItems = useMemo(() => {
-    const sections: { title: "Today" | "Yesterday" | "Earlier"; items: AppNotification[] }[] = [
+    const { pinned, rest } = splitByPriority(filteredItems);
+    const sections: {
+      title: "Important" | "Today" | "Yesterday" | "Earlier";
+      items: AppNotification[];
+    }[] = [
+      { title: "Important", items: pinned },
       { title: "Today", items: [] },
       { title: "Yesterday", items: [] },
       { title: "Earlier", items: [] },
     ];
 
-    for (const item of filteredItems) {
+    for (const item of rest) {
       const sectionName = getNotifSection(item.created_at);
-      const section = sections.find((s) => s.title === sectionName);
-      if (section) {
-        section.items.push(item);
-      }
+      sections.find((s) => s.title === sectionName)?.items.push(item);
     }
 
     return sections.filter((s) => s.items.length > 0);
@@ -262,8 +282,15 @@ export function NotificationsModalContent({
         <div className="space-y-3.5 max-h-[calc(80vh-140px)] overflow-y-auto pr-1">
           {groupedItems.map((group) => (
             <div key={group.title} className="space-y-1.5">
-              {/* Date Section Subheader */}
-              <h3 className="text-[10px] font-semibold text-muted-foreground normal-case px-1">
+              {/* Section Subheader */}
+              <h3
+                className={cn(
+                  "text-[10px] font-semibold normal-case px-1",
+                  group.title === "Important"
+                    ? "text-amber-600 dark:text-amber-400"
+                    : "text-muted-foreground"
+                )}
+              >
                 {group.title}
               </h3>
 
@@ -277,21 +304,42 @@ export function NotificationsModalContent({
                       n.type
                     );
                   const isUnread = !n.read_at;
+                  const severity = notificationSeverity(n.type);
 
                   return (
                     <div
                       key={n.id}
+                      data-severity={severity}
+                      role={isClickable ? "button" : undefined}
+                      tabIndex={isClickable ? 0 : undefined}
                       onClick={() => isClickable && handleClick(n)}
+                      onKeyDown={(e) => {
+                        if (!isClickable || (e.key !== "Enter" && e.key !== " ")) return;
+                        e.preventDefault();
+                        void handleClick(n);
+                      }}
                       className={cn(
-                        "group relative flex items-start gap-2.5 p-2.5 rounded-xl border transition-all duration-200",
+                        "group relative flex items-start gap-2.5 py-2.5 pr-2.5 pl-4 rounded-xl border transition-all duration-200",
                         isUnread
                           ? "bg-card border-border/80 shadow-none"
                           : "bg-muted/20 border-border/40 opacity-90",
                         isClickable
-                          ? "cursor-pointer hover:bg-accent/40 hover:border-border hover:shadow-none"
+                          ? "cursor-pointer hover:bg-accent/40 hover:border-border hover:shadow-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
                           : ""
                       )}
                     >
+                      {/* Severity bar */}
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "absolute left-1.5 inset-y-2 w-[3px] rounded-full",
+                          SEVERITY_BAR[severity]
+                        )}
+                      />
+                      {SEVERITY_LABEL[severity] && (
+                        <span className="sr-only">{SEVERITY_LABEL[severity]}</span>
+                      )}
+
                       {/* Left Avatar / Icon Badge */}
                       <div
                         className={cn(
@@ -303,13 +351,13 @@ export function NotificationsModalContent({
                       </div>
 
                       {/* Middle Content Column */}
-                      <div className="flex-1 min-w-0 pr-1 space-y-0.5">
-                        <div className="flex items-center gap-1 flex-wrap">
+                      <div className="flex-1 min-w-0 space-y-0.5 break-words">
+                        <div className="flex items-start gap-1">
                           <span className="font-medium text-xs text-foreground leading-snug group-hover:text-primary transition-colors">
                             {n.title}
                           </span>
                           {isClickable && (
-                            <ExternalLink className="h-3 w-3 shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                            <ExternalLink className="h-3 w-3 mt-0.5 shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
                           )}
                         </div>
 
@@ -320,17 +368,19 @@ export function NotificationsModalContent({
                         )}
 
                         <div className="flex items-center gap-1 text-[10px] text-muted-foreground/70 pt-0.5">
-                          <Clock className="h-3 w-3" />
+                          <Clock className="h-3 w-3 shrink-0" />
                           <span>{formatNotifDateTime(n.created_at)}</span>
                         </div>
                       </div>
 
-                      {/* Right Red Dot Unread Indicator */}
-                      {isUnread && (
-                        <div className="flex items-center h-full pt-1">
-                          <span className="h-2 w-2 rounded-full bg-destructive shadow-none ring-4 ring-destructive/10 shrink-0" />
-                        </div>
-                      )}
+                      {/* Unread dot, level with the title. The column stays when read so text widths match. */}
+                      <div className="w-2 shrink-0 pt-1">
+                        {isUnread && (
+                          <span className="block h-2 w-2 rounded-full bg-destructive ring-4 ring-destructive/10">
+                            <span className="sr-only">Unread</span>
+                          </span>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
