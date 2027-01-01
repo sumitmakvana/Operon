@@ -3,6 +3,7 @@
  */
 import * as XLSX from "xlsx";
 import { downloadCSV } from "@/lib/csv";
+import { capacitySummaryRows, type CapacitySummary } from "@/lib/capacity-summary";
 import {
   getMonthlyCapacityReportFn,
   type CapacityReportRow,
@@ -24,10 +25,13 @@ export function exportMemberCapacityToExcel(
   monthLabel: string,
   rows: CapacityReportRow[],
   filename: string,
+  /** Team totals, listed above the table. */
+  summary?: CapacitySummary,
 ) {
   const wb = XLSX.utils.book_new();
   const memberData: (string | number)[][] = [
-    [monthLabel],
+    [`Member Capacity Breakdown - ${monthLabel}`],
+    ...(summary ? capacitySummaryRows(summary) : []),
     [],
     [
       "Team Member",
@@ -58,8 +62,8 @@ export function exportMemberCapacityToExcel(
 
   const ws = XLSX.utils.aoa_to_sheet(memberData);
   ws["!cols"] = [
-    { wch: 22 }, // Team Member
-    { wch: 4 },  // Spacing
+    { wch: 30 }, // Team Member
+    { wch: 9 },  // Spacing; the totals above the table
     { wch: 25 }, // Project
     { wch: 18 }, // User Logged Hours
     { wch: 18 }, // Auto-Tracked Hours
@@ -282,9 +286,12 @@ export function exportCapacityReportToCSV(
   monthLabel: string,
   rows: CapacityReportRow[],
   filename: string,
+  /** Team totals, listed above the table. */
+  summary?: CapacitySummary,
 ) {
   const data: (string | number)[][] = [
-    [monthLabel],
+    [`Member Capacity Breakdown - ${monthLabel}`],
+    ...(summary ? capacitySummaryRows(summary) : []),
     [],
     [
       "Team Member",

@@ -20,6 +20,7 @@ import {
 import type { Profile, Team, Task } from "@/lib/types";
 import { TaskFormDialog } from "@/components/TaskFormDialog";
 import { downloadCSV } from "@/lib/csv";
+import { capacitySummary } from "@/lib/capacity-summary";
 import { customRangeError, isTaskInReportRange, MIN_REPORT_DATE, MAX_REPORT_DATE } from "@/lib/report-range";
 import { reportHours } from "@/lib/task-reporting-config";
 import {
@@ -234,6 +235,7 @@ function ExportsPage() {
   const rangeError = dateMode === "custom" ? customRangeError(customFrom, customTo) : null;
 
   const tableRows = reportData?.rows ?? [];
+  const summary = reportData ? capacitySummary(reportData.meta, reportData.projectSummary) : null;
 
   useEffect(() => {
     Promise.all([
@@ -325,7 +327,7 @@ function ExportsPage() {
         return;
       }
       const filename = `Monthly_Member_Capacity_${cleanLabel}.xlsx`;
-      exportMemberCapacityToExcel(reportData.meta.monthLabel, reportData.rows, filename);
+      exportMemberCapacityToExcel(reportData.meta.monthLabel, reportData.rows, filename, summary ?? undefined);
       toast.success(`Exported Member Capacity Excel (${filename})`);
     } else {
       if (!reportData.projectSummary?.length) {
@@ -382,7 +384,7 @@ function ExportsPage() {
         return;
       }
       const filename = `Monthly_Member_Capacity_${cleanLabel}.csv`;
-      exportCapacityReportToCSV(reportData.meta.monthLabel, reportData.rows, filename);
+      exportCapacityReportToCSV(reportData.meta.monthLabel, reportData.rows, filename, summary ?? undefined);
       toast.success(`Exported Member Capacity CSV (${filename})`);
     } else {
       if (!reportData.projectSummary?.length) {
@@ -651,38 +653,42 @@ function ExportsPage() {
         )}
       </div>
 
-      {/* Summary */}
-      {reportData?.meta && (() => {
-        const m = reportData.meta;
-        const round1 = (n: number) => Math.round(n * 10) / 10;
-        // Till today (MTD): expected = working days so far x daily capacity x members in the active filters.
-        const expected = round1(m.workingDaysTillToday * m.dailyCapacityHours * m.totalMembers);
-        const logged = round1(reportData.projectSummary?.find((r) => r.isTotalRow)?.teamHours ?? 0);
-        const diff = round1(expected - logged);
-        const ahead = diff < 0;
-        const stats = [
-          { label: "Period", value: m.monthLabel, hint: `${m.totalWorkingDays} working days` },
-          { label: "Members", value: m.totalMembers, hint: `${m.totalWorkingHours}h each` },
-          { label: "Team capacity", value: `${m.totalMembers * m.totalWorkingHours}h`, hint: "gross" },
-          { label: "Expected till today", value: `${expected}h`, hint: `${m.workingDaysTillToday} working days` },
-          { label: "Logged", value: `${logged}h`, hint: "so far" },
-          { label: ahead ? "Ahead" : "Remaining", value: ahead ? `+${Math.abs(diff)}h` : `${diff}h`, hint: "against expected" },
-        ];
-        return (
-          <div className="stat-strip grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
-            {stats.map((st) => (
-              <div key={st.label} className="bg-card px-3 py-2">
-                <div className="text-xs text-muted-foreground">{st.label}</div>
-                <div className="truncate text-lg font-medium tabular-nums tracking-tight text-foreground" title={String(st.value)}>{st.value}</div>
-                <div className="truncate text-[11px] text-muted-foreground">{st.hint}</div>
-              </div>
-            ))}
-          </div>
-        );
-      })()}
-
       {/* Report table */}
       <Card className="rounded-lg bg-card border-border shadow-none overflow-hidden">
+        {/* Which report, and the team totals of the period (also in the member exports) */}
+        <div className="space-y-2 border-b border-border bg-raised px-3 py-3 md:px-4">
+          <h2 className="flex flex-wrap items-center gap-x-2 text-[13px] font-semibold text-foreground">
+            {activeTab === "member" ? "Member Capacity Breakdown" : "Project Hours & Resources"}
+            <span aria-hidden className="font-normal text-muted-foreground">•</span>
+            <span className="font-mono text-primary">{reportData?.meta.monthLabel ?? (dateMode === "month" ? selectedMonth : "—")}</span>
+          </h2>
+          {summary && reportData && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[11px] text-muted-foreground">
+              <span>Working Days: <strong className="text-foreground">{summary.workingDays}d</strong></span>
+              <span aria-hidden>•</span>
+              <span>Per Member: <strong className="text-foreground">{summary.perMember}h</strong></span>
+              <span aria-hidden>•</span>
+              <span>Members: <strong className="text-foreground">{summary.members}</strong></span>
+              <span aria-hidden className="hidden sm:inline">•</span>
+              <span className="rounded border border-primary/20 bg-primary/10 px-2 py-1 text-primary">
+                Team Gross Capacity: <strong>{summary.gross}h</strong>
+              </span>
+              <span aria-hidden className="hidden min-[1360px]:inline">•</span>
+              <span
+                className="rounded border border-border bg-muted/40 px-2 py-1"
+                title={`${summary.daysTillToday} working days so far × ${reportData.meta.dailyCapacityHours}h × ${summary.members} member(s)`}
+              >
+                Till Today ({summary.daysTillToday}d): Expected <strong className="text-foreground">{summary.expected}h</strong>
+                {" · "}Logged <strong className="text-emerald-400">{summary.logged}h</strong>
+                {" · "}
+                {summary.remaining < 0 ? "Ahead" : "Remaining"}{" "}
+                <strong className={summary.remaining < 0 ? "text-emerald-400" : "text-amber-400"}>
+                  {summary.remaining < 0 ? `+${Math.abs(summary.remaining)}h` : `${summary.remaining}h`}
+                </strong>
+              </span>
+            </div>
+          )}
+        </div>
         <div className={cn("overflow-x-auto", activeTab === "member" && "max-h-[60vh] overflow-y-auto")}>
           {activeTab === "project" ? (
             <>

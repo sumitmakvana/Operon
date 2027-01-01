@@ -227,3 +227,9 @@ Presentation only. No API calls, permissions, calculations or saved data changed
 - Managers and admins change the limits in Settings > Operations > "Today's load rules" (migration
   `20261231000000_workload_rules.sql`; until it runs the app uses 80%, 100%, 1h and off, and saving that card fails).
 - The Executive "Capacity" column is now called "Hours: logged / planned", which is what it always showed.
+
+## Reports & Export: Member Capacity Breakdown (31 December 2026)
+
+- The report card has its heading and team totals back (Working Days, Per Member, Members, Team Gross Capacity, Till Today:
+  Expected, Logged, Remaining), in place of the strip of boxes. The member CSV and Excel files list the same totals above the
+  table. All of them come from `lib/capacity-summary.ts`.
