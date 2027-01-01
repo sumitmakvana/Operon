@@ -119,8 +119,8 @@ export async function runMorningDigest(mode: DigestMode): Promise<Response> {
             ? getUnstartedTasksNudgeHtml(p.id, uncompletedTasks, origin)
             : getZeroTasksNudgeHtml(p.id, origin);
           const subject = uncompletedTasks.length > 0
-            ? `⏰ Action Required: Start your first task today! - Operon`
-            : `⏰ Start Your Day on Operon`;
+            ? `Action Required: Start your first task today! - Operon`
+            : `Start Your Day on Operon`;
           await sendEodEmail({
             to: [p.email.trim().toLowerCase()],
             subject,

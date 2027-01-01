@@ -3,6 +3,8 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const sent = vi.hoisted(() => [] as Array<{ to: string[]; html: string }>);
 const OWNER = vi.hoisted(() => ({ id: "owner-id", email: "Owner@example.com" }));
 
+// The caller here is a manager; the role check itself is covered by settings-access.test.ts.
+vi.mock("@/lib/access.server", () => ({ requireManager: async () => {} }));
 vi.mock("@/services/email-dispatcher", () => ({
   sendEodEmail: async (mail: { to: string[]; html: string }) => {
     sent.push(mail);

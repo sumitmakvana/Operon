@@ -21,6 +21,14 @@ import {
 import { startTaskForUser } from "@/lib/task-start.server";
 import { getTodayDateStr } from "@/lib/task-date-utils";
 import { checkIsWorkingDayServer, readWorkSettingsServer } from "@/lib/workday-checker.server";
+import {
+  EMAIL_COLORS,
+  EMAIL_DARK_COLORS,
+  escapeHtml,
+  FONT,
+  pill,
+  type Tone,
+} from "@/services/email-layout";
 
 type PageKind = "success" | "info" | "error";
 
@@ -60,54 +68,64 @@ const COPY: Record<EmailAction, { title: string; message: string; button: string
   },
 };
 
-const KIND_STYLE: Record<PageKind, { color: string; icon: string }> = {
-  success: { color: "#2563eb", icon: "✓" },
-  info: { color: "#64748b", icon: "ℹ" },
-  error: { color: "#dc2626", icon: "!" },
+const KIND_PILL: Record<PageKind, { label: string; tone: Tone }> = {
+  success: { label: "Done", tone: "success" },
+  info: { label: "Notice", tone: "neutral" },
+  error: { label: "Not done", tone: "danger" },
 };
 
-const esc = (v: string) =>
-  v.replace(
-    /[&<>"']/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!,
-  );
+function pageStyles(): string {
+  const c = EMAIL_COLORS;
+  const d = EMAIL_DARK_COLORS;
+  return `body { font-family: ${FONT}; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; padding: 16px; box-sizing: border-box; background: ${c.page}; color: ${c.text}; }
+    .card { width: 100%; max-width: 420px; box-sizing: border-box; text-align: center; padding: 32px 24px; border-radius: 14px; background: ${c.card}; border: 1px solid ${c.border}; }
+    .brand { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 20px; }
+    h1 { margin: 12px 0 8px; font-size: 20px; line-height: 1.3; letter-spacing: -0.02em; }
+    p { margin: 0 0 20px; color: ${c.muted}; font-size: 14px; line-height: 1.55; }
+    .task { font-weight: 600; margin: 0 0 8px; font-size: 14px; overflow-wrap: anywhere; }
+    button, .btn { display: block; width: 100%; box-sizing: border-box; padding: 12px 22px; border: 1px solid ${c.button}; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; background: ${c.button}; color: ${c.buttonText}; cursor: pointer; text-decoration: none; }
+    .link { display: inline-block; margin-top: 14px; color: ${c.muted}; font-size: 13px; }
+    @media (prefers-color-scheme: dark) {
+      body { background: ${d.page}; color: ${d.text}; }
+      .card { background: ${d.card}; border-color: ${d.border}; }
+      p, .link { color: ${d.muted}; }
+      button, .btn { background: ${d.button}; border-color: ${d.button}; color: ${d.buttonText}; }
+    }`;
+}
 
 function render(request: Request, page: Page): Response {
   const url = new URL(request.url);
   const origin = process.env.APP_URL || `${url.protocol}//${url.host}`;
-  const { color, icon } = KIND_STYLE[page.kind];
-  const form = page.confirm
-    ? `<form method="post" action="${esc(page.confirm.path)}">
-      <input type="hidden" name="token" value="${esc(page.confirm.token)}">
-      <button type="submit">${esc(page.confirm.label)}</button>
-    </form>`
-    : "";
+  const badge = page.confirm
+    ? pill("Confirm", "warning")
+    : pill(KIND_PILL[page.kind].label, KIND_PILL[page.kind].tone);
+  const action = page.confirm
+    ? `<form method="post" action="${escapeHtml(page.confirm.path)}">
+      <input type="hidden" name="token" value="${escapeHtml(page.confirm.token)}">
+      <button type="submit">${escapeHtml(page.confirm.label)}</button>
+    </form>
+    <a class="link" href="${escapeHtml(origin)}/my-day">Cancel and open Operon</a>`
+    : `<a class="btn" href="${escapeHtml(origin)}/my-day">Open Operon</a>`;
   const html = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
   <meta name="robots" content="noindex">
-  <title>${esc(page.title)} - Operon</title>
+  <title>${escapeHtml(page.title)} - Operon</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; background: #f1f5f9; color: #0f172a; }
-    .card { text-align: center; padding: 2.5rem 2rem; border-radius: 16px; background: #fff; box-shadow: 0 10px 30px rgba(15,23,42,.08); max-width: 440px; margin: 1rem; border: 1px solid #e2e8f0; }
-    .icon { width: 56px; height: 56px; border-radius: 50%; background: ${color}1a; color: ${color}; font-size: 24px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem; }
-    h1 { margin: 0 0 .5rem; font-size: 1.25rem; }
-    p { margin: 0 0 1rem; color: #64748b; font-size: .95rem; line-height: 1.5; }
-    .task { font-weight: 700; margin-bottom: 1rem; font-size: .95rem; }
-    button { padding: 10px 22px; border: 0; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 600; background: #2563eb; color: #fff; cursor: pointer; }
-    a { color: #2563eb; text-decoration: none; font-size: .85rem; display: inline-block; margin-top: 1rem; }
+    ${pageStyles()}
   </style>
 </head>
 <body>
   <main class="card">
-    <div class="icon" aria-hidden="true">${page.confirm ? "?" : icon}</div>
-    <h1>${esc(page.title)}</h1>
-    ${page.taskLabel ? `<div class="task">${esc(page.taskLabel)}</div>` : ""}
-    <p>${esc(page.message)}</p>
-    ${form}
-    <a href="${esc(origin)}/my-day">Open Operon</a>
+    <div class="brand">Operon</div>
+    ${badge}
+    <h1>${escapeHtml(page.title)}</h1>
+    ${page.taskLabel ? `<div class="task">${escapeHtml(page.taskLabel)}</div>` : ""}
+    <p>${escapeHtml(page.message)}</p>
+    ${action}
   </main>
 </body>
 </html>`;

@@ -16,6 +16,7 @@ import {
   getLeaveNotificationHtml,
   getMultiTaskAssignmentHtml,
 } from "@/services/email-templates";
+import { stripEmoji } from "@/services/email-layout";
 
 
 interface NotificationPayload {
@@ -352,7 +353,7 @@ async function flushUserAssignmentBatch(userId: string) {
     opsLog("INFO", "NOTIFY", "BATCH_FLUSH", { userId, tasks: tasks.length, to: user.email });
     const batchResult = await sendEodEmail({
       to: [user.email.trim().toLowerCase()],
-      subject: `🔔 Operon: ${tasks.length} new tasks assigned to you`,
+      subject: `Operon: ${tasks.length} new tasks assigned to you`,
       html,
     });
     opsLog(batchResult?.success === false ? "ERROR" : "INFO", "NOTIFY", "EMAIL_RESULT", { type: "task_assigned_batch", to: user.email, success: batchResult?.success, messageId: batchResult?.messageId, error: batchResult?.error });
@@ -417,7 +418,7 @@ async function processSingleNotificationPayload(payload: NotificationPayload) {
 
   const todayStr = new Date().toISOString().slice(0, 10);
   let html = "";
-  let subject = `🔔 Operon: ${payload.title}`;
+  let subject = `Operon: ${stripEmoji(payload.title)}`;
 
   if (payload.type === "sod_digest") {
     const tasksRes = await pool.query(
@@ -430,17 +431,17 @@ async function processSingleNotificationPayload(payload: NotificationPayload) {
     const activeUncompleted = userTasks.filter((t) => t.status !== "Completed");
 
     if (userTasks.length === 0) {
-      subject = "⏰ Start Your Day on Operon";
+      subject = "Start Your Day on Operon";
       html = getZeroTasksNudgeHtml(payload.user_id, origin);
     } else {
       const hasStarted = userTasks.some(
         (t) => t.status === "In Progress" || t.status === "In Review" || t.status === "Completed",
       );
       if (!hasStarted && activeUncompleted.length > 0) {
-        subject = "⏰ Action Required: Start your first task today!";
+        subject = "Action Required: Start your first task today!";
         html = getUnstartedTasksNudgeHtml(payload.user_id, activeUncompleted, origin);
       } else {
-        subject = `🔔 Operon: ${payload.title}`;
+        subject = `Operon: ${stripEmoji(payload.title)}`;
         html = getGeneralNotificationHtml(payload.title, payload.body || "", payload.task_id, origin);
       }
     }
@@ -454,17 +455,17 @@ async function processSingleNotificationPayload(payload: NotificationPayload) {
     const uncompletedTasks = uncompletedRes.rows;
 
     if (uncompletedTasks.length > 0) {
-      subject = "📊 End of Day Check-in: Update your uncompleted tasks";
+      subject = "End of Day Check-in: Update your uncompleted tasks";
     } else {
-      subject = "📊 End of Day Check-in: All Tasks Completed! - Operon";
+      subject = "End of Day Check-in: All Tasks Completed! - Operon";
     }
     html = getUncompletedEodTasksHtml(payload.user_id, uncompletedTasks, origin);
   } else if (payload.type.startsWith("leave_") || payload.type.startsWith("wfh_") || payload.title.toLowerCase().includes("leave") || payload.title.toLowerCase().includes("wfh")) {
-    subject = `${payload.title}${payload.body ? `: ${payload.body}` : ""}`;
+    subject = `${stripEmoji(payload.title)}${payload.body ? `: ${payload.body}` : ""}`;
     html = getLeaveNotificationHtml(payload.title, payload.body || "", payload.type, origin);
     console.log(`[NotificationListener] 🌴/🏠 Dispatched LEAVE/WFH email to ${user.email} (Subject: ${subject})`);
   } else {
-    subject = `🔔 ${payload.title}${payload.body ? `: ${payload.body}` : ""}`;
+    subject = `${stripEmoji(payload.title)}${payload.body ? `: ${payload.body}` : ""}`;
 
     let assignerName = "Operon";
     let assigneeName = user.display_name || "Team Member";

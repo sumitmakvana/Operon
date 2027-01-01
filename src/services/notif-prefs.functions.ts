@@ -310,6 +310,7 @@ export const dispatchEodTestEmailFn = createServerFn({ method: "POST" })
     }
 
     const reportHtml = generateEodHtmlReport({
+      dashboardUrl: process.env.APP_URL || undefined,
       dateStr: today,
       totalTasks: totalCount,
       completedTasks: completedCount,
@@ -335,7 +336,7 @@ export const dispatchEodTestEmailFn = createServerFn({ method: "POST" })
 
     const result = await sendEodEmail({
       to: targetEmailList,
-      subject: `📊 [EOD Team Digest] Today's Team Status Report - ${today} | Daily Flow`,
+      subject: `[EOD Team Digest] Today's Team Status Report - ${today} | Operon`,
       html: reportHtml,
     });
 
@@ -404,8 +405,8 @@ export const dispatchMemberEodTestEmailFn = createServerFn({ method: "POST" })
     });
     const subject =
       userTasks.length > 0
-        ? `📊 [EOD Check-in] Uncompleted Tasks Update - Operon`
-        : `📊 [EOD Check-in] All Tasks Completed! - Operon`;
+        ? `[EOD Check-in] Uncompleted Tasks Update - Operon`
+        : `[EOD Check-in] All Tasks Completed! - Operon`;
 
     const result = await sendEodEmail({
       to: targetEmailList,
@@ -467,8 +468,8 @@ export const dispatchMorningNudgeTestEmailFn = createServerFn({ method: "POST" }
 
     const subject =
       tasks.length > 0
-        ? `⏰ Action Required: Start your first task today! - Operon`
-        : `⏰ Start Your Day on Operon`;
+        ? `Action Required: Start your first task today! - Operon`
+        : `Start Your Day on Operon`;
 
     const result = await sendEodEmail({
       to: targetEmailList,

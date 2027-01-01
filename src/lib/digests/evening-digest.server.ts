@@ -281,8 +281,8 @@ export async function runEveningDigest(
           const uncompletedTasks = (mine as Task[]).filter((t) => t.status !== "Completed");
           const html = getUncompletedEodTasksHtml(p.id, uncompletedTasks, origin);
           const subject = uncompletedTasks.length > 0
-            ? `📊 End of Day Check-in: Update your uncompleted tasks - Operon`
-            : `📊 End of Day Check-in: All Tasks Completed! - Operon`;
+            ? `End of Day Check-in: Update your uncompleted tasks - Operon`
+            : `End of Day Check-in: All Tasks Completed! - Operon`;
           await sendEodEmail({
             to: [p.email.trim().toLowerCase()],
             subject,
@@ -367,6 +367,7 @@ export async function runEveningDigest(
     const digestData = computeTodayDigestData();
 
     const reportHtml = generateEodHtmlReport({
+      dashboardUrl: origin,
       dateStr: today,
       totalTasks: digestData.totalCount,
       completedTasks: digestData.completedCount,
@@ -387,7 +388,7 @@ export async function runEveningDigest(
 
     await sendEodEmail({
       to: targetEmails,
-      subject: `📊 [EOD Team Digest] Today's Team Status Report - ${today} | Daily Flow`,
+      subject: `[EOD Team Digest] Today's Team Status Report - ${today} | Operon`,
       html: reportHtml,
     });
 

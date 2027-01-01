@@ -478,7 +478,10 @@ function TasksPage() {
     if (!targetId || !ready || !user?.id || autoOpenedTargetIdRef.current === targetId) return;
     autoOpenedTargetIdRef.current = targetId;
     void fetchTaskWithWorklogs(targetId, todayStr()).then((t) => {
-      if (!t) return;
+      if (!t) {
+        toast.error("That task isn't available. It may have been deleted or reassigned.");
+        return;
+      }
       setSelectedDetailTask(t as Task);
       if (highlightId && canSeeAll) setActiveTab(t.assigned_to === user.id ? "my_tasks" : "team_tasks");
     });

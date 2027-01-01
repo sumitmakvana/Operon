@@ -1,5 +1,15 @@
 import { emailActionUrl } from "@/lib/push-action-token.server";
 import type { Task } from "@/lib/types";
+import {
+  button,
+  escapeHtml,
+  panel,
+  pill,
+  renderEmail,
+  stripEmoji,
+  text,
+  type Tone,
+} from "@/services/email-layout";
 
 interface ActionLinkOptions {
   /**
@@ -9,252 +19,38 @@ interface ActionLinkOptions {
   actionLinks?: boolean;
 }
 
-/**
- * Base email layout helper matching the exact Operon UI mockup design.
- */
-function getEmailLayout({
-  title,
-  heroIcon,
-  heroTitle,
-  heroSubtitle,
-  cardContentHtml,
-  origin,
-}: {
-  title: string;
-  heroIcon: string;
-  heroTitle: string;
-  heroSubtitle: string;
-  cardContentHtml: string;
-  origin: string;
-}): string {
-  const formattedDate = new Date().toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
+const ACTION_NOTE = "Buttons work once and expire after 24 hours. You confirm on the next page.";
 
-  return `
-    <!DOCTYPE html>
-    <html>
-      <head>
-        <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>${title}</title>
-        <style>
-          body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            background-color: #f8fafc;
-            color: #1e293b;
-            margin: 0;
-            padding: 0;
-            -webkit-font-smoothing: antialiased;
-          }
-          .email-wrapper {
-            width: 100%;
-            background-color: #f8fafc;
-            padding: 24px 12px;
-          }
-          .email-container {
-            max-width: 560px;
-            margin: 0 auto;
-            background: #ffffff;
-            border-radius: 16px;
-            overflow: hidden;
-            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
-            border: 1px solid #e2e8f0;
-          }
-          .header-bar {
-            padding: 20px 24px;
-            border-bottom: 1px solid #f1f5f9;
-          }
-          .header-table {
-            width: 100%;
-            border-collapse: collapse;
-          }
-          .brand-logo {
-            font-size: 18px;
-            font-weight: 800;
-            color: #0f172a;
-            letter-spacing: -0.02em;
-            vertical-align: middle;
-          }
-          .brand-icon {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            background: #2563eb;
-            color: #ffffff;
-            border-radius: 5px;
-            text-align: center;
-            line-height: 20px;
-            font-size: 12px;
-            margin-right: 6px;
-            vertical-align: middle;
-          }
-          .header-date {
-            font-size: 13px;
-            color: #64748b;
-            text-align: right;
-            vertical-align: middle;
-            font-weight: 500;
-          }
-          .hero-section {
-            text-align: center;
-            padding: 32px 24px 24px 24px;
-          }
-          .hero-circle {
-            width: 60px;
-            height: 60px;
-            background: #eff6ff;
-            border-radius: 50%;
-            margin: 0 auto 16px auto;
-            line-height: 60px;
-            font-size: 26px;
-            text-align: center;
-          }
-          .hero-title {
-            font-size: 22px;
-            font-weight: 800;
-            color: #0f172a;
-            margin: 0 0 6px 0;
-            letter-spacing: -0.02em;
-          }
-          .hero-subtitle {
-            font-size: 14px;
-            color: #64748b;
-            margin: 0;
-          }
-          .main-card-wrap {
-            padding: 0 24px 24px 24px;
-          }
-          .main-card {
-            background: #ffffff;
-            border-radius: 12px;
-            padding: 20px;
-            border: 1px solid #e2e8f0;
-          }
-          .help-card {
-            background: #ffffff;
-            border-radius: 12px;
-            padding: 16px 20px;
-            margin-top: 16px;
-            border: 1px solid #e2e8f0;
-          }
-          .help-table {
-            width: 100%;
-            border-collapse: collapse;
-          }
-          .help-title {
-            font-size: 13px;
-            font-weight: 700;
-            color: #0f172a;
-            margin: 0 0 2px 0;
-          }
-          .help-text {
-            font-size: 12px;
-            color: #64748b;
-            margin: 0;
-            line-height: 1.4;
-          }
-          .footer-text {
-            text-align: center;
-            font-size: 12px;
-            color: #94a3b8;
-            padding: 16px 0 8px 0;
-          }
-          .btn-blue {
-            display: inline-block;
-            background-color: #2563eb;
-            color: #ffffff !important;
-            padding: 8px 18px;
-            font-weight: 600;
-            text-decoration: none;
-            border-radius: 6px;
-            font-size: 13px;
-            margin-right: 8px;
-          }
-          .btn-outline {
-            display: inline-block;
-            background-color: #ffffff;
-            border: 1px solid #cbd5e1;
-            color: #334155 !important;
-            padding: 8px 18px;
-            font-weight: 600;
-            text-decoration: none;
-            border-radius: 6px;
-            font-size: 13px;
-          }
-          .badge-operon {
-            background: #e0e7ff;
-            color: #3730a3;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 3px 10px;
-            border-radius: 6px;
-          }
-        </style>
-      </head>
-      <body>
-        <div class="email-wrapper">
-          <div class="email-container">
-            <!-- Header Bar -->
-            <div class="header-bar">
-              <table class="header-table">
-                <tr>
-                  <td class="brand-logo">
-                    <span class="brand-icon">✔</span> Operon
-                  </td>
-                  <td class="header-date">
-                    📅 ${formattedDate}
-                  </td>
-                </tr>
-              </table>
-            </div>
+const codePill = (code: string | null | undefined) => (code ? `${pill(code)} ` : "");
 
-            <!-- Hero Section -->
-            <div class="hero-section">
-              <div class="hero-circle">${heroIcon}</div>
-              <h1 class="hero-title">${heroTitle}</h1>
-              <p class="hero-subtitle">${heroSubtitle}</p>
-            </div>
-
-            <!-- Main Content Card -->
-            <div class="main-card-wrap">
-              <div class="main-card">
-                ${cardContentHtml}
-              </div>
-
-              <!-- Need Help Box -->
-              <div class="help-card">
-                <table class="help-table">
-                  <tr>
-                    <td style="width: 32px; vertical-align: middle; font-size: 20px;">❓</td>
-                    <td style="vertical-align: middle;">
-                      <h4 class="help-title">Need help?</h4>
-                      <p class="help-text">If you have any questions, feel free to reply to this email or contact your administrator.</p>
-                    </td>
-                    <td style="width: 32px; text-align: right; vertical-align: middle; font-size: 22px;">🎧</td>
-                  </tr>
-                </table>
-              </div>
-
-              <!-- Footer -->
-              <div class="footer-text">
-                © ${new Date().getFullYear()} Operon. All rights reserved.
-              </div>
-            </div>
-          </div>
-        </div>
-      </body>
-    </html>
-  `;
+/** "Label  value" rows. Values are escaped here. */
+function facts(rows: Array<[string, string]>): string {
+  return rows
+    .map(([k, v]) =>
+      text(`${k}: <span class="em-text" style="font-weight:600;">${escapeHtml(v)}</span>`, {
+        size: 13,
+        tone: "subtle",
+      }),
+    )
+    .join("");
 }
 
-/**
- * Generate HTML for Task Assignment (Right side layout in mockup).
- * Route target: /tasks (Task Grid / Tasks view)
- */
+/** A task line with its buttons underneath, so long names and narrow screens never collide. */
+function taskRow(
+  task: { task_code?: string | null; task_name: string },
+  detail: string,
+  buttons: string,
+): string {
+  return panel(
+    `${text(`${codePill(task.task_code)}${escapeHtml(task.task_name)}`, { weight: 600 })}${
+      detail ? text(escapeHtml(detail), { size: 12, tone: "subtle", margin: "2px 0 0 0" }) : ""
+    }<div style="margin-top:8px;">${buttons}</div>`,
+  );
+}
+
+const centered = (html: string) => `<div style="text-align:center;margin-top:16px;">${html}</div>`;
+
+/** Any single notification about a task, or a general message. */
 export function getGeneralNotificationHtml(
   title: string,
   body: string,
@@ -267,152 +63,114 @@ export function getGeneralNotificationHtml(
   status: string = "To Do",
 ): string {
   const isTask = Boolean(taskId || taskName);
-  const ctaUrl = taskId ? `${origin}/tasks?taskId=${taskId}` : `${origin}/dashboard`;
-  const ctaLabel = isTask ? "View Task" : "Open Operon";
+  const heading = stripEmoji(title);
+  const tone: Tone = /blocked/i.test(heading)
+    ? "danger"
+    : /review|changes requested/i.test(heading)
+      ? "warning"
+      : "neutral";
 
-  const displayTaskTitle = taskName
-    ? `${taskCode ? `[${taskCode}] ` : ""}${taskName}`
-    : body || title;
+  const details = isTask
+    ? panel(
+        `${text(`${codePill(taskCode)}${escapeHtml(taskName || heading)}`, { weight: 600, margin: "0 0 6px 0" })}${facts(
+          [
+            ["Status", status],
+            ...(assignerName !== "Operon"
+              ? ([["From", assignerName]] as Array<[string, string]>)
+              : []),
+            ["To", assigneeName],
+          ],
+        )}`,
+      )
+    : "";
+  const message = body
+    ? text(escapeHtml(body).replace(/\n/g, "<br>"), { tone: "muted", margin: "0 0 4px 0" })
+    : "";
 
-  const heroTitle = isTask ? "New Task Assigned" : title;
-  const heroSubtitle = isTask ? "You have been assigned a new task" : "Notification from Operon";
-
-  const cardHtml = `
-    <!-- Assignee / Assigner Bar -->
-    <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">
-      <tr>
-        <td style="width: 50%; vertical-align: middle;">
-          <table style="border-collapse: collapse;">
-            <tr>
-              <td style="width: 36px; height: 36px; background: #f1f5f9; border-radius: 50%; text-align: center; line-height: 36px; font-size: 16px;">👤</td>
-              <td style="padding-left: 8px;">
-                <div style="font-size: 11px; color: #64748b;">From</div>
-                <div style="font-size: 13px; font-weight: 700; color: #0f172a;">${assignerName}</div>
-              </td>
-            </tr>
-          </table>
-        </td>
-        <td style="width: 50%; vertical-align: middle;">
-          <table style="border-collapse: collapse;">
-            <tr>
-              <td style="width: 36px; height: 36px; background: #f1f5f9; border-radius: 50%; text-align: center; line-height: 36px; font-size: 16px;">👤</td>
-              <td style="padding-left: 8px;">
-                <div style="font-size: 11px; color: #64748b;">To</div>
-                <div style="font-size: 13px; font-weight: 700; color: #0f172a;">${assigneeName}</div>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
-
-    <!-- Details Section -->
-    <div style="font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">
-      ${displayTaskTitle}
-    </div>
-
-    ${isTask ? `
-    <div style="font-size: 13px; color: #64748b; margin-bottom: 14px;">
-      Status: <span style="color: #2563eb; font-weight: 600;">${status}</span>
-    </div>
-
-    <div style="background: #f8fafc; border-radius: 8px; padding: 14px 16px; font-size: 13px; color: #475569; line-height: 1.5; margin-bottom: 20px;">
-      Please find the task details and start working on it at your earliest convenience.
-    </div>
-    ` : `
-    <div style="background: #f8fafc; border-radius: 8px; padding: 14px 16px; font-size: 13px; color: #475569; line-height: 1.5; margin-bottom: 20px;">
-      ${body || title}
-    </div>
-    `}
-
-    <!-- CTA Button -->
-    <div style="text-align: center; margin-bottom: 6px;">
-      <a href="${ctaUrl}" class="btn-blue" style="padding: 10px 28px; font-size: 14px; text-decoration: none; border-radius: 6px; display: inline-block;">${ctaLabel}</a>
-    </div>
-  `;
-
-  return getEmailLayout({
-    title: `🔔 Operon: ${title}`,
-    heroIcon: isTask ? "📋" : "🔔",
-    heroTitle,
-    heroSubtitle,
-    cardContentHtml: cardHtml,
+  return renderEmail({
+    title: `Operon: ${heading}`,
+    preheader: body || taskName || heading,
+    label: isTask ? "Task update" : "Notification",
+    tone,
+    heading,
+    content: `${details}${message}${centered(
+      taskId
+        ? button(`${origin}/tasks?taskId=${taskId}`, "View task")
+        : button(`${origin}/notifications`, "Open Operon"),
+    )}`,
     origin,
   });
 }
 
-
-/**
- * Generate dedicated HTML email for Leave / WFH applications, status updates, and cancellations
- */
+/** Leave / WFH applications, status updates, cancellations and reminders. */
 export function getLeaveNotificationHtml(
   title: string,
   body: string,
   type: string,
   origin: string,
 ): string {
+  const lowerTitle = title.toLowerCase();
+  const lowerBody = body.toLowerCase();
   const isWfh =
     type.startsWith("wfh_") ||
     title.toUpperCase().includes("WFH") ||
     body.toUpperCase().includes("WFH") ||
-    body.toLowerCase().includes("work from home");
+    lowerBody.includes("work from home");
 
-  let heroIcon = isWfh ? "🏠" : "🌴";
-  let heroTitle = isWfh ? "Work From Home Notice" : "Leave Notice";
-  let heroSubtitle = isWfh ? "Remote work schedule update" : "Team member availability update";
-  let ctaLabel = "View Calendar";
-  let ctaUrl = `${origin}/calendar`;
+  const isCancelled =
+    type === "leave_cancelled" || type === "wfh_cancelled" || lowerTitle.includes("cancelled");
+  const isStatusUpdated =
+    type === "leave_status_updated" ||
+    type === "wfh_status_updated" ||
+    lowerTitle.includes("status") ||
+    ["approved", "rejected", "pending"].some((v) => lowerBody.includes(`is now ${v}`));
+  const isAdvanceAlert =
+    type === "leave_advance_alert" ||
+    type === "wfh_advance_alert" ||
+    lowerTitle.includes("tomorrow") ||
+    lowerTitle.includes("reminder");
 
-  const isCancelled = type === "leave_cancelled" || type === "wfh_cancelled" || title.toLowerCase().includes("cancelled");
-  const isStatusUpdated = type === "leave_status_updated" || type === "wfh_status_updated" || title.toLowerCase().includes("status") || body.toLowerCase().includes("is now approved") || body.toLowerCase().includes("is now rejected") || body.toLowerCase().includes("is now pending");
-  const isAdvanceAlert = type === "leave_advance_alert" || type === "wfh_advance_alert" || title.toLowerCase().includes("tomorrow") || title.toLowerCase().includes("reminder");
+  const what = isWfh ? "WFH" : "Leave";
+  let heading = isWfh ? "Work from home notice" : "Leave notice";
+  let intro = isWfh ? "Remote work schedule update" : "Team member availability update";
+  let tone: Tone = "neutral";
 
   if (isCancelled) {
-    heroIcon = "❌";
-    heroTitle = isWfh ? "WFH Request Cancelled" : "Leave Request Cancelled";
-    heroSubtitle = isWfh ? "A scheduled WFH request has been cancelled" : "A scheduled leave has been cancelled";
+    heading = `${what} request cancelled`;
+    intro = `A scheduled ${isWfh ? "WFH request" : "leave"} has been cancelled`;
+    tone = "danger";
   } else if (isStatusUpdated) {
-    heroIcon = body.toLowerCase().includes("approved") ? "✅" : "ℹ️";
-    heroTitle = isWfh ? "WFH Status Updated" : "Leave Status Updated";
-    heroSubtitle = isWfh ? "Your WFH request status has been updated" : "Your leave request status has been updated";
+    heading = `${what} status updated`;
+    intro = `Your ${isWfh ? "WFH" : "leave"} request status has been updated`;
+    tone = lowerBody.includes("rejected")
+      ? "danger"
+      : lowerBody.includes("approved")
+        ? "success"
+        : "neutral";
   } else if (isAdvanceAlert) {
-    heroIcon = isWfh ? "🏠" : "📅";
-    heroTitle = isWfh ? "Tomorrow WFH Reminder" : "Tomorrow Leave Reminder";
-    heroSubtitle = isWfh ? "Remote work schedule alert" : "Advance team planning alert";
+    heading = `Tomorrow: ${isWfh ? "work from home" : "leave"} reminder`;
+    intro = isWfh ? "Remote work schedule alert" : "Advance team planning alert";
+    tone = "warning";
   }
 
-  const cardHtml = `
-    <div style="background: #f8fafc; border-radius: 10px; border: 1px solid #e2e8f0; padding: 18px 20px; margin-bottom: 20px;">
-      <div style="font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 8px;">
-        ${title}
-      </div>
-      <div style="font-size: 13px; color: #475569; line-height: 1.6;">
-        ${body}
-      </div>
-    </div>
-
-    <!-- CTA Button -->
-    <div style="text-align: center; margin-bottom: 8px;">
-      <a href="${ctaUrl}" class="btn-blue" style="padding: 10px 28px; font-size: 14px; text-decoration: none; border-radius: 6px; display: inline-block;">${ctaLabel}</a>
-      <div style="font-size: 12px; color: #94a3b8; margin-top: 8px;">Open Operon to view team availability and manage schedules</div>
-    </div>
-  `;
-
-  return getEmailLayout({
-    title: `${heroIcon} ${title} - Operon`,
-    heroIcon,
-    heroTitle,
-    heroSubtitle,
-    cardContentHtml: cardHtml,
+  return renderEmail({
+    title: `${stripEmoji(title)} - Operon`,
+    preheader: body,
+    label: what,
+    tone,
+    heading,
+    intro,
+    content: `${panel(
+      `${text(escapeHtml(stripEmoji(title)), { weight: 600, margin: "0 0 4px 0" })}${text(
+        escapeHtml(body).replace(/\n/g, "<br>"),
+        { size: 13, tone: "muted" },
+      )}`,
+    )}${centered(button(`${origin}/calendar`, "View calendar"))}`,
     origin,
   });
 }
 
-
-/**
- * Generate HTML for Uncompleted EOD Tasks (Left side layout in mockup).
- * Route target: /my-day for EOD member check-ins
- */
+/** Evening check-in: the member's unfinished tasks with complete / carry forward buttons. */
 export function getUncompletedEodTasksHtml(
   userId: string,
   tasks: Task[],
@@ -420,91 +178,49 @@ export function getUncompletedEodTasksHtml(
   { actionLinks = true }: ActionLinkOptions = {},
 ): string {
   if (tasks.length === 0) {
-    const cardHtml = `
-      <div style="text-align: center; padding: 24px 16px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 12px; margin-bottom: 12px;">
-        <div style="font-size: 36px; margin-bottom: 8px;">🎉</div>
-        <div style="font-size: 17px; font-weight: 800; color: #166534; margin-bottom: 6px;">Great Job! 0 Uncompleted Tasks</div>
-        <div style="font-size: 13px; color: #15803d; line-height: 1.5;">You have completed all your tasks for today. Have a fantastic evening!</div>
-      </div>
-
-      <div style="text-align: center; margin-top: 16px;">
-        <a href="${origin}/my-day" class="btn-blue" style="padding: 10px 24px;">View My Day →</a>
-      </div>
-    `;
-
-    return getEmailLayout({
-      title: "EOD Check-in - All Completed! - Operon",
-      heroIcon: "🎉",
-      heroTitle: "EOD Check-in",
-      heroSubtitle: "0 uncompleted tasks — All tasks completed for today!",
-      cardContentHtml: cardHtml,
+    return renderEmail({
+      title: "EOD check-in: all tasks completed - Operon",
+      label: "All done",
+      tone: "success",
+      heading: "EOD check-in",
+      intro: "You have completed all your tasks for today. Have a good evening.",
+      content: centered(button(`${origin}/my-day`, "View My Day")),
       origin,
     });
   }
 
-  let listHtml = "";
-  for (const t of tasks) {
-    const codeStr = t.task_code ? `[${t.task_code}] ` : "";
-    const completeUrl = actionLinks && emailActionUrl(origin, userId, t.id, "email-complete");
-    const carryUrl = actionLinks && emailActionUrl(origin, userId, t.id, "email-carry");
-    const buttons =
-      completeUrl && carryUrl
-        ? `<a href="${completeUrl}" class="btn-blue">Mark Completed</a>
-          <a href="${carryUrl}" class="btn-outline">Carry Forward</a>`
-        : `<a href="${origin}/my-day" class="btn-blue">Open in Operon</a>`;
+  let hasActions = false;
+  const rows = tasks
+    .map((t) => {
+      // A task in review can't be changed from an email, so it only gets a link.
+      const actionable = actionLinks && t.status !== "In Review";
+      const completeUrl = actionable && emailActionUrl(origin, userId, t.id, "email-complete");
+      const carryUrl = actionable && emailActionUrl(origin, userId, t.id, "email-carry");
+      let buttons = button(`${origin}/my-day`, "Open in Operon", { small: true });
+      if (completeUrl && carryUrl) {
+        hasActions = true;
+        buttons =
+          button(completeUrl, "Mark completed", { small: true }) +
+          button(carryUrl, "Carry forward", { small: true, variant: "secondary" });
+      }
+      return taskRow(t, `Status: ${t.status}`, buttons);
+    })
+    .join("");
 
-    listHtml += `
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px;">
-        <div style="font-size: 14px; font-weight: 700; color: #0f172a; margin-bottom: 4px;">
-          ${codeStr}${t.task_name}
-        </div>
-        <div style="font-size: 12px; color: #64748b; margin-bottom: 10px;">
-          Status: <span style="color: #2563eb; font-weight: 600;">${t.status}</span>
-        </div>
-        <div>
-          ${buttons}
-        </div>
-      </div>
-    `;
-  }
-
-  const cardHtml = `
-    <!-- Top Card Header -->
-    <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px;">
-      <tr>
-        <td style="width: 38px; vertical-align: middle;">
-          <div style="width: 34px; height: 34px; background: #eff6ff; border-radius: 8px; text-align: center; line-height: 34px; font-size: 16px;">📋</div>
-        </td>
-        <td style="vertical-align: middle;">
-          <div style="font-size: 15px; font-weight: 700; color: #0f172a;">Uncompleted Tasks</div>
-          <div style="font-size: 12px; color: #64748b;">Update directly from this email</div>
-        </td>
-        <td style="text-align: right; vertical-align: middle;">
-          <span class="badge-operon">Operon</span>
-        </td>
-      </tr>
-    </table>
-
-    <!-- Task List with Left Blue Border Accent -->
-    <div style="border-left: 3px solid #2563eb; padding-left: 12px;">
-      ${listHtml}
-    </div>
-  `;
-
-  return getEmailLayout({
-    title: "EOD Check-in - Operon",
-    heroIcon: "📋",
-    heroTitle: "EOD Check-in",
-    heroSubtitle: "Update your uncompleted tasks for today",
-    cardContentHtml: cardHtml,
+  return renderEmail({
+    title: "EOD check-in - Operon",
+    label: `${tasks.length} open ${tasks.length === 1 ? "task" : "tasks"}`,
+    tone: "warning",
+    heading: "EOD check-in",
+    intro: "Update your uncompleted tasks for today.",
+    content: `${rows}${
+      hasActions ? text(ACTION_NOTE, { size: 12, tone: "subtle", margin: "8px 0 0 0" }) : ""
+    }${centered(button(`${origin}/my-day`, "View My Day", { variant: "secondary" }))}`,
     origin,
   });
 }
 
-/**
- * Generate HTML for multiple task assignments grouped into ONE single email.
- * Route target: /tasks (Main Tasks List & Grid)
- */
+/** Several assignments made together, in one email. */
 export function getMultiTaskAssignmentHtml(
   userId: string,
   tasks: Array<{ id: string; task_code: string | null; task_name: string; priority: string | null }>,
@@ -512,149 +228,77 @@ export function getMultiTaskAssignmentHtml(
   assignerName: string = "Operon",
   assigneeName: string = "Team Member",
 ): string {
-  let listHtml = "";
-  for (const t of tasks) {
-    const codeStr = t.task_code ? `[${t.task_code}] ` : "";
-    const ctaUrl = `${origin}/tasks?taskId=${t.id}`;
-    listHtml += `
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;">
-        <table style="width: 100%; border-collapse: collapse;">
-          <tr>
-            <td style="vertical-align: middle;">
-              <div style="font-size: 13px; font-weight: 700; color: #0f172a;">${codeStr}${t.task_name}</div>
-              <div style="font-size: 11px; color: #64748b; margin-top: 2px;">Priority: ${t.priority || "Medium"}</div>
-            </td>
-            <td style="text-align: right; vertical-align: middle; width: 100px;">
-              <a href="${ctaUrl}" class="btn-blue" style="padding: 6px 12px; font-size: 12px;">View Task</a>
-            </td>
-          </tr>
-        </table>
-      </div>
-    `;
-  }
-
+  const rows = tasks
+    .map((t) =>
+      taskRow(
+        t,
+        `Priority: ${t.priority || "Medium"}`,
+        button(`${origin}/tasks?taskId=${t.id}`, "View task", {
+          small: true,
+          variant: "secondary",
+        }),
+      ),
+    )
+    .join("");
   const count = tasks.length;
-  const cardHtml = `
-    <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; border-bottom: 1px solid #f1f5f9; padding-bottom: 12px;">
-      <tr>
-        <td style="width: 50%; vertical-align: middle;">
-          <table style="border-collapse: collapse;">
-            <tr>
-              <td style="width: 36px; height: 36px; background: #f1f5f9; border-radius: 50%; text-align: center; line-height: 36px; font-size: 16px;">👤</td>
-              <td style="padding-left: 8px;">
-                <div style="font-size: 11px; color: #64748b;">Assigned by</div>
-                <div style="font-size: 13px; font-weight: 700; color: #0f172a;">${assignerName}</div>
-              </td>
-            </tr>
-          </table>
-        </td>
-        <td style="width: 50%; vertical-align: middle;">
-          <table style="border-collapse: collapse;">
-            <tr>
-              <td style="width: 36px; height: 36px; background: #f1f5f9; border-radius: 50%; text-align: center; line-height: 36px; font-size: 16px;">👤</td>
-              <td style="padding-left: 8px;">
-                <div style="font-size: 11px; color: #64748b;">Assigned to</div>
-                <div style="font-size: 13px; font-weight: 700; color: #0f172a;">${assigneeName}</div>
-              </td>
-            </tr>
-          </table>
-        </td>
-      </tr>
-    </table>
 
-    <div style="border-left: 3px solid #2563eb; padding-left: 12px;">
-      ${listHtml}
-    </div>
-
-    <div style="text-align: center; margin-top: 16px;">
-      <a href="${origin}/tasks" class="btn-blue" style="padding: 10px 24px; font-size: 13px;">View All Tasks on Operon</a>
-    </div>
-  `;
-
-  return getEmailLayout({
-    title: `🔔 Operon: ${count} new tasks assigned to you`,
-    heroIcon: "🔔",
-    heroTitle: "New Tasks Assigned",
-    heroSubtitle: `You have been assigned ${count} new tasks`,
-    cardContentHtml: cardHtml,
+  return renderEmail({
+    title: `Operon: ${count} new tasks assigned to you`,
+    label: "Task assignment",
+    heading: `${count} new tasks assigned`,
+    intro: `${assignerName} assigned ${count} tasks to ${assigneeName}.`,
+    content: `${rows}${centered(button(`${origin}/tasks`, "View all tasks"))}`,
     origin,
   });
 }
 
-/**
- * Generate HTML for 0 tasks sod nudge.
- * Route target: /today
- */
+/** Morning nudge for a member with nothing planned. */
 export function getZeroTasksNudgeHtml(userId: string, origin: string): string {
-  const cardHtml = `
-    <div style="font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 6px;">0 Tasks on Plate Today</div>
-    <div style="font-size: 13px; color: #64748b; margin-bottom: 14px;">Keeping your task list updated keeps your team aligned.</div>
-    <div style="text-align: center; margin-top: 16px;">
-      <a href="${origin}/today?openCreateTask=true" class="btn-blue" style="padding: 10px 24px;">Add & Start a Task</a>
-    </div>
-  `;
-
-  return getEmailLayout({
-    title: "Start Your Day on Operon",
-    heroIcon: "⏰",
-    heroTitle: "Start Your Day",
-    heroSubtitle: "You currently have 0 tasks on your plate for today",
-    cardContentHtml: cardHtml,
+  return renderEmail({
+    title: "Start your day on Operon",
+    label: "Morning check-in",
+    heading: "Start your day",
+    intro: "You have no tasks planned for today. A current task list keeps your team aligned.",
+    content: centered(button(`${origin}/today?openCreateTask=true`, "Add a task")),
     origin,
   });
 }
 
-/**
- * Generate HTML for unstarted tasks nudge.
- * Route target: /today
- */
+/** Morning nudge for a member who has not started any task. */
 export function getUnstartedTasksNudgeHtml(
   userId: string,
   tasks: Task[],
   origin: string,
   { actionLinks = true }: ActionLinkOptions = {},
 ): string {
-  let listHtml = "";
-  for (const t of tasks) {
-    const codeStr = t.task_code ? `[${t.task_code}] ` : "";
-    const startUrl = actionLinks && emailActionUrl(origin, userId, t.id, "email-start");
-    listHtml += `
-      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 10px;">
-        <table style="width: 100%; border-collapse: collapse;">
-          <tr>
-            <td style="vertical-align: middle;">
-              <div style="font-size: 13px; font-weight: 700; color: #0f172a;">${codeStr}${t.task_name}</div>
-            </td>
-            <td style="text-align: right; vertical-align: middle; width: 100px;">
-              <a href="${startUrl || `${origin}/today`}" class="btn-blue" style="padding: 6px 12px; font-size: 12px;">${startUrl ? "Start Task" : "Open"}</a>
-            </td>
-          </tr>
-        </table>
-      </div>
-    `;
-  }
+  let hasActions = false;
+  const rows = tasks
+    .map((t) => {
+      const startUrl = actionLinks && emailActionUrl(origin, userId, t.id, "email-start");
+      if (startUrl) hasActions = true;
+      return taskRow(
+        t,
+        "",
+        startUrl
+          ? button(startUrl, "Start task", { small: true })
+          : button(`${origin}/today`, "Open in Operon", { small: true }),
+      );
+    })
+    .join("");
 
-  const cardHtml = `
-    <div style="border-left: 3px solid #2563eb; padding-left: 12px;">
-      ${listHtml}
-    </div>
-    <div style="text-align: center; margin-top: 16px;">
-      <a href="${origin}/today?openCreateTask=true" class="btn-outline" style="padding: 8px 20px;">Or, Add a New Task</a>
-    </div>
-  `;
-
-  return getEmailLayout({
-    title: "Start Your First Task on Operon",
-    heroIcon: "⏰",
-    heroTitle: "Start Your First Task",
-    heroSubtitle: "Select a task below to mark as started:",
-    cardContentHtml: cardHtml,
+  return renderEmail({
+    title: "Start your first task on Operon",
+    label: "Morning check-in",
+    heading: "Start your first task",
+    intro: "Choose a task to start.",
+    content: `${rows}${
+      hasActions ? text(ACTION_NOTE, { size: 12, tone: "subtle", margin: "8px 0 0 0" }) : ""
+    }${centered(
+      button(`${origin}/today?openCreateTask=true`, "Add a new task", { variant: "secondary" }),
+    )}`,
     origin,
   });
 }
-
-const escapeHtml = (v: string) =>
-  v.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** Email with a single-use link to choose a password (forgotten password or new account). */
 export function getAuthLinkHtml(opts: {
@@ -664,29 +308,32 @@ export function getAuthLinkHtml(opts: {
   origin: string;
 }): string {
   const reset = opts.kind === "reset";
-  const link = escapeHtml(opts.link);
-  return getEmailLayout({
-    title: reset ? "Reset your Operon password" : "Set up your Operon account",
-    heroIcon: "🔑",
-    heroTitle: reset ? "Reset your password" : "Welcome to Operon",
-    heroSubtitle: reset ? "Choose a new password for your account" : "Choose a password to get started",
-    cardContentHtml: `
-    <div style="font-size: 14px; color: #475569; line-height: 1.6; margin-bottom: 20px;">
-      Hi ${escapeHtml(opts.name)},<br><br>
-      ${reset
-        ? "We received a request to reset your password. This link works once and expires in 1 hour."
-        : "An Operon account was created for you. This link works once and expires in 7 days."}
-    </div>
-    <div style="text-align: center; margin-bottom: 20px;">
-      <a href="${link}" class="btn-blue" style="padding: 10px 28px; font-size: 14px; text-decoration: none; border-radius: 6px; display: inline-block;">${reset ? "Reset password" : "Set password"}</a>
-    </div>
-    <div style="font-size: 12px; color: #64748b; line-height: 1.5; word-break: break-all;">
-      If the button doesn't work, open this link:<br>${link}
-    </div>
-    ${reset
-      ? `<div style="font-size: 12px; color: #64748b; margin-top: 16px;">If you didn't ask for this, you can ignore this email. Your password stays the same.</div>`
-      : ""}
-  `,
+  const title = reset ? "Reset your Operon password" : "Set up your Operon account";
+  return renderEmail({
+    title,
+    preheader: title,
+    label: "Account",
+    heading: reset ? "Reset your password" : "Welcome to Operon",
+    content: `${text(
+      `Hi ${escapeHtml(opts.name)},<br><br>${
+        reset
+          ? "We received a request to reset your password. This link works once and expires in 1 hour."
+          : "An Operon account was created for you. This link works once and expires in 7 days."
+      }`,
+      { tone: "muted" },
+    )}${centered(button(opts.link, reset ? "Reset password" : "Set password"))}<div style="word-break:break-all;">${text(
+      `If the button doesn't work, open this link:<br>${escapeHtml(opts.link)}`,
+      { size: 12, tone: "subtle", margin: "16px 0 0 0" },
+    )}</div>${
+      reset
+        ? text("If you didn't ask for this, ignore this email. Your password stays the same.", {
+            size: 12,
+            tone: "subtle",
+            margin: "12px 0 0 0",
+          })
+        : ""
+    }`,
     origin: opts.origin,
+    settingsLink: false,
   });
 }
