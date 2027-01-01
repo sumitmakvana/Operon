@@ -39,6 +39,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { NoteCard } from "./NoteCard";
 import { NoteEditor } from "./NoteEditor";
+import { NoteShare } from "./NoteShare";
 import { NoteItem } from "./noteUtils";
 import {
   useNotes,
@@ -47,11 +48,22 @@ import {
   deleteNote,
   clearAllNotes,
   flushNotes,
+  addMissingNotes,
 } from "./notesStore";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-export function NotebookView() {
+export function NotebookView({
+  openNoteId,
+  incoming,
+  onLinkHandled,
+}: {
+  /** From a copied link: open this note once the list is loaded. */
+  openNoteId?: string;
+  /** From a "shared a note with you" notification: fetch notes added since the list was loaded. */
+  incoming?: boolean;
+  onLinkHandled?: () => void;
+} = {}) {
   const { notes, status } = useNotes();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -64,6 +76,19 @@ export function NotebookView() {
   const editingNote = notes.find((n) => n.id === editingNoteId) || null;
 
   const [clearDialogOpen, setClearDialogOpen] = useState(false);
+
+  useEffect(() => {
+    if (status !== "ready" || (!openNoteId && !incoming)) return;
+    if (openNoteId) {
+      if (notes.some((n) => n.id === openNoteId)) setEditingNoteId(openNoteId);
+      else toast.error("That note isn't in your notebook. Note links only open for their owner.");
+    } else {
+      void addMissingNotes();
+    }
+    onLinkHandled?.();
+    // Runs once per link; `notes` changing afterwards must not reopen it.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [status, openNoteId, incoming]);
 
   const handleNewNote = () => {
     setEditingNoteId(createNote().id);
@@ -410,6 +435,9 @@ export function NotebookView() {
 
           {editingNote && (
             <div className="py-3">
+              <div className="flex justify-end mb-3">
+                <NoteShare key={editingNote.id} note={editingNote} />
+              </div>
               <NoteEditor
                 value={{
                   title: editingNote.title,

@@ -169,6 +169,8 @@ export function NotificationsModalContent({
       }
     } else if (["eod_team_digest", "sod_team_digest"].includes(n.type)) {
       navigate({ to: "/manager" });
+    } else if (n.type === "note_shared") {
+      navigate({ to: "/notebook", search: { incoming: true } });
     }
   };
 
@@ -300,9 +302,13 @@ export function NotificationsModalContent({
                   const IconComp = iconConfig.icon;
                   const isClickable =
                     !!n.task_id ||
-                    ["eod_digest", "sod_digest", "eod_team_digest", "sod_team_digest"].includes(
-                      n.type
-                    );
+                    [
+                      "eod_digest",
+                      "sod_digest",
+                      "eod_team_digest",
+                      "sod_team_digest",
+                      "note_shared",
+                    ].includes(n.type);
                   const isUnread = !n.read_at;
                   const severity = notificationSeverity(n.type);
 

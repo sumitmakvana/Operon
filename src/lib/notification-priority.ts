@@ -11,6 +11,7 @@ const SEVERITY_BY_TYPE: Record<string, NotificationSeverity> = {
   timer_auto_paused: "attention",
   task_assigned: "info",
   mention: "info",
+  note_shared: "info",
   leave_applied: "info",
   wfh_applied: "info",
   leave_status_updated: "info",

@@ -23,6 +23,8 @@ const listeners = new Set<() => void>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const inflight = new Set<string>();
 const dirtyAgain = new Set<string>();
+// Notes whose last save failed. Only read by the Share panel.
+const failed = new Set<string>();
 
 function setState(next: Partial<State>) {
   state = { ...state, ...next };
@@ -42,12 +44,15 @@ async function pushNote(id: string) {
   inflight.add(id);
   try {
     await notebookService.save(note);
+    failed.delete(id);
   } catch (e) {
+    failed.add(id);
     console.warn("[notebook] save failed:", e);
     toast.error("Could not save note to the database. Your latest change will retry on the next edit.");
   } finally {
     inflight.delete(id);
     if (dirtyAgain.delete(id)) void pushNote(id);
+    setState({});
   }
 }
 
@@ -66,6 +71,33 @@ function scheduleSave(id: string, immediate = false) {
       void pushNote(id);
     }, SAVE_DEBOUNCE_MS)
   );
+  setState({});
+}
+
+export type SaveState = "saving" | "saved" | "failed";
+
+function saveStateOf(id: string): SaveState {
+  if (timers.has(id) || inflight.has(id)) return "saving";
+  return failed.has(id) ? "failed" : "saved";
+}
+
+/** Whether the database has this note's latest changes. */
+export function useNoteSaveState(id: string): SaveState {
+  return useSyncExternalStore(subscribe, () => saveStateOf(id), () => "saved");
+}
+
+/** Add notes created elsewhere (a copy a teammate sent). Notes already held are never replaced. */
+export async function addMissingNotes() {
+  if (state.status !== "ready") return;
+  try {
+    const rows = await notebookService.list();
+    const held = new Set(state.notes.map((n) => n.id));
+    const added = rows.filter((n) => !held.has(n.id));
+    if (added.length) setState({ notes: [...added, ...state.notes] });
+  } catch (e) {
+    console.warn("[notebook] refresh failed:", e);
+    toast.error("Could not load the shared note. Please refresh.");
+  }
 }
 
 /** Send every pending (debounced) change right now. */
