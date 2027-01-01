@@ -12,10 +12,27 @@
 CREATE SCHEMA IF NOT EXISTS auth;
 CREATE SCHEMA IF NOT EXISTS keycloak;
 
-CREATE OR REPLACE FUNCTION auth.uid() RETURNS uuid
-LANGUAGE sql STABLE AS $$
-  SELECT NULLIF(current_setting('request.jwt.claim.sub', true), '')::uuid
-$$;
+-- Same definition as production (see 20261228010000_record_auth_uid_and_log_task_change.sql).
+-- Returns NULL instead of failing when the subject is not a UUID.
+CREATE OR REPLACE FUNCTION auth.uid()
+ RETURNS uuid
+ LANGUAGE plpgsql
+ STABLE
+AS $function$
+        DECLARE
+          sub_str text;
+        BEGIN
+          sub_str := current_setting('request.jwt.claim.sub', true);
+          IF sub_str IS NULL OR sub_str = '' THEN
+            RETURN NULL;
+          END IF;
+          IF sub_str ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$' THEN
+            RETURN sub_str::uuid;
+          ELSE
+            RETURN NULL;
+          END IF;
+        END;
+        $function$;
 
 CREATE OR REPLACE FUNCTION auth.role() RETURNS text
 LANGUAGE sql STABLE AS $$
@@ -82,6 +99,10 @@ BEGIN
 END;
 $$;
 
+-- New functions are executable by PUBLIC by default. This one creates users and can hand out admin.
+REVOKE ALL ON FUNCTION public.ensure_user_profile(uuid, text, text)
+  FROM PUBLIC, anon, authenticated, service_role;
+
 -- Create the DB roles for PostgREST dynamic claim-to-role switching
 DO $$
 BEGIN
@@ -100,9 +121,8 @@ $$;
 GRANT authenticated TO admin, manager, member;
 GRANT admin, manager, member TO authenticator;
 
--- Ensure roles have permissions on all public tables, sequences, and functions
-GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO authenticated, anon, service_role;
-GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO authenticated, anon, service_role;
-GRANT ALL PRIVILEGES ON ALL FUNCTIONS IN SCHEMA public TO authenticated, anon, service_role;
-
-
+-- service_role is used only by the server and bypasses RLS, so it gets every table and sequence.
+-- Do not add blanket grants for anon or authenticated, or on functions: re-running this file would then
+-- undo the per-table and per-function permissions set in supabase/migrations.
+GRANT ALL PRIVILEGES ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL PRIVILEGES ON ALL SEQUENCES IN SCHEMA public TO service_role;
