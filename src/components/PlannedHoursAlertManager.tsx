@@ -180,7 +180,7 @@ export function PlannedHoursAlertManager() {
         // Same as the card's inline "Mark complete": log the tracked time unless hours were already logged.
         const hrs = Math.round(Number(updated.system_hours ?? 0) * 100) / 100;
         if (hrs > 0 && Number(t.actual_hours ?? 0) === 0) {
-          await taskEodService.submit(t.id, "done", hrs, null).catch(() => {});
+          await taskEodService.submit(t.id, "done", hrs, null, true).catch(() => {});
         }
         toast.success(`${t.task_code ?? "Task"} completed`);
       } catch (e) {

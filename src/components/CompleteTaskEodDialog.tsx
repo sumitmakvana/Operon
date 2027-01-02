@@ -137,7 +137,7 @@ export function CompleteTaskEodDialog({
 
       // 2. Submit EOD log for today if hours > 0 or note is entered
       if (!skipHours && (loggedHours > 0 || noHours || note.trim())) {
-        await taskEodService.submit(task.id, "done", loggedHours, note.trim() || null);
+        await taskEodService.submit(task.id, "done", loggedHours, note.trim() || null, true);
       }
 
       // 3. Upload attached proof images/files

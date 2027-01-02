@@ -21,9 +21,11 @@ export const taskEodService = {
     progressStatus: EodProgressStatus,
     actualHours: number,
     note: string | null,
+    /** true: add these hours to today's entry (completion popups). false: this is today's total. */
+    addToToday = false,
   ): Promise<TaskEodSubmission> {
     return (await upsertTaskEodFn({
-      data: { taskId, progressStatus, actualHours, note },
+      data: { taskId, progressStatus, actualHours, note, addToToday },
     })) as unknown as TaskEodSubmission;
   },
 // DISABLED: used only by TaskEodReviewCard on /dashboard (disabled). Restore together with it.

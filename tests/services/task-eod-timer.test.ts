@@ -13,15 +13,20 @@ let task = {
   assigned_to: ASSIGNEE,
 };
 
+/** Hours on the task and in today's EOD entry before the save. */
+let actual = 0;
+let today: number | null = null;
+
 const client = {
   query: vi.fn(async (sql: string, params: unknown[] = []) => {
     const s = sql.replace(/\s+/g, " ").trim();
     calls.push({ sql: s, params });
     if (/^INSERT INTO public\.task_eod_submissions/.test(s))
       return { rows: [{ id: "e1", task_id: params[0] }] };
-    if (/SELECT COALESCE\(SUM/.test(s)) return { rows: [{ sum: "3" }] };
-    if (/^SELECT status::text AS status FROM public\.tasks/.test(s))
-      return { rows: [{ status: task.status }] };
+    if (/^SELECT actual_hours FROM public\.task_eod_submissions/.test(s))
+      return { rows: today === null ? [] : [{ actual_hours: today }] };
+    if (/^SELECT status::text AS status, actual_hours FROM public\.tasks/.test(s))
+      return { rows: [{ status: task.status, actual_hours: actual }] };
     if (/FROM public\.tasks WHERE id = \$1 FOR UPDATE/.test(s)) {
       return {
         rows: [
@@ -63,6 +68,8 @@ const update = () => calls.find((c) => /^UPDATE public\.tasks/.test(c.sql));
 describe("EOD check-in and the timer", () => {
   beforeEach(() => {
     calls.length = 0;
+    actual = 0;
+    today = null;
     bankTimer.mockClear();
     task = { status: "In Progress", started_at: STARTED, system_hours: 2, assigned_to: ASSIGNEE };
     (globalThis as unknown as { __test_user_id: string }).__test_user_id = ACTOR;
@@ -111,9 +118,33 @@ describe("EOD check-in and the timer", () => {
     expect(update()?.params[6]).toBe(2);
   });
 
-  it("the EOD total (logged hours) is still the sum of submissions, independent of the timer", async () => {
+  it("keeps hours saved earlier: only today's change moves the total (T-2672 pattern)", async () => {
+    actual = 4; // day 1, not in today's entry
+    await submit("done");
+    expect(update()?.params[3]).toBe(7);
+  });
+
+  it("saving today again replaces today's figure without counting it twice", async () => {
+    actual = 6;
+    today = 2;
     await submit("in_progress");
-    expect(update()?.params[3]).toBe(3); // actual_hours = SUM(task_eod_submissions)
+    expect(update()?.params[3]).toBe(7); // 6 - 2 + 3
+  });
+
+  it("a completion popup adds to what today already holds", async () => {
+    actual = 2;
+    today = 2;
+    await upsertTaskEodFn({
+      data: { taskId: TASK, progressStatus: "done", actualHours: 1, note: null, addToToday: true },
+    } as never);
+    expect(update()?.params[3]).toBe(3);
+  });
+
+  it("0 hours never lowers the total", async () => {
+    actual = 5;
+    today = 2;
+    await upsertTaskEodFn({ data: { taskId: TASK, progressStatus: "done", actualHours: 0, note: null } } as never);
+    expect(update()?.params[3]).toBe(5);
   });
 
   it("a task in review: records hours only, never touches status or the timer", async () => {

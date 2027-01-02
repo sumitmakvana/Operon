@@ -282,7 +282,7 @@ export function TaskCard({
       const hrs = check?.ok ? check.hours : typed;
       await tasksService.setStatus(task, "Completed", userId);
       if (hrs > 0 || inlineNoHours || inlineNote.trim()) {
-        await taskEodService.submit(task.id, "done", hrs, inlineNote.trim() || null);
+        await taskEodService.submit(task.id, "done", hrs, inlineNote.trim() || null, true);
       }
       toast.success(`${task.task_code} completed · ${formatHoursMins(hrs)} logged`);
       setCompleteModalOpen(false);

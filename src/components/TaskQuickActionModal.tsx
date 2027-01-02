@@ -110,7 +110,7 @@ export function TaskQuickActionModal({
       // Update task status and actual_hours
       await tasksService.setStatus(task, status, userId, { 
         ...extras,
-        ...(hoursToSave > 0 ? { actual_hours: hoursToSave } : {}) 
+        ...(hoursToSave > 0 && status !== "Completed" ? { actual_hours: hoursToSave } : {}) 
       });
 
       // Register EOD submission if status is Completed & hours > 0

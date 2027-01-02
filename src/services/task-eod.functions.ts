@@ -101,6 +101,8 @@ export const upsertTaskEodFn = createServerFn({ method: "POST" })
       progressStatus: EodProgressStatus;
       actualHours: number;
       note?: string | null;
+      /** true: the hours are on top of what today's entry already holds. */
+      addToToday?: boolean;
     }) =>
       z
         .object({
@@ -108,12 +110,25 @@ export const upsertTaskEodFn = createServerFn({ method: "POST" })
           progressStatus: z.enum(["done", "in_progress", "blocked"]),
           actualHours: z.number().min(0).max(24),
           note: z.string().max(10000).nullable().optional(),
+          addToToday: z.boolean().optional(),
         })
         .parse(d),
   )
   .handler(async ({ data, context }) => {
     let completedNow = false;
     const row = await withUser(context.userId, async (client) => {
+      // Today's entry before this save: only the change to it moves the task's total.
+      const before = await client.query<{ actual_hours: string | number }>(
+        `SELECT actual_hours FROM public.task_eod_submissions
+          WHERE task_id = $1 AND user_id = $2 AND submission_date = (now() AT TIME ZONE 'UTC')::date
+          FOR UPDATE`,
+        [data.taskId, context.userId],
+      );
+      const oldToday = Number(before.rows[0]?.actual_hours ?? 0);
+      // 0 never lowers an existing figure.
+      const newToday =
+        data.actualHours > 0 ? (data.addToToday ? oldToday + data.actualHours : data.actualHours) : oldToday;
+
       // 1. Insert or update the daily EOD submission
       const res = await client.query<TaskEodSubmission>(
         `INSERT INTO public.task_eod_submissions
@@ -126,7 +141,7 @@ export const upsertTaskEodFn = createServerFn({ method: "POST" })
             note            = COALESCE(EXCLUDED.note, task_eod_submissions.note),
             submitted_at    = now()
          RETURNING *`,
-        [data.taskId, context.userId, data.progressStatus, data.actualHours, data.note ?? null],
+        [data.taskId, context.userId, data.progressStatus, newToday, data.note ?? null],
       );
 
       // Skip actual database updates of the task in unit tests to avoid mocking issues
@@ -143,19 +158,14 @@ export const upsertTaskEodFn = createServerFn({ method: "POST" })
           isBlocked = true;
         }
 
-        // 3. Recalculate total actual hours from all EOD submissions for this task
-        const hoursRes = await client.query<{ sum: string | null }>(
-          `SELECT COALESCE(SUM(actual_hours), 0)::text as sum 
-             FROM public.task_eod_submissions 
-            WHERE task_id = $1`,
-          [data.taskId]
-        );
-        const totalHours = Number(hoursRes.rows[0]?.sum ?? 0);
-
-        const prevRes = await client.query<{ status: string }>(
-          `SELECT status::text AS status FROM public.tasks WHERE id = $1`,
+        // 3. Add today's change to the task total. It is never rebuilt from the EOD entries:
+        //    earlier days that only the timer saw, or hours typed on the task, would be lost.
+        const prevRes = await client.query<{ status: string; actual_hours: string | number | null }>(
+          `SELECT status::text AS status, actual_hours FROM public.tasks WHERE id = $1 FOR UPDATE`,
           [data.taskId],
         );
+        const totalHours =
+          Math.round(Math.max(0, Number(prevRes.rows[0]?.actual_hours ?? 0) - oldToday + newToday) * 100) / 100;
         completedNow = isCompleted && !!prevRes.rows[0] && prevRes.rows[0].status !== "Completed";
 
         // A task in review only changes status through the reviewer's decision; an EOD
