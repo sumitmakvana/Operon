@@ -200,7 +200,7 @@ export const updateTaskFn = createServerFn({ method: "POST" })
             try {
               await client.query(
                 `INSERT INTO public.task_worklogs (task_id, user_id, work_date, system_hours, started_at, ended_at, ended_by)
-                 VALUES ($1, $2, CURRENT_DATE, $3, $4, NOW(), 'completed')`,
+                 VALUES ($1, $2, (now() AT TIME ZONE 'Asia/Kolkata')::date, $3, $4, NOW(), 'completed')`,
                 [data.id, oldAssignedTo ?? context.userId, diffHrs, existingStartedAt || (patch.started_at as string)]
               );
               await client.query("RELEASE SAVEPOINT worklog_insert_comp");

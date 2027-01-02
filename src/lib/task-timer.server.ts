@@ -72,9 +72,13 @@ export async function bankTimer(
   await client.query("SAVEPOINT bank_timer");
   try {
     const seg = await client.query<{ work_date: string; hrs: string | number }>(
+      // Days are IST calendar days: a session is split at Indian midnight, not at 00:00 UTC.
       `SELECT d::date::text AS work_date,
-              EXTRACT(EPOCH FROM (LEAST(COALESCE($2::timestamptz, NOW()), d + INTERVAL '1 day') - GREATEST($1::timestamptz, d))) / 3600.0 AS hrs
-         FROM generate_series($1::timestamptz::date, COALESCE($2::timestamptz, NOW())::date, INTERVAL '1 day') AS d`,
+              EXTRACT(EPOCH FROM (LEAST(COALESCE($2::timestamptz, NOW()), (d + INTERVAL '1 day') AT TIME ZONE 'Asia/Kolkata')
+                                  - GREATEST($1::timestamptz, d AT TIME ZONE 'Asia/Kolkata'))) / 3600.0 AS hrs
+         FROM generate_series(($1::timestamptz AT TIME ZONE 'Asia/Kolkata')::date::timestamp,
+                              (COALESCE($2::timestamptz, NOW()) AT TIME ZONE 'Asia/Kolkata')::date::timestamp,
+                              INTERVAL '1 day') AS d`,
       [args.startedAt, endIso],
     );
     let parts = allocateAcrossDays(
@@ -82,7 +86,7 @@ export async function bankTimer(
       elapsed,
     );
     if (parts.length === 0) {
-      const today = await client.query<{ d: string }>("SELECT CURRENT_DATE::text AS d");
+      const today = await client.query<{ d: string }>("SELECT (now() AT TIME ZONE 'Asia/Kolkata')::date::text AS d");
       parts = [{ work_date: today.rows[0].d, hours: elapsed }];
     }
     for (const p of parts) {

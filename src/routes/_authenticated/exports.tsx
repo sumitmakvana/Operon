@@ -1,3 +1,4 @@
+import { worklogHours, type AttributableWorklog } from "@/lib/hours-attribution";
 import { USE_SHARED_HOURS_RULE } from "@/lib/task-reporting-config";
 import { useRealtimeRefresh } from "@/hooks/use-realtime-refresh";
 import type { NamedTaskHours } from "@/services/exports.functions";
@@ -1088,16 +1089,20 @@ async function fetchProjectActivity(
   }
 
   if (allTaskIds.length > 0 && fromStr && toStr) {
-    let wlQuery = supabase
-      .from("task_worklogs")
-      .select("id, task_id, user_id, work_date, hours, notes, created_at")
+    let wlQuery = (supabase.from("task_worklogs" as never) as any)
+      .select("id, task_id, user_id, work_date, system_hours, logged_hours, created_at")
       .in("task_id", allTaskIds)
       .gte("work_date", fromStr)
       .lte("work_date", toStr)
       .order("work_date", { ascending: false });
 
-    const { data: wlogs } = await wlQuery;
-    if (wlogs && wlogs.length > 0) {
+    const { data: rawLogs, error: logError } = await wlQuery;
+    if (logError) throw logError;
+    const wlogs = ((rawLogs ?? []) as Array<Omit<ProjectActivityWorklog, "hours"> & AttributableWorklog>).map((w) => ({
+      ...w,
+      hours: Math.round(worklogHours(w) * 100) / 100,
+    }));
+    if (wlogs.length > 0) {
       const taskMap = new Map((tasks ?? []).map((t) => [t.id, t]));
       wlogs.forEach((w) => activeTaskIdsFromWorklogs.add(w.task_id));
       enrichedLogs = wlogs.map((w) => {
