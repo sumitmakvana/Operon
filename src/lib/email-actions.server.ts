@@ -7,6 +7,8 @@
  *   POST (the page's button) verifies again, re-checks assignment and status, then acts.
  * Nothing in the request other than the token is trusted.
  */
+import { USE_SHARED_HOURS_RULE } from "@/lib/task-reporting-config";
+import { bankTimer } from "@/lib/task-timer.server";
 import { getPool } from "@/integrations/postgres/client.server";
 import { withUser } from "@/integrations/postgres/query.server";
 import {
@@ -259,6 +261,26 @@ async function completeTask(claims: PushActionClaims): Promise<Outcome> {
     if (refused) {
       await client.query("ROLLBACK");
       return { ...refused, changed: false };
+    }
+    // A running timer is stopped and saved, so the work is not lost. No hours are typed in here.
+    if (USE_SHARED_HOURS_RULE) {
+      const timer = await client.query<{ started_at: string | null; system_hours: number | null }>(
+        `SELECT started_at::text AS started_at, system_hours FROM public.tasks WHERE id = $1`,
+        [claims.t],
+      );
+      const startedAt = timer.rows[0]?.started_at;
+      if (startedAt) {
+        const elapsed = await bankTimer(client, {
+          taskId: claims.t,
+          userId: claims.u,
+          startedAt,
+          endedBy: "completed",
+        });
+        await client.query(`UPDATE public.tasks SET started_at = NULL, system_hours = $1 WHERE id = $2`, [
+          Number(timer.rows[0]?.system_hours ?? 0) + elapsed,
+          claims.t,
+        ]);
+      }
     }
     await client.query(
       `UPDATE public.tasks

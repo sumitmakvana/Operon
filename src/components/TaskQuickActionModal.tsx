@@ -1,3 +1,4 @@
+import { USE_SHARED_HOURS_RULE } from "@/lib/task-reporting-config";
 import { useState, useEffect } from "react";
 import {
   Dialog,
@@ -100,7 +101,11 @@ export function TaskQuickActionModal({
         }
       }
 
-      const hoursToSave = parseHoursOrMins(hoursInput) || planned;
+      // Shared rule: a status change saves hours only when they were typed, never planned hours.
+      const typed = parseHoursOrMins(hoursInput);
+      const hoursToSave = USE_SHARED_HOURS_RULE
+        ? typed > 0 && typed !== actual ? typed : 0
+        : typed || planned;
       
       // Update task status and actual_hours
       await tasksService.setStatus(task, status, userId, { 

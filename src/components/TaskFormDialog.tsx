@@ -1,3 +1,6 @@
+import { USE_SHARED_HOURS_RULE } from "@/lib/task-reporting-config";
+import { MISSING_HOURS_MESSAGE, unsavedTimerHours } from "@/lib/completion-hours";
+import { taskEodService } from "@/services/task-eod";
 import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { assignable, loadPeopleSafe } from "@/lib/people";
 import {
@@ -293,6 +296,7 @@ export function TaskFormDialog({
     }
   };
 
+  const [noHours, setNoHours] = useState(false);
   const [prevOpen, setPrevOpen] = useState(false);
   const [prevInitialId, setPrevInitialId] = useState<string | undefined>(undefined);
 
@@ -310,6 +314,7 @@ export function TaskFormDialog({
       const isNewOpen = !prevOpen;
       const isDifferentTask = (initial?.id !== undefined && initial?.id !== prevInitialId) || (!initial?.id && isNewOpen);
       if (isNewOpen || isDifferentTask) {
+        setNoHours(false);
         const defaultAssignee = (initial ? initial.assigned_to : (userId ?? null)) ?? null;
         const defaultStartDate = (initial?.start_date ?? getDefaultStartDate(null, apiHolidays, holidayCalendar)) as string | null;
         let defaultDueDate = (initial?.due_date ?? defaultStartDate ?? todayISO()) as string | null;
@@ -652,7 +657,10 @@ export function TaskFormDialog({
         done: true,
         completed_at: prev.completed_at || new Date().toISOString(),
         started_at: null,
-        actual_hours: hasLogged ? prev.actual_hours : Number(prev.planned_hours) || 0,
+        // Shared rule: add only unsaved timer time; planned hours are never copied.
+        actual_hours: USE_SHARED_HOURS_RULE
+          ? Math.round((Number(prev.actual_hours || 0) + unsavedTimerHours(prev)) * 100) / 100
+          : hasLogged ? prev.actual_hours : Number(prev.planned_hours) || 0,
       };
     }
     if (prev.status === "Completed") {
@@ -691,8 +699,26 @@ export function TaskFormDialog({
     return { ...rest, project_id: id };
   };
 
+  // Completing needs logged hours, or an explicit "No hours logged".
+  const completingNow = form.status === "Completed" && (!form.id || initial?.status !== "Completed");
+  const confirmNoHours = async (taskId: string) => {
+    if (USE_SHARED_HOURS_RULE && completingNow && noHours && !(Number(form.actual_hours) > 0)) {
+      await taskEodService.submit(taskId, "done", 0, null);
+    }
+  };
+
   // Main Save Handler
   const handleSave = async () => {
+    if (
+      USE_SHARED_HOURS_RULE &&
+      creationMode !== "grid" &&
+      completingNow &&
+      !noHours &&
+      !(Number(form.actual_hours) > 0)
+    ) {
+      toast.error(MISSING_HOURS_MESSAGE);
+      return;
+    }
     if (creationMode !== "grid" && form.start_date && form.due_date && form.due_date < form.start_date) {
       toast.error("Due Date cannot be earlier than Start Date. Please adjust the dates.");
       return;
@@ -731,6 +757,7 @@ export function TaskFormDialog({
             throw e;
           }
         }
+        await confirmNoHours(form.id);
         await uploadPendingFilesToTask(form.id);
         toast.success("Task updated");
         onOpenChange(false);
@@ -824,6 +851,7 @@ export function TaskFormDialog({
             )
           );
           for (const t of createdTasks) {
+            if (t?.id) await confirmNoHours(t.id);
             if (t?.id) await uploadPendingFilesToTask(t.id);
           }
           toast.success(`Created ${selectedAssignees.length} tasks for team members!`);
@@ -860,6 +888,7 @@ export function TaskFormDialog({
     try {
       const createdTask = await tasksService.create(withProjectId(form), userId);
       if (createdTask?.id) {
+        await confirmNoHours(createdTask.id);
         await uploadPendingFilesToTask(createdTask.id);
       }
       toast.success("Task created successfully!");
@@ -1865,11 +1894,18 @@ export function TaskFormDialog({
                           min={0}
                           step={0.25}
                           className="h-8 w-24 text-xs bg-card border-border"
-                          value={form.actual_hours ?? 0}
+                          value={USE_SHARED_HOURS_RULE ? form.actual_hours || "" : form.actual_hours ?? 0}
+                          disabled={noHours}
                           onChange={(e) =>
                             setForm((prev) => ({ ...prev, actual_hours: Math.max(0, Number(e.target.value) || 0) }))
                           }
                         />
+                        {USE_SHARED_HOURS_RULE && !(Number(form.actual_hours) > 0) && (
+                          <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <input type="checkbox" checked={noHours} onChange={(e) => setNoHours(e.target.checked)} />
+                            No hours logged
+                          </label>
+                        )}
                       </div>
                     )}
                     <div className="h-2.5 w-full bg-secondary rounded-full overflow-hidden flex border border-border">

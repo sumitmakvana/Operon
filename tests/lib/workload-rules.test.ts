@@ -248,13 +248,22 @@ describe("hours logged today", () => {
     expect(of([t], "new")).toEqual([]);
   });
 
-  it("puts hours typed without a timer on the day the task was finished", () => {
+  it("shared rule: hours typed without a timer count on the due date, never after completion", () => {
+    const done = { status: "Completed", completed_at: "2026-12-14T06:00:00Z", actual_hours: 20 } as Partial<Task>;
+    const days = (due: string) =>
+      [...loggedByDay([task({ ...done, due_date: due })], ctx()).get("u")!.entries()].map(([d, [e]]) => [d, e.hours]);
+    expect(days("2026-11-05")).toEqual([["2026-11-05", 20]]);
+    expect(days("2026-12-31")).toEqual([["2026-12-14", 20]]);
+  });
+
+  it("earlier rule: puts hours typed without a timer on the day the task was finished", () => {
     const old = { status: "Completed", start_date: "2026-11-02" } as Partial<Task>;
     const small = task({ ...old, completed_at: "2026-12-14T06:00:00Z", actual_hours: 4 });
-    expect(of([small], "u", "2026-12-14")).toEqual([[4, true, false]]);
+    const earlier = (t: Task) => loggedByDay([t], ctx(), false).get("u")!;
+    expect(earlier(small).get("2026-12-14")!.map((e) => [e.hours, e.typed, e.running])).toEqual([[4, true, false]]);
     // 20h finished on Monday: Monday, Friday and Thursday, not the weekend.
     const big = task({ ...old, completed_at: "2026-12-14T06:00:00Z", actual_hours: 20 });
-    const days = [...loggedByDay([big], ctx()).get("u")!.entries()].map(([d, [e]]) => [d, e.hours]);
+    const days = [...earlier(big).entries()].map(([d, [e]]) => [d, e.hours]);
     expect(days).toEqual([
       ["2026-12-14", 6.67],
       ["2026-12-11", 6.67],

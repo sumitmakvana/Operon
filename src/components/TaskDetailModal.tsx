@@ -1,3 +1,5 @@
+import { USE_SHARED_HOURS_RULE } from "@/lib/task-reporting-config";
+import { completeEodStore } from "@/services/complete-eod-store";
 import { useEffect, useState, useRef, useMemo } from "react";
 import {
   Dialog,
@@ -193,6 +195,11 @@ export function TaskDetailModal({
     if (!user) return;
     if (newStatus === "In Review") {
       reviewSubmitStore.open(task, "submit", () => onTaskUpdated?.());
+      return;
+    }
+    // Completing goes through the same popup as the board, which asks for the hours.
+    if (USE_SHARED_HOURS_RULE && newStatus === "Completed" && task.status !== "Completed") {
+      completeEodStore.open(task, () => onTaskUpdated?.());
       return;
     }
     setIsUpdating(true);

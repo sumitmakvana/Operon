@@ -1,3 +1,5 @@
+import { USE_SHARED_HOURS_RULE } from "@/lib/task-reporting-config";
+import { checkCompletionHours, unsavedTimerHours } from "@/lib/completion-hours";
 import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { useEffect, useState, useRef, useMemo } from "react";
 import { Card } from "@/components/ui/card";
@@ -141,6 +143,7 @@ export function TaskCard({
   const [inlineHours, setInlineHours] = useState<string>("");
   const [inlineNote, setInlineNote] = useState<string>("");
   const [inlineBusy, setInlineBusy] = useState(false);
+  const [inlineNoHours, setInlineNoHours] = useState(false);
 
   const openCompleteModal = () => {
     if (task.status === "In Review") {
@@ -155,11 +158,14 @@ export function TaskCard({
     // If timer is running, use runningSys.
     // If task has 0 actual hours logged so far, fallback to planned hours.
     // If task ALREADY has actual hours logged, default to 0 to prevent double-logging.
-    const fillVal = runningSys > 0 
-      ? runningSys 
+    const fillVal = USE_SHARED_HOURS_RULE
+      ? unsavedTimerHours(task)
+      : runningSys > 0
+      ? runningSys
       : (currentActual === 0 ? (planned > 0 ? planned : 0) : 0);
 
-    setInlineHours(fillVal > 0 ? formatHoursMins(fillVal) : "0");
+    setInlineHours(fillVal > 0 ? formatHoursMins(fillVal) : USE_SHARED_HOURS_RULE ? "" : "0");
+    setInlineNoHours(false);
     setInlineNote("");
     setCompleteModalOpen(true);
   };
@@ -263,11 +269,19 @@ export function TaskCard({
 
   const handleInlineSubmit = async () => {
     if (!userId) return;
+    const typed = parseHoursOrMins(inlineHours) || 0;
+    const check = USE_SHARED_HOURS_RULE
+      ? checkCompletionHours({ hours: typed, noHours: inlineNoHours, alreadyLogged: currentActual })
+      : null;
+    if (check && !check.ok) {
+      toast.error(check.error);
+      return;
+    }
     setInlineBusy(true);
     try {
-      const hrs = parseHoursOrMins(inlineHours) || 0;
+      const hrs = check?.ok ? check.hours : typed;
       await tasksService.setStatus(task, "Completed", userId);
-      if (hrs > 0 || inlineNote.trim()) {
+      if (hrs > 0 || inlineNoHours || inlineNote.trim()) {
         await taskEodService.submit(task.id, "done", hrs, inlineNote.trim() || null);
       }
       toast.success(`${task.task_code} completed · ${formatHoursMins(hrs)} logged`);
@@ -796,7 +810,7 @@ export function TaskCard({
                   className="h-8 text-xs font-semibold text-emerald-400 bg-background border-border focus-visible:ring-1 focus-visible:ring-emerald-500/50 placeholder:text-slate-600"
                   value={inlineHours}
                   onChange={(e) => setInlineHours(e.target.value)}
-                  disabled={inlineBusy}
+                  disabled={inlineBusy || inlineNoHours}
                   autoFocus
                   onKeyDown={(e) => {
                     if (e.key === "Enter" && !inlineBusy) {
@@ -804,6 +818,19 @@ export function TaskCard({
                     }
                   }}
                 />
+                {USE_SHARED_HOURS_RULE && currentActual === 0 && (
+                  <label className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                    <input
+                      type="checkbox"
+                      checked={inlineNoHours}
+                      onChange={(e) => {
+                        setInlineNoHours(e.target.checked);
+                        if (e.target.checked) setInlineHours("");
+                      }}
+                    />
+                    No hours logged
+                  </label>
+                )}
               </div>
 
               <div className="space-y-1">

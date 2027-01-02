@@ -6,6 +6,8 @@ export interface CapacityReportMeta {
   dailyCapacityHours: number;
   totalWorkingHours: number;
   totalMembers: number;
+  /** Approved leave hours of these members up to today; taken off Expected. */
+  leaveHoursTillToday?: number;
 }
 
 export interface CapacitySummary {
@@ -14,7 +16,7 @@ export interface CapacitySummary {
   members: number;
   gross: number;
   daysTillToday: number;
-  /** Working days so far x daily hours x members in the active filters. */
+  /** Working days so far x daily hours x members in the active filters, less approved leave. */
   expected: number;
   logged: number;
   /** expected - logged; negative when the team is ahead. */
@@ -27,7 +29,9 @@ export function capacitySummary(
   meta: CapacityReportMeta,
   projectSummary: ReadonlyArray<{ isTotalRow?: boolean; teamHours: number }> = [],
 ): CapacitySummary {
-  const expected = round1(meta.workingDaysTillToday * meta.dailyCapacityHours * meta.totalMembers);
+  const expected = round1(
+    meta.workingDaysTillToday * meta.dailyCapacityHours * meta.totalMembers - (meta.leaveHoursTillToday ?? 0),
+  );
   const logged = round1(projectSummary.find((r) => r.isTotalRow)?.teamHours ?? 0);
   return {
     workingDays: meta.totalWorkingDays,

@@ -18,6 +18,8 @@ const query = vi.hoisted(() => async (sql: string, params: unknown[] = []) => {
     return { rows: db.task ? [{ ...db.task, is_active: db.active }] : [] };
   if (/^SELECT assigned_to, status.* FOR UPDATE$/.test(s))
     return { rows: [{ ...db.task, already_later: db.alreadyLater }] };
+  if (/^SELECT started_at::text AS started_at, system_hours/.test(s))
+    return { rows: [{ started_at: db.task?.started_at ?? null, system_hours: db.task?.system_hours ?? 0 }] };
   if (/FROM public\.work_settings/.test(s)) return { rows: [{ workdays: [1, 2, 3, 4, 5] }] };
   if (/FROM public\.holiday_calendar/.test(s))
     return { rows: params[0] === db.holiday ? [{ label: "Office Holiday" }] : [] };

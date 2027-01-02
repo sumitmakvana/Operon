@@ -1,3 +1,6 @@
+import { USE_SHARED_HOURS_RULE } from "@/lib/task-reporting-config";
+import { useRealtimeRefresh } from "@/hooks/use-realtime-refresh";
+import type { NamedTaskHours } from "@/services/exports.functions";
 import { OperonMark } from "@/components/brand/OperonLogo";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState, useMemo, useRef } from "react";
@@ -226,6 +229,7 @@ function ExportsPage() {
     rows: CapacityReportRow[];
     projectSummary?: ProjectSummaryRow[];
     availableProjects?: string[];
+    taskHours?: NamedTaskHours[];
   } | null>(null);
 
   const [loading, setLoading] = useState(false);
@@ -291,6 +295,9 @@ function ExportsPage() {
     }
   }, [user, dateMode, selectedMonth, customFrom, customTo, selectedTeamId, selectedUserIds, selectedProjects]);
 
+  // Hours saved elsewhere (a drawer, a popup, a timer) show here without a manual refresh.
+  useRealtimeRefresh(["tasks", "task_worklogs"], () => void fetchReport(), "exports-hours-rt");
+
   if (!user) return null;
 
   const filteredProfiles = profiles.filter((p) => {
@@ -351,7 +358,9 @@ function ExportsPage() {
     try {
       const projectNames = reportData.projectSummary.filter((p) => !p.isTotalRow).map((p) => p.projectName);
       const results = await Promise.all(
-        projectNames.map((name) => fetchProjectActivity(name, reportData.meta.from, reportData.meta.to)),
+        projectNames.map((name) =>
+          fetchProjectActivity(name, reportData.meta.from, reportData.meta.to, reportData.taskHours),
+        ),
       );
       const activityByProject: Record<string, { tasks: any[]; worklogs: any[] }> = {};
       projectNames.forEach((name, i) => {
@@ -1000,13 +1009,25 @@ export interface ProjectActivityWorklog {
   user_name?: string;
 }
 
+/** Task id to the hours the report counted for it. */
+function hoursByTask(rows: NamedTaskHours[]): Map<string, number> {
+  const map = new Map<string, number>();
+  for (const r of rows) map.set(r.taskId, Math.round(((map.get(r.taskId) ?? 0) + r.hours) * 100) / 100);
+  return map;
+}
+
 // Shared loader for a project's tasks + worklogs within the report period.
 // Used by the Project Detail modal and the separate-sheets Excel export.
 async function fetchProjectActivity(
   projectName: string,
   fromStr?: string,
   toStr?: string,
+  taskHours?: NamedTaskHours[],
 ): Promise<{ tasks: ProjectActivityTask[]; worklogs: ProjectActivityWorklog[] }> {
+  // Shared rule: list exactly the tasks behind the report's figure, with the hours it counted.
+  const counted = USE_SHARED_HOURS_RULE && taskHours
+    ? hoursByTask(taskHours.filter((h) => h.projectName === projectName))
+    : null;
   const { data: prjData } = await supabase
     .from("projects")
     .select("id")
@@ -1032,7 +1053,9 @@ async function fetchProjectActivity(
     `)
     .order("updated_at", { ascending: false });
 
-  if (prjData?.id) {
+  if (counted) {
+    query = query.in("id", [...counted.keys()]);
+  } else if (prjData?.id) {
     query = query.or(`project_name.eq."${projectName}",project_id.eq."${prjData.id}"`);
   } else {
     query = query.eq("project_name", projectName);
@@ -1091,7 +1114,9 @@ async function fetchProjectActivity(
 
   // 2. Strict filtering of tasks belonging to the selected month/period
   let activePeriodTasks = tasks ?? [];
-  if (fromStr && toStr) {
+  if (counted) {
+    activePeriodTasks = activePeriodTasks.map((t) => ({ ...t, actual_hours: counted.get(t.id) ?? 0 }));
+  } else if (fromStr && toStr) {
     activePeriodTasks = activePeriodTasks.filter((t) => {
       if (activeTaskIdsFromWorklogs.has(t.id)) return true;
       const cDate = t.created_at ? t.created_at.slice(0, 10) : "";
@@ -1138,6 +1163,7 @@ function ProjectDetailModal({
     };
     rows: CapacityReportRow[];
     projectSummary?: ProjectSummaryRow[];
+    taskHours?: NamedTaskHours[];
   } | null;
   onFilterByProject: (pName: string) => void;
 }) {
@@ -1256,6 +1282,7 @@ function ProjectDetailModal({
           projectName,
           reportData?.meta?.from,
           reportData?.meta?.to,
+          reportData?.taskHours,
         );
         if (!cancelled) {
           setProjectTasks(tasks);
@@ -1991,6 +2018,7 @@ function MemberTasksModal({
       to: string;
     };
     rows: CapacityReportRow[];
+    taskHours?: NamedTaskHours[];
   } | null;
   onClose: () => void;
 }) {
@@ -2036,12 +2064,24 @@ function MemberTasksModal({
           `)
           .order("updated_at", { ascending: false });
 
-        if (userId) {
-          taskQuery = taskQuery.eq("assigned_to", userId);
-        }
+        const counted =
+          USE_SHARED_HOURS_RULE && reportData?.taskHours
+            ? hoursByTask(
+                reportData.taskHours.filter(
+                  (h) => h.teamMember === memberName && (!projectName || h.projectName === projectName),
+                ),
+              )
+            : null;
 
-        if (projectName) {
-          taskQuery = taskQuery.eq("project_name", projectName);
+        if (counted) {
+          taskQuery = taskQuery.in("id", [...counted.keys()]);
+        } else {
+          if (userId) {
+            taskQuery = taskQuery.eq("assigned_to", userId);
+          }
+          if (projectName) {
+            taskQuery = taskQuery.eq("project_name", projectName);
+          }
         }
 
         const { data: tasks } = await taskQuery;
@@ -2050,7 +2090,9 @@ function MemberTasksModal({
           const from = reportData?.meta?.from;
           const to = reportData?.meta?.to;
           setMemberTasks(
-            (tasks ?? []).filter((t) => !from || !to || isTaskInReportRange(t, from, to)),
+            counted
+              ? (tasks ?? []).map((t) => ({ ...t, report_hours: counted.get(t.id) ?? 0 }))
+              : (tasks ?? []).filter((t) => !from || !to || isTaskInReportRange(t, from, to)),
           );
         }
       } catch (err) {
@@ -2202,7 +2244,8 @@ function MemberTasksModal({
                         </div>
                       </td>
                       <td className="py-2 px-3 text-right font-mono font-semibold text-foreground">
-                        {t.status === "Completed" ? reportHours(t) : (t.actual_hours ?? t.planned_hours ?? 0)}h
+                        {t.report_hours ??
+                          (t.status === "Completed" ? reportHours(t) : (t.actual_hours ?? t.planned_hours ?? 0))}h
                         {t.planned_hours ? (
                           <span className="text-[10px] text-muted-foreground font-normal ml-1">
                             / {t.planned_hours}h

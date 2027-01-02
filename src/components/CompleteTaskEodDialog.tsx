@@ -1,3 +1,5 @@
+import { USE_SHARED_HOURS_RULE } from "@/lib/task-reporting-config";
+import { checkCompletionHours, unsavedTimerHours } from "@/lib/completion-hours";
 import { OperonSpinner } from "@/components/brand/OperonLoader";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -45,11 +47,16 @@ export function CompleteTaskEodDialog({
   // If timer is running, default to running timer hours.
   // If task has 0 actual hours logged so far, fallback to planned hours or 0.
   // If task ALREADY has actual hours logged, default to 0 so we don't double-log previous hours.
-  const defaultFill = runningSys > 0 
-    ? runningSys 
+  // Shared rule: only timer time that is not saved yet; planned hours are never filled in.
+  const unsaved = unsavedTimerHours(task);
+  const defaultFill: number | string = USE_SHARED_HOURS_RULE
+    ? unsaved > 0 ? unsaved : ""
+    : runningSys > 0
+    ? runningSys
     : (currentActual === 0 ? (planned > 0 ? planned : 0) : 0);
 
   const [hours, setHours] = useState<string>(String(defaultFill));
+  const [noHours, setNoHours] = useState(false);
   const [note, setNote] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [pendingFiles, setPendingFiles] = useState<Array<{ id: string; file: File; previewUrl: string }>>([]);
@@ -59,6 +66,7 @@ export function CompleteTaskEodDialog({
     if (open) {
       setHours(String(defaultFill));
       setNote("");
+      setNoHours(false);
       setBusy(false);
     } else {
       pendingFiles.forEach((x) => URL.revokeObjectURL(x.previewUrl));
@@ -113,15 +121,22 @@ export function CompleteTaskEodDialog({
   };
 
   const handleCompleteWithEod = async (skipHours = false) => {
+    const check = USE_SHARED_HOURS_RULE
+      ? checkCompletionHours({ hours: Number(hours || "0"), noHours, alreadyLogged: currentActual })
+      : null;
+    if (check && !check.ok) {
+      toast.error(check.error);
+      return;
+    }
     setBusy(true);
     try {
-      const loggedHours = skipHours ? 0 : Number(hours || "0");
+      const loggedHours = check?.ok ? check.hours : skipHours ? 0 : Number(hours || "0");
       
       // 1. Mark task as Completed in main tasks table
       await tasksService.setStatus(task, "Completed", userId);
 
       // 2. Submit EOD log for today if hours > 0 or note is entered
-      if (!skipHours && (loggedHours > 0 || note.trim())) {
+      if (!skipHours && (loggedHours > 0 || noHours || note.trim())) {
         await taskEodService.submit(task.id, "done", loggedHours, note.trim() || null);
       }
 
@@ -198,10 +213,23 @@ export function CompleteTaskEodDialog({
                 className="h-9 text-sm font-semibold text-primary bg-background border-border text-right focus-visible:ring-1 focus-visible:ring-primary focus-visible:border-primary focus:outline-none selection:bg-primary/30 selection:text-foreground"
                 value={hours}
                 onChange={(e) => setHours(e.target.value)}
-                disabled={busy}
+                disabled={busy || noHours}
               />
               <span className="text-xs text-muted-foreground font-medium">hrs today</span>
             </div>
+            {USE_SHARED_HOURS_RULE && currentActual === 0 && (
+              <label className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+                <input
+                  type="checkbox"
+                  checked={noHours}
+                  onChange={(e) => {
+                    setNoHours(e.target.checked);
+                    if (e.target.checked) setHours("");
+                  }}
+                />
+                No hours logged
+              </label>
+            )}
 
             {currentActual > 0 && (
               <div className="text-[11px] text-muted-foreground pt-1 flex justify-between border-t border-border/40">
@@ -303,16 +331,18 @@ export function CompleteTaskEodDialog({
         </div>
 
         <DialogFooter className="flex flex-col sm:flex-row gap-2 pt-2 border-t border-border">
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            onClick={() => handleCompleteWithEod(true)}
-            disabled={busy}
-            className="text-xs text-muted-foreground hover:text-foreground"
-          >
-            Skip Hours & Complete
-          </Button>
+          {!USE_SHARED_HOURS_RULE && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => handleCompleteWithEod(true)}
+              disabled={busy}
+              className="text-xs text-muted-foreground hover:text-foreground"
+            >
+              Skip Hours & Complete
+            </Button>
+          )}
           <Button
             type="button"
             size="sm"

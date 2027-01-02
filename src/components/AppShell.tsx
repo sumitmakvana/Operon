@@ -1,3 +1,4 @@
+import { UnloggedHoursDrawer } from "@/components/UnloggedHoursDrawer";
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   ListChecks,
@@ -391,6 +392,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <button type="button" className={cn(iconButton, "ml-auto lg:hidden")} onClick={() => setSearchModalOpen(true)} title="Search" aria-label="Search">
               <Search className="h-4 w-4" />
             </button>
+            {user && <UnloggedHoursDrawer userId={user.id} />}
             <button type="button" onClick={() => setAddTaskOpen(true)} aria-label="Add Task" className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-input bg-secondary px-2.5 text-xs font-medium transition-[background-color,transform] hover:bg-accent active:scale-[0.97]">
               <Plus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Add Task</span>

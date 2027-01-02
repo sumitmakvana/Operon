@@ -8,6 +8,8 @@
  * Pure functions only: no queries, no React.
  */
 import { formatToDateStr, isTaskCompletedToday } from "@/lib/task-date-utils";
+import { attributeHours } from "@/lib/hours-attribution";
+import { USE_SHARED_HOURS_RULE } from "@/lib/task-reporting-config";
 import type { Task, WorkSettings } from "@/lib/types";
 
 export interface LoadRules {
@@ -203,6 +205,7 @@ export interface LogEntry {
 export function loggedByDay(
   tasks: readonly Task[],
   ctx: LoadContext,
+  shared: boolean = USE_SHARED_HOURS_RULE,
 ): Map<string, Map<string, LogEntry[]>> {
   const byUser = new Map<string, Map<string, LogEntry[]>>();
   const add = (userId: string, day: string, e: LogEntry) => {
@@ -213,6 +216,13 @@ export function loggedByDay(
     else days.set(day, [e]);
   };
   for (const task of tasks) {
+    if (shared) {
+      for (const e of attributeHours(task, ctx)) {
+        const { userId, day, hours, timer, running } = e;
+        add(userId, day, { task, hours, timer, typed: hours > timer, running });
+      }
+      continue;
+    }
     if (task.assigned_to) {
       const days = assigneeDays(task, ctx);
       const running = !!task.started_at && task.status !== "Completed";

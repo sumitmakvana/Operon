@@ -15,6 +15,15 @@ import { formatToDateStr } from "@/lib/task-date-utils";
 
 export const USE_DUE_DATE_AND_PLANNED_FALLBACK = true;
 
+/**
+ * Calendar, Member Capacity and Project Hours share src/lib/hours-attribution.ts, and completing a
+ * task never copies planned hours. false restores the earlier behaviour of all of these.
+ */
+export const USE_SHARED_HOURS_RULE: boolean = true;
+
+/** "Pending / Unlogged" looks at tasks from this day on; older ones are left alone. */
+export const UNLOGGED_SINCE = "2026-12-01";
+
 /** All report/history dates are calendar days in this zone. */
 export const REPORT_TIME_ZONE = "Asia/Kolkata";
 

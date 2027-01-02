@@ -1,3 +1,4 @@
+import { USE_SHARED_HOURS_RULE } from "@/lib/task-reporting-config";
 import { useState, useEffect } from "react";
 import { formatHoursMins, toLocalISO } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -105,7 +106,20 @@ export function TaskHoursBadges({ task, className, onToggleTimer }: TaskHoursBad
     (task.status === "In Progress" && (sysHrs >= 8.0 || (plan > 0 && sysHrs > plan))) ||
     (task.status === "Completed" && plan > 0 && (logged === 0 || logged > plan || logged >= 8.0));
 
+  const noHoursLogged =
+    USE_SHARED_HOURS_RULE &&
+    task.status === "Completed" &&
+    logged === 0 &&
+    sysHrs === 0 &&
+    !worklogs.some((w) => Number(w.system_hours || 0) > 0);
+  const marker = noHoursLogged ? (
+    <span className="rounded border border-amber-500/40 px-1.5 py-0.5 font-mono text-[10px] text-amber-400">
+      No hours logged
+    </span>
+  ) : null;
+
   if (plan === 0 && logged === 0 && sysHrs === 0) {
+    if (marker) return marker;
     return (
       <span className={cn("font-mono text-[10px] text-muted-foreground/60 bg-muted/30 px-1.5 py-0.5 rounded border border-border/40", className)}>
         0h
@@ -124,6 +138,7 @@ export function TaskHoursBadges({ task, className, onToggleTimer }: TaskHoursBad
         className,
       )}
     >
+      {marker}
       {plan > 0 && (
         <span title="Planned Target Hours" className="text-muted-foreground/80 font-medium">
           Plan: <span className="text-foreground/90 font-semibold">{formatHoursMins(plan)}</span>

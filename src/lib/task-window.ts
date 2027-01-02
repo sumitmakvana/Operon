@@ -14,6 +14,7 @@
  * "Completed date" is `completed_at`, falling back to `updated_at` when it is null
  * (legacy rows), matching how the Team Capacity history groups completed tasks.
  */
+import { USE_SHARED_HOURS_RULE } from "@/lib/task-reporting-config";
 import { supabase } from "@/integrations/supabase/client";
 import type { Task, TaskWorklog } from "@/lib/types";
 
@@ -105,7 +106,7 @@ export async function fetchOlderCompleted(
 export async function fetchTasksLoggedBetween(from: string, to: string, todayStr: string): Promise<TaskWithWorklogs[]> {
   const day = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
   const [a, b] = [day(from, -1), day(to, 10)];
-  const [logged, completed] = await Promise.all([
+  const [logged, completed, due] = await Promise.all([
     orderFor((tasksTable() as any).select(`${WITH_WORKLOGS}, hit:task_worklogs!inner(id)`).gte("hit.work_date", from).lte("hit.work_date", to)),
     orderFor(
       (tasksTable() as any)
@@ -113,10 +114,15 @@ export async function fetchTasksLoggedBetween(from: string, to: string, todayStr
         .eq("status", "Completed")
         .or(`and(completed_at.gte.${a},completed_at.lt.${b}),and(completed_at.is.null,updated_at.gte.${a},updated_at.lt.${b})`),
     ),
+    // Hours without a timer count on the due date, however much later the task was completed.
+    USE_SHARED_HOURS_RULE
+      ? orderFor((tasksTable() as any).select(WITH_WORKLOGS).eq("status", "Completed").gte("due_date", from).lte("due_date", to))
+      : Promise.resolve({ data: [] as any[], error: null }),
   ]);
   if (logged.error) throw logged.error;
   if (completed.error) throw completed.error;
-  return shapeRows(mergeById<any>(logged.data ?? [], completed.data ?? []), todayStr);
+  if (due.error) throw due.error;
+  return shapeRows(mergeById<any>(mergeById<any>(logged.data ?? [], completed.data ?? []), due.data ?? []), todayStr);
 }
 
 /**
@@ -133,7 +139,7 @@ export async function fetchPersonTasksLoggedBetween(
   const day = (d: string, n: number) => new Date(Date.parse(`${d}T00:00:00Z`) + n * 86_400_000).toISOString().slice(0, 10);
   const [a, b] = [day(from, -1), day(to, 10)];
   const mine = () => (tasksTable() as any).select(WITH_WORKLOGS).eq("assigned_to", userId);
-  const [logs, logged, open, completed] = await Promise.all([
+  const [logs, logged, open, completed, due] = await Promise.all([
     (supabase as any).from("task_worklogs").select(WORKLOG_COLS).eq("user_id", userId).gte("work_date", from).lte("work_date", to),
     orderFor(
       (tasksTable() as any)
@@ -148,9 +154,15 @@ export async function fetchPersonTasksLoggedBetween(
         .eq("status", "Completed")
         .or(`and(completed_at.gte.${a},completed_at.lt.${b}),and(completed_at.is.null,updated_at.gte.${a},updated_at.lt.${b})`),
     ),
+    USE_SHARED_HOURS_RULE
+      ? orderFor(mine().eq("status", "Completed").gte("due_date", from).lte("due_date", to))
+      : Promise.resolve({ data: [] as any[], error: null }),
   ]);
-  for (const r of [logs, logged, open, completed]) if (r.error) throw r.error;
-  const tasks = mergeById<any>(mergeById<any>(logged.data ?? [], completed.data ?? []), open.data ?? []);
+  for (const r of [logs, logged, open, completed, due]) if (r.error) throw r.error;
+  const tasks = mergeById<any>(
+    mergeById<any>(mergeById<any>(logged.data ?? [], completed.data ?? []), open.data ?? []),
+    due.data ?? [],
+  );
   const known = new Set(tasks.map((t) => t.id));
   const hidden = ((logs.data ?? []) as TaskWorklog[])
     .filter((w) => !known.has(w.task_id))

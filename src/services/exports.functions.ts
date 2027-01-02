@@ -4,7 +4,13 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { withUser, adminSelect } from "@/integrations/postgres/query.server";
 import { promoteDueTentativeLeaves } from "@/services/leaves.server";
 import { buildMemberRows } from "@/services/capacity-report";
-import { USE_DUE_DATE_AND_PLANNED_FALLBACK, REPORT_TIME_ZONE } from "@/lib/task-reporting-config";
+import {
+  USE_DUE_DATE_AND_PLANNED_FALLBACK,
+  USE_SHARED_HOURS_RULE,
+  REPORT_TIME_ZONE,
+} from "@/lib/task-reporting-config";
+import { leaveHoursBetween, taskHoursBetween, type ReportTask, type TaskHours } from "@/services/hours-report";
+import { loadRulesFrom, type LoadContext } from "@/lib/workload-rules";
 
 const KIND = [
   "task_audit",
@@ -207,6 +213,8 @@ export interface ProjectSummaryRow {
   isTotalRow?: boolean;
 }
 
+export type NamedTaskHours = TaskHours & { teamMember: string };
+
 export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator((input: unknown) => MonthlyCapacityInputSchema.parse(input))
@@ -258,8 +266,8 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
       }
 
       // 2. Fetch work settings & holiday calendar
-      const settingsRes = await client.query<{ daily_capacity_hours: number }>(
-        `SELECT daily_capacity_hours FROM public.work_settings WHERE id = 1`,
+      const settingsRes = await client.query<{ daily_capacity_hours: number; workdays: number[] | null }>(
+        `SELECT daily_capacity_hours, workdays FROM public.work_settings WHERE id = 1`,
       );
       const dailyCapacityHours = Number(settingsRes.rows[0]?.daily_capacity_hours ?? 8);
 
@@ -333,6 +341,7 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
             totalMembers: 0,
           },
           rows: [] as CapacityReportRow[],
+          taskHours: [] as NamedTaskHours[],
           projectSummary: [] as ProjectSummaryRow[],
           availableProjects,
         };
@@ -361,7 +370,7 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
       // system_hours is counted once, not once per EOD submission.
       type HoursRow = { user_id: string; project_name: string; hours: string; auto_hours: string };
       // New mode counts per task (below), so the EOD query is skipped; legacy mode is unchanged.
-      const eodRes: { rows: HoursRow[] } = USE_DUE_DATE_AND_PLANNED_FALLBACK
+      const eodRes: { rows: HoursRow[] } = USE_DUE_DATE_AND_PLANNED_FALLBACK || USE_SHARED_HOURS_RULE
         ? { rows: [] }
         : await client.query<HoursRow>(
         `WITH eod AS (
@@ -403,7 +412,9 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
 
       // New mode: completed tasks bucketed by due_date (fallback: completion day in IST), hours =
       // actual_hours || planned_hours || 0. This is the same rule the History modal uses.
-      const tasksRes: { rows: HoursRow[] } = USE_DUE_DATE_AND_PLANNED_FALLBACK
+      const tasksRes: { rows: HoursRow[] } = USE_SHARED_HOURS_RULE
+        ? { rows: [] }
+        : USE_DUE_DATE_AND_PLANNED_FALLBACK
         ? await client.query<HoursRow>(
             `SELECT t.assigned_to AS user_id,
                     COALESCE(NULLIF(t.project_name, ''), NULLIF(pr.name, ''), 'Unassigned') AS project_name,
@@ -444,6 +455,36 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
           GROUP BY t.assigned_to, COALESCE(NULLIF(t.project_name, ''), NULLIF(pr.name, ''), 'Unassigned')`,
         tasksParams,
       );
+
+      // Shared rule: the same tasks and the same attribution as the Calendar.
+      let taskHours: TaskHours[] = [];
+      if (USE_SHARED_HOURS_RULE) {
+        const res = await client.query<ReportTask>(
+          `SELECT t.id, t.assigned_to, t.status::text AS status, t.due_date::text AS due_date,
+                  t.start_date::text AS start_date, to_json(t.completed_at)#>>'{}' AS completed_at,
+                  to_json(t.updated_at)#>>'{}' AS updated_at, to_json(t.created_at)#>>'{}' AS created_at,
+                  to_json(t.started_at)#>>'{}' AS started_at, t.actual_hours::float8 AS actual_hours,
+                  t.system_hours::float8 AS system_hours,
+                  COALESCE(NULLIF(t.project_name, ''), NULLIF(pr.name, ''), 'Unassigned') AS project_label,
+                  COALESCE((SELECT jsonb_agg(jsonb_build_object('user_id', w.user_id, 'work_date', w.work_date,
+                                   'system_hours', w.system_hours, 'logged_hours', w.logged_hours))
+                              FROM public.task_worklogs w WHERE w.task_id = t.id), '[]'::jsonb) AS worklogs
+             FROM public.tasks t
+             LEFT JOIN public.projects pr ON pr.id = t.project_id
+            WHERE (t.assigned_to = ANY($1::uuid[])
+                   OR EXISTS (SELECT 1 FROM public.task_worklogs w2
+                               WHERE w2.task_id = t.id AND w2.user_id = ANY($1::uuid[])))
+              ${tasksProjectWhere.replaceAll("$4", "$2")}`,
+          tasksParams.length > 3 ? [userIds, tasksParams[3]] : [userIds],
+        );
+        taskHours = taskHoursBetween(
+          res.rows.map((t) => ({ ...t, project_label: canonProject(t.project_label) })),
+          new Set(userIds),
+          fromDateStr,
+          toDateStr,
+          { today: todayIst, nowMs: Date.now() },
+        );
+      }
 
       // 6. Query Approved Leaves (using adminSelect to bypass RLS permission restrictions)
       let leavesRows: Array<{
@@ -507,8 +548,34 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
         }
       });
 
+      taskHours.forEach((r) => {
+        const mine = userProjectsMap[r.userId];
+        if (!mine) return;
+        if (r.hours > 0) mine[r.projectName] = (mine[r.projectName] || 0) + r.hours;
+        if (r.timer > 0) {
+          const auto = userAutoProjectsMap[r.userId];
+          auto[r.projectName] = (auto[r.projectName] || 0) + r.timer;
+        }
+      });
+
+      let leaveHoursTillToday = 0;
+      if (USE_SHARED_HOURS_RULE) {
+        const ctx: LoadContext = {
+          today: todayIst,
+          nowMs: Date.now(),
+          rules: loadRulesFrom(settingsRes.rows[0] as Parameters<typeof loadRulesFrom>[0]),
+          holidays: holidaySet,
+        };
+        profiles.forEach((p) => {
+          const mine = leavesRows.filter((l) => l.user_id === p.id);
+          const leave = leaveHoursBetween(mine, fromDateStr, toDateStr, ctx);
+          if (leave > 0) userProjectsMap[p.id]["Leave"] = leave;
+          if (workingDaysTillToday > 0) leaveHoursTillToday += leaveHoursBetween(mine, fromDateStr, tillDateStr, ctx);
+        });
+      }
+
       // Aggregate Leave hours
-      leavesRows.forEach((l) => {
+      (USE_SHARED_HOURS_RULE ? [] : leavesRows).forEach((l) => {
         if (!userProjectsMap[l.user_id]) return;
         const lStart = new Date(l.start_date > fromDateStr ? l.start_date : fromDateStr);
         const lEnd = new Date(l.end_date < toDateStr ? l.end_date : toDateStr);
@@ -560,7 +627,8 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
 
       Object.values(userProjectsMap).forEach((pMap) => {
         Object.entries(pMap).forEach(([projName, hrs]) => {
-          if (projName !== "Unassigned" && projName !== "Leave" && hrs > 0) {
+          const counted = USE_SHARED_HOURS_RULE || projName !== "Unassigned";
+          if (counted && projName !== "Leave" && hrs > 0) {
             totalProjectHoursMap[projName] = (totalProjectHoursMap[projName] || 0) + hrs;
           }
         });
@@ -573,7 +641,7 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
         .sort((a, b) => b[1] - a[1])
         .forEach(([projName, hrs]) => {
           const roundedHrs = Math.round(hrs * 10) / 10;
-          overallTeamHours += roundedHrs;
+          overallTeamHours += USE_SHARED_HOURS_RULE ? hrs : roundedHrs;
           const resourcesCount = totalWorkingHours > 0 ? Math.round((hrs / totalWorkingHours) * 10) / 10 : 0;
           projectSummaryRows.push({
             projectName: projName,
@@ -604,8 +672,13 @@ export const getMonthlyCapacityReportFn = createServerFn({ method: "POST" })
           dailyCapacityHours,
           totalWorkingHours,
           totalMembers: profiles.length,
+          ...(USE_SHARED_HOURS_RULE ? { leaveHoursTillToday } : {}),
         },
         rows: reportRows,
+        taskHours: taskHours.map((r) => ({
+          ...r,
+          teamMember: profiles.find((p) => p.id === r.userId)?.display_name ?? "",
+        })) as NamedTaskHours[],
         projectSummary: projectSummaryRows,
         availableProjects,
       };
